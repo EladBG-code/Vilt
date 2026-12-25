@@ -1,0 +1,78 @@
+// Written for Vilt, 25 December 2026.
+package xyz.bluspring.kilt.gradle
+
+import org.gradle.api.Project
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
+import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.LocalVariableNode
+import org.objectweb.asm.tree.MethodNode
+import java.io.File
+import java.lang.reflect.Modifier
+import java.util.jar.JarFile
+
+/**
+ * Writes `recompiled_locals.txt` for `RecompiledLocals`: the Minecraft classes that NeoForge patches and ships as
+ * javac compiled them again, and in each method the types whose locals stand in another order after the patch.
+ */
+object RecompiledLocalsBuilder {
+    /**
+     * @param mojangJar Minecraft with Mojang's names and Mojang's bytecode
+     * @param patchedJar the classes that NeoForge puts in place of those
+     */
+    fun write(project: Project, mojangJar: File, patchedJar: File) {
+        val lines = StringBuilder()
+
+        JarFile(mojangJar).use { mojang ->
+            JarFile(patchedJar).use { patched ->
+                for (entry in patched.entries().asSequence().sortedBy { it.name }) {
+                    // Some classes exist only in the patch, so Minecraft doesn't have them at all here.
+                    if (!entry.name.endsWith(".class") || mojang.getEntry(entry.name) == null)
+                        continue
+
+                    val patchedClass = readClass(patched, entry.name)
+                    val patchedMethods = patchedClass.methods.associateBy { it.name + it.desc }
+                    lines.append("c\t${patchedClass.name}\n")
+
+                    for (method in readClass(mojang, entry.name).methods) {
+                        val patchedMethod = patchedMethods[method.name + method.desc] ?: continue
+                        val types = (locals(method) + locals(patchedMethod)).map { it.desc }.toSortedSet()
+                            .filter { slotOrder(method, it) != slotOrder(patchedMethod, it) }
+
+                        if (types.isNotEmpty())
+                            lines.append("\tm\t${method.name}\t${method.desc}\t${types.joinToString("\t")}\n")
+                    }
+                }
+            }
+        }
+
+        project.file("src/main/resources/recompiled_locals.txt").writeText(lines.toString())
+    }
+
+    private fun readClass(jar: JarFile, name: String): ClassNode {
+        val classNode = ClassNode(Opcodes.ASM9)
+        jar.getInputStream(jar.getEntry(name)).use { ClassReader(it).accept(classNode, ClassReader.SKIP_FRAMES) }
+        return classNode
+    }
+
+    /** The locals of a method without `this` and the arguments. */
+    private fun locals(method: MethodNode): List<LocalVariableNode> {
+        val firstSlot = Type.getArgumentTypes(method.desc).sumOf { it.size } + if (Modifier.isStatic(method.access)) 0 else 1
+        return method.localVariables.orEmpty().filter { it.index >= firstSlot }
+    }
+
+    /**
+     * The slots of a type's locals in the order in which they come into use, counted within the type: 0, 2, 1 when the
+     * last one to come takes a slot between the others. Mixins count the locals of a type by slot, so when a patch
+     * leaves this order as it was, a mixin written for NeoForge counts to the same local in Mojang's class.
+     */
+    private fun slotOrder(method: MethodNode, type: String): List<Int> {
+        val slots = locals(method).filter { it.desc == type }
+            .sortedWith(compareBy({ method.instructions.indexOf(it.start) }, { it.index }))
+            .map { it.index }
+            .distinct()
+
+        return slots.map { slot -> slots.count { it < slot } }
+    }
+}

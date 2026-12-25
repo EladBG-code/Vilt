@@ -51,8 +51,9 @@ git cherry-pick $(git commit-tree FETCH_HEAD^{tree} -p $LAST -m "Kilt's changes 
 git submodule update --init
 ```
 
-Then write the new commit in NOTICE.md, and build. Where Kilt and Vilt changed the same lines git stops and asks, and
-these stay Vilt's: this page, the README, the issue forms, the name and the logo.
+If that brings another version of NeoForge, run `./gradlew updateLocalVars`: it writes `recompiled_locals.txt` again,
+which only Vilt has. Then write the new commit in NOTICE.md, and build. Where Kilt and Vilt changed the same lines git
+stops and asks, and these stay Vilt's: this page, the README, the issue forms, the name and the logo.
 
 ## Licence
 

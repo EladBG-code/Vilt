@@ -65,9 +65,9 @@ Install Fabric Loader for Minecraft 1.21.1, then put these in the `mods` folder:
 
 **Create also needs** [Flywheel for Fabric](https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/) in the `mods` folder (`flywheel-fabric-1.21.1-1.0.6.jar`). A server runs without it.
 
-**Tried on 25/12/2026, on a server and in the game:** Iron Furnaces 4.3.2, Farmer's Delight 1.3.4, Applied Energistics 2 19.2.20 and Create 6.0.10, all next to Sodium, and the first two next to Iris and Jade as well. Quark 4.1-490 was tried on a server only.
+**Tried on 25/12/2026, on a server and in the game:** Iron Furnaces 4.3.2, Farmer's Delight 1.3.4, FramedBlocks 10.6.3, Applied Energistics 2 19.2.20, Create 6.0.10 and Quark 4.1-490, all next to Sodium, and the first three next to Iris and Jade as well.
 
-**Does not work with:** Quilt, Sinytra Connector, Embeddium and Rubidium (use Sodium), Async, Sporran, the Fabric edition of Aether (use its NeoForge one), and FramedBlocks (10.6.3 crashes at start).
+**Does not work with:** Quilt, Sinytra Connector, Embeddium and Rubidium (use Sodium), Async, Sporran, and the Fabric edition of Aether (use its NeoForge one).
 
 **Needs a newer version of:** CreativeCore (2.12.33), C2ME (0.4.0) and JEI (19.52.0.424), if they are installed.
 
@@ -121,6 +121,7 @@ Vilt's own code is in `src/main`, under `kotlin` and `java`, in the package `xyz
 | `injects` | NeoForge's changes to Minecraft, one mixin for each class |
 | `injections` | the interfaces those mixins add |
 | `mixin` | mixins that are not NeoForge's: hooks, workarounds, fixes for certain mods |
+| `helpers/mixin`, `transform` | what the mods' own mixins need to fit in, such as `RecompiledLocals`, which shows them the local variables that they see on NeoForge |
 
 Next to `src`:
 
@@ -148,7 +149,7 @@ I started Vilt on 25/12/2026 from Kilt's code for Minecraft 1.21.1, as it was at
 
 | Date | What changed |
 | :-- | :-- |
-| 25/12/2026 | Vilt starts, with its own name, logo, page and website, and its own name and icon inside the game. The game's mods list shows the libraries packed in Vilt under it, and not as mods of their own. A dedicated server no longer crashes when it starts. Powered rails and activator rails no longer switch each other on, and carts obey the ones that NeoForge mods add. Parts of the support for Sodium, Iris, Jade and Quark are rewritten, and files from other projects name their licence. The rest is still Kilt's code. |
+| 25/12/2026 | Vilt starts, with its own name, logo, page and website, and its own name and icon inside the game. The game's mods list shows the libraries packed in Vilt under it, and not as mods of their own. A dedicated server no longer crashes when it starts. FramedBlocks works: the mixins of NeoForge mods can find local variables that only NeoForge's version of Minecraft's code shows. Powered rails and activator rails no longer switch each other on, and carts obey the ones that NeoForge mods add. Parts of the support for Sodium, Iris, Jade and Quark are rewritten, and files from other projects name their licence. The rest is still Kilt's code. |
 
 ## Licence
 

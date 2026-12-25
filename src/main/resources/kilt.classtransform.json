@@ -2,6 +2,7 @@
     "package": "xyz.bluspring.kilt.transform",
     "java": [
         "nightconfig.ConfigParserTransform",
+        "mixin.LocalsTransform",
         "mixin.MixinInfoTransform"
     ],
     "mixins": []

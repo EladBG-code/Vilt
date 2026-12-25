@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.gradle
 
 import com.google.gson.JsonParser
@@ -42,6 +43,8 @@ object LocalVarMappingBuilder {
 
         if (!neoJar.exists())
             throw IllegalStateException("Where the fuck did Neo go?")
+
+        RecompiledLocalsBuilder.write(project, neoJar, installPath.resolve("libraries/net/neoforged/neoforge/$neoVersion/neoforge-$neoVersion-client.jar"))
 
         // okay, time to grab the LVTs.
         // map: class name -> ((method name, method desc) -> (local name, local var info))

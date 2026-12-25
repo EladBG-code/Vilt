@@ -44,6 +44,7 @@ import xyz.bluspring.kilt.api.KiltWrappedModContainerEntrypoint
 import xyz.bluspring.kilt.api.compatibility.BridgeFailedException
 import xyz.bluspring.kilt.api.compatibility.KiltModCompatBridgeManager
 import xyz.bluspring.kilt.helpers.DetectedGLVersion
+import xyz.bluspring.kilt.helpers.mixin.RecompiledLocals
 import xyz.bluspring.kilt.loader.asm.AccessTransformerLoader
 import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader
 import xyz.bluspring.kilt.loader.asm.KiltStaticInjectionFixer
@@ -107,7 +108,8 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     // Otherwise, Neo mods trying to target local names end up failing miserably,
     // due to NeoForge's mixin version being on 0.16.4, which notably misses this commit in 0.17.0
     // that fixes the actual parameter names - https://github.com/FabricMC/Mixin/commit/41a0eadd1847e03e1405811b3209badc98c597de
-    override val fabricMixinCompatibilityVersion: Int = FabricUtil.COMPATIBILITY_0_14_0
+    // To Mixin this is the same as 0.14.0, but it's how RecompiledLocals recognizes the mixins of Neo mods.
+    override val fabricMixinCompatibilityVersion: Int = RecompiledLocals.COMPATIBILITY
 
     init {
         val loader = FabricLoader.getInstance()
@@ -673,6 +675,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         // Load all of the Forge access transformers
         AccessTransformerLoader.runTransformers()
 
+        // The mixins of Neo mods get registered after this.
+        RecompiledLocals.install()
+
         val rootsField = ModContainerImpl::class.java.getDeclaredField("roots").apply {
             isAccessible = true
         }
@@ -687,7 +692,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 for (config in Mixins.getConfigs()) {
                     if (entry.enabledMixinConfigs.contains(config.name)) {
                         config.config.decorate(FabricUtil.KEY_MOD_ID, entry.fabricModId)
-                        config.config.decorate(FabricUtil.KEY_COMPATIBILITY, FabricUtil.COMPATIBILITY_0_14_0)
+                        config.config.decorate(FabricUtil.KEY_COMPATIBILITY, RecompiledLocals.COMPATIBILITY)
                     }
                 }
 
