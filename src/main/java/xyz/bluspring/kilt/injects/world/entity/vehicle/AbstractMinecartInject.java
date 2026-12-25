@@ -1,8 +1,11 @@
 // TRACKED HASH: 53d4aac2577bd786b144c351ddc7feaa321cb795
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.vehicle;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -10,6 +13,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.IMinecartCollisionHandler;
 import net.neoforged.neoforge.common.extensions.IAbstractMinecartExtension;
@@ -22,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.injections.world.entity.vehicle.AbstractMinecartInjection;
+import xyz.bluspring.kilt.injections.world.level.block.PoweredRailBlockInjection;
 
 @Mixin(AbstractMinecart.class)
 public abstract class AbstractMinecartInject extends Entity implements AbstractMinecartInjection, IAbstractMinecartExtension {
@@ -48,6 +54,19 @@ public abstract class AbstractMinecartInject extends Entity implements AbstractM
             getCollisionHandler().onEntityCollision((AbstractMinecart) (Object) this, entity);
             ci.cancel();
         }
+    }
+
+    // Neo: a cart asks a rail what it is, so that it obeys the rails of mods too
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean kilt$checkIfActivatorRail(BlockState instance, Block block, Operation<Boolean> original) {
+        return original.call(instance, block) || (block == Blocks.ACTIVATOR_RAIL
+            && instance.getBlock() instanceof PoweredRailBlockInjection rail && rail.kilt$saysWhich() && rail.isActivatorRail());
+    }
+
+    @WrapOperation(method = "moveAlongTrack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean kilt$checkIfPoweredRail(BlockState instance, Block block, Operation<Boolean> original) {
+        return original.call(instance, block) || (block == Blocks.POWERED_RAIL
+            && instance.getBlock() instanceof PoweredRailBlockInjection rail && rail.kilt$saysWhich() && !rail.isActivatorRail());
     }
 
     @Definition(id = "bl", local = @Local(type = boolean.class, ordinal = 0))

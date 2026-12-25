@@ -1,4 +1,5 @@
 // TRACKED HASH: 8a81156928e5ec0380e740212b565fcc26b30d8b
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -33,7 +35,9 @@ public abstract class PoweredRailBlockInject extends BaseRailBlock implements Po
 
     @Shadow @Final public static BooleanProperty POWERED;
     @Shadow @Final public static EnumProperty<RailShape> SHAPE;
-    private boolean isActivator = false;
+    @Unique private Runnable kilt$defaultState;
+    private boolean isActivator = true; // Neo: only its second constructor makes a powered rail
+    @Unique private boolean kilt$saysWhich;
 
     protected PoweredRailBlockInject(boolean bl, Properties properties) {
         super(bl, properties);
@@ -41,7 +45,10 @@ public abstract class PoweredRailBlockInject extends BaseRailBlock implements Po
 
     @Override
     public void registerDefaultState() {
-        this.registerDefaultState(this.stateDefinition.any().setValue(PoweredRailBlock.SHAPE, RailShape.NORTH_SOUTH).setValue(PoweredRailBlock.POWERED, false).setValue(PoweredRailBlock.WATERLOGGED, false));
+        if (this.kilt$defaultState != null)
+            this.kilt$defaultState.run();
+
+        this.kilt$defaultState = null;
     }
 
     @Override
@@ -52,6 +59,12 @@ public abstract class PoweredRailBlockInject extends BaseRailBlock implements Po
     @Override
     public void kilt$setActivator(boolean value) {
         isActivator = !value;
+        kilt$saysWhich = true;
+    }
+
+    @Override
+    public boolean kilt$saysWhich() {
+        return kilt$saysWhich;
     }
 
     public PoweredRailBlockInject(Properties properties) {
@@ -64,6 +77,19 @@ public abstract class PoweredRailBlockInject extends BaseRailBlock implements Po
 
         this.kilt$setActivator(isPoweredRail);
         this.registerDefaultState(); // oh fuck i forgot about this
+    }
+
+    // Kilt: Neo sets these in registerDefaultState(), which a rail with a shape property of its own overrides.
+    //       Vanilla sets them right in the constructor, and that crashes on a block without the property.
+    @WrapOperation(method = "<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;"))
+    private Object kilt$skipMissingProperty(BlockState instance, Property property, Comparable value, Operation<Object> original) {
+        return instance.hasProperty(property) ? original.call(instance, property, value) : instance;
+    }
+
+    @WrapOperation(method = "<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/PoweredRailBlock;registerDefaultState(Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void kilt$storeDefaultState(PoweredRailBlock instance, BlockState blockState, Operation<Void> original) {
+        this.kilt$defaultState = () -> original.call(instance, blockState);
+        this.registerDefaultState();
     }
 
     @ModifyArg(method = "findPoweredRailSignal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;", ordinal = 0), require = 0)

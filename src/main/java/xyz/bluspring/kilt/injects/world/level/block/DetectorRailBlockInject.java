@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,6 +29,13 @@ import java.util.stream.Collectors;
 public abstract class DetectorRailBlockInject extends BaseRailBlockInject {
     @Shadow @Final public static EnumProperty<RailShape> SHAPE;
     @Unique private Runnable kilt$defaultState;
+
+    // Kilt: Neo sets these in registerDefaultState(), which a rail with a shape property of its own overrides.
+    //       Vanilla sets them right in the constructor, and that crashes on a block without the property.
+    @WrapOperation(method = "<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;"))
+    private Object kilt$skipMissingProperty(BlockState instance, Property property, Comparable value, Operation<Object> original) {
+        return instance.hasProperty(property) ? original.call(instance, property, value) : instance;
+    }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/DetectorRailBlock;registerDefaultState(Lnet/minecraft/world/level/block/state/BlockState;)V"))
     private void kilt$storeDefaultState(DetectorRailBlock instance, BlockState blockState, Operation<Void> original) {
