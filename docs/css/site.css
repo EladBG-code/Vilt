@@ -159,7 +159,7 @@ dd { padding: 2px 0 14px; color: var(--soft); }
 .status .row { margin-top: 6px; }
 
 footer { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 32px; padding: 60vh var(--gap) max(32px, env(safe-area-inset-bottom)); }
-.word { display: block; width: min(50vw, 520px); height: auto; margin-inline: auto; }
+.word { display: block; width: min(50vw, 520px); height: auto; margin-inline: auto; filter: drop-shadow(0 0 3px #0b0320) drop-shadow(0 0 14px #0b0320); }
 .credits { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px 56px; padding-top: 24px; color: var(--soft); font-size: .95rem; background: url(../img/weave.svg) 0 0 / auto 8px repeat-x; }
 
 @keyframes weave { to { background-position: 128px 0; } }
