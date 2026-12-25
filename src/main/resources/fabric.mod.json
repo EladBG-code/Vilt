@@ -2,9 +2,10 @@
     "schemaVersion": 1,
     "id": "kilt",
     "version": "${version}",
-    "name": "Kilt",
-    "description": "Allows the loading of NeoForge mods in the Fabric ecosystem. Very experimental.",
+    "name": "Vilt",
+    "description": "Allows the loading of NeoForge mods in the Fabric ecosystem. Very experimental.\n\nVilt is a fork of Kilt by BluSpring, AlphaMode and contributors. Its icon is Kilt's icon by Zuite, changed.",
     "authors": [
+        "Elad",
         "BluSpring",
         "AlphaMode"
     ],
@@ -27,8 +28,9 @@
         "neoforge"
     ],
     "contact": {
-        "repo": "https://github.com/KiltMC/Kilt",
-        "issues": "https://github.com/KiltMC/Kilt/issues"
+        "homepage": "https://eladbg-code.github.io/Vilt/",
+        "sources": "https://github.com/EladBG-code/Vilt",
+        "issues": "https://github.com/EladBG-code/Vilt/issues"
     },
     "license": "LGPL-2.1-only",
     "icon": "assets/kilt/icon.png",

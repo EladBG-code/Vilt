@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader
 
 import net.neoforged.neoforgespi.locating.IModFile
@@ -6,7 +7,7 @@ import java.util.function.Consumer
 
 /*class KiltModProvider : IModProvider {
     override fun name(): String {
-        return "Kilt Mod Provider"
+        return "Vilt Mod Provider"
     }
 
     override fun scanFile(modFile: IModFile, pathConsumer: Consumer<Path>) {

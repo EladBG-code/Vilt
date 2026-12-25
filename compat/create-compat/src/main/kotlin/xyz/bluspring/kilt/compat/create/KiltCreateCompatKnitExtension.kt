@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.compat.create
 
 import xyz.bluspring.kilt.api.compatibility.KiltModCompatBridgeManager
@@ -13,7 +14,7 @@ class KiltCreateCompatKnitExtension : KnitNativeModCompatExtension {
             FlywheelCompatBridge.init()
         }
 
-        KiltModCompatBridgeManager.register("colorwheel", enabledMixinConfigs = listOf("colorwheel.neoforge.mixins.json"), environment = ModEnvironment.CLIENT, strategy = ModBridgeStrategy.RequireBoth("Both the Fabric and the NeoForge versions of Colorwheel need to be installed to work correctly with Kilt!")) {
+        KiltModCompatBridgeManager.register("colorwheel", enabledMixinConfigs = listOf("colorwheel.neoforge.mixins.json"), environment = ModEnvironment.CLIENT, strategy = ModBridgeStrategy.RequireBoth("Both the Fabric and the NeoForge versions of Colorwheel need to be installed to work correctly with Vilt!")) {
         }
 
         KiltModCompatBridgeManager.register("ponder", strategy = ModBridgeStrategy.PreferEither) { // To be honest, most Neo mods using Ponder are bundling it either way.

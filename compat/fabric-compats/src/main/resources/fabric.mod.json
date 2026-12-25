@@ -2,14 +2,14 @@
     "schemaVersion": 1,
     "id": "kilt_fabric_compat",
     "version": "${version}",
-    "name": "Kilt: Fabric Mods Compat",
-    "description": "A compatibility layer to add support between Kilt and other Fabric mods.",
+    "name": "Vilt: Fabric Mods Compat",
+    "description": "A compatibility layer to add support between Vilt and other Fabric mods.",
     "authors": [
         "BluSpring"
     ],
     "contact": {
-        "sources": "https://github.com/KiltMC/Kilt",
-        "issues": "https://github.com/KiltMC/Kilt/issues"
+        "sources": "https://github.com/EladBG-code/Vilt",
+        "issues": "https://github.com/EladBG-code/Vilt/issues"
     },
     "license": "LGPL-2.1-only",
     "icon": "icon.png",

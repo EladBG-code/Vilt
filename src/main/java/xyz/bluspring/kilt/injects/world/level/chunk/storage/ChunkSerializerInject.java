@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.level.chunk.storage;
 
 import java.util.EnumSet;
@@ -82,7 +83,7 @@ public abstract class ChunkSerializerInject {
                 tag.put(AttachmentHolder.ATTACHMENTS_NBT_KEY, capTag);
             }
         } catch (Throwable throwable) {
-            LOGGER.error("[Kilt/NeoForge] Failed to write chunk attachments. An attachment has likely thrown an exception while trying to write its state, thus it will not persist. Report this to Kilt!", throwable);
+            LOGGER.error("[Vilt/NeoForge] Failed to write chunk attachments. An attachment has likely thrown an exception while trying to write its state, thus it will not persist. Report this to Vilt!", throwable);
         }
     }
 

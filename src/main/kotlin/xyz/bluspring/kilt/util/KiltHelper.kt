@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.util
 
 import cpw.mods.util.Lazy
@@ -226,23 +227,23 @@ object KiltHelper {
     // See: https://discord.com/channels/1062715218087645215/1373601947155693588, https://github.com/KiltMC/Kilt/issues/75
     @JvmStatic
     fun handleSystemExit(code: Int) {
-        Kilt.logger.error("Kilt: A Forge mod has called System.exit() directly from its code! Exit code: $code")
+        Kilt.logger.error("Vilt: A Forge mod has called System.exit() directly from its code! Exit code: $code")
 
         if (ModLoadingContext.get().activeContainer != null) {
             val container = ModLoadingContext.get().activeContainer
-            Kilt.logger.error("Kilt: Active mod container: ${container.modInfo.displayName} (${container.modId})")
+            Kilt.logger.error("Vilt: Active mod container: ${container.modInfo.displayName} (${container.modId})")
         }
 
-        val exception = IllegalStateException("A Forge mod has called System.exit($code) directly! Please check the logs, and report this to the Kilt issues page!")
+        val exception = IllegalStateException("A Forge mod has called System.exit($code) directly! Please check the logs, and report this to the Vilt issues page!")
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment) {
             exception.printStackTrace()
-            Kilt.logger.error("Kilt: Because we're in the development environment, we will not exit the game!")
+            Kilt.logger.error("Vilt: Because we're in the development environment, we will not exit the game!")
 
             return
         } else if (KiltFlags.DISABLE_FORGE_SYSTEM_EXIT) {
             exception.printStackTrace()
-            Kilt.logger.error("Kilt: Because the user has the disable flag enabled, we will not exit the game!")
+            Kilt.logger.error("Vilt: Because the user has the disable flag enabled, we will not exit the game!")
 
             return
         }

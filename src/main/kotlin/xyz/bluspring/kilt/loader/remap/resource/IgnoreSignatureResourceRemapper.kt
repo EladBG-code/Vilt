@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader.remap.resource
 
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
@@ -13,7 +14,7 @@ object IgnoreSignatureResourceRemapper : ResourceRemapper {
         // ignore JAR signatures.
         // Due to Kilt remapping the JAR files, we are unable to use this to our advantage.
         // TODO: Maybe run a verification step in the mod loading process prior to remapping?
-        KiltRemapper.logger.warn("Detected that ${mod.displayName} (${mod.id}) is a signed JAR! This is a security measure by mod developers to verify that the distributed mod JARs are theirs, however Kilt is unable to use this verification step properly, and is thus stripping this information.")
+        KiltRemapper.logger.warn("Detected that ${mod.displayName} (${mod.id}) is a signed JAR! This is a security measure by mod developers to verify that the distributed mod JARs are theirs, however Vilt is unable to use this verification step properly, and is thus stripping this information.")
 
         return null
     }

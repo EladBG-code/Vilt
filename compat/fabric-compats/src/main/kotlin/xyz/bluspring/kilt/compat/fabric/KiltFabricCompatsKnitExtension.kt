@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.compat.fabric
 
 import net.fabricmc.loader.api.FabricLoader
@@ -64,7 +65,7 @@ class KiltFabricCompatsKnitExtension : KnitNativeModCompatExtension {
 
         KiltModCompatBridgeManager.register("computercraft", strategy = ModBridgeStrategy.PreferFabric) {}
 
-        KiltModCompatBridgeManager.register("resourcefullib", strategy = ModBridgeStrategy.RequireBoth("Due to a workaround used in Kilt, you are required to have both the Fabric and the NeoForge versions of ResourcefulLib installed.")) {}
+        KiltModCompatBridgeManager.register("resourcefullib", strategy = ModBridgeStrategy.RequireBoth("Due to a workaround used in Vilt, you are required to have both the Fabric and the NeoForge versions of ResourcefulLib installed.")) {}
 
         KiltModCompatBridgeManager.register("everycomp", strategy = ModBridgeStrategy.PreferFabric) {
             EveryCompatBridge.init()

@@ -1,4 +1,5 @@
 // TRACKED HASH: 297d980725ef2ec87d9bfaf04e6eab59c792fccd
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.item.crafting;
 
 import java.util.List;
@@ -65,7 +66,7 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
          */
         // Kilt: The Ingredient constructor here should be remapped to KiltCustomIngredient,
         //       so we can directly use Fabric API's stuff.
-        throw new IllegalStateException("Kilt: This should have been remapped out!");
+        throw new IllegalStateException("Vilt: This should have been remapped out!");
     }
 
     /*

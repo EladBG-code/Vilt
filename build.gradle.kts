@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import me.modmuss50.mpp.ModPublishExtension
 import me.modmuss50.mpp.ReleaseType
@@ -647,7 +648,7 @@ tasks {
 
     project.extensions.configure<ModPublishExtension>("publishMods") {
         file = project.tasks.named<RemapJarTask>("remapJar").get().archiveFile
-        displayName = "Kilt v${project.version} (MC ${project.property("minecraft_version")})"
+        displayName = "Vilt v${project.version} (MC ${project.property("minecraft_version")})"
         version = project.version as String
         changelog = System.getenv("RELEASE_DESCRIPTION") ?: ""
         type = ReleaseType.STABLE

@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader.remap
 
 import com.google.gson.GsonBuilder
@@ -84,7 +85,7 @@ object KiltRemapper {
         logger.debug(it)
     }
 
-    internal val logger = LoggerFactory.getLogger("Kilt Remapper")
+    internal val logger = LoggerFactory.getLogger("Vilt Remapper")
     // internal val useNamed = FabricLoader.getInstance().mappingResolver.currentRuntimeNamespace != "intermediary"
 
     // Remapper extensions
@@ -326,7 +327,7 @@ object KiltRemapper {
 
         mojGamePath = remapMinecraft("mojang", devIntermediaryMojMapping)
 
-        val exception = RuntimeException("Failed to remap NeoForge mods in Kilt!")
+        val exception = RuntimeException("Failed to remap NeoForge mods in Vilt!")
 
         logger.info("Remapping NeoForge mods...")
 

@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.mixin.client.gui.components;
 
 import java.util.List;
@@ -31,7 +32,7 @@ public class DebugScreenOverlayMixin {
         else
             color += "b";
 
-        messages.add("Kilt Loader " + color + "v" + version);
+        messages.add("Vilt Loader " + color + "v" + version);
         messages.add(Kilt.Companion.getLoader().getMods().size() + " mods loaded");
 
         if (CoreModLoader.INSTANCE.getEnableCoreMods())

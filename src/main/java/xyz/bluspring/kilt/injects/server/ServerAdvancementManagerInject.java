@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.server;
 
 import com.google.gson.Gson;
@@ -35,7 +36,7 @@ public abstract class ServerAdvancementManagerInject extends SimpleJsonResourceR
             if (advancement.isEmpty()) {
                 LOGGER.debug("Skipping loading advancement {} as its conditions were not met", location);
                 ci.cancel();
-                return DataResult.error(() -> "Kilt: You should not be able to see this!");
+                return DataResult.error(() -> "Vilt: You should not be able to see this!");
             }
 
             return DataResult.success(advancement.orElseThrow());

@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader
 
 import com.electronwill.nightconfig.core.CommentedConfig
@@ -114,14 +115,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         if (loader.environmentType == EnvType.CLIENT && loader.isModLoaded("sodium")) {
             // If someone wants to fix this, be my guest, drop a PR. Don't send threats of forking Kilt just because you don't like the fact that we don't support Embeddium.
             if (loader.isModLoaded("embeddium") && !KiltFlags.FORCE_ALLOW_BLOCKED_MODS) {
-                KnitLoader.instance.displayError(KILT_ERROR_MESSAGE, IllegalStateException("Kilt: You are using Embeddium, which is not supported under Kilt!"))
+                KnitLoader.instance.displayError(KILT_ERROR_MESSAGE, IllegalStateException("Vilt: You are using Embeddium, which is not supported under Vilt!"))
             }
         }
 
         // Not our fault, but we unfortunately have to block it ourselves.
         // https://github.com/The-Aether-Team/Nitrogen/issues/38
         if (loader.isModLoaded("nitrogen_internals")) {
-            KnitLoader.instance.displayError(KILT_ERROR_MESSAGE, IllegalStateException("Kilt: Detected Aether Fabric (or Nitrogen Internals), please use Aether NeoForge instead!"))
+            KnitLoader.instance.displayError(KILT_ERROR_MESSAGE, IllegalStateException("Vilt: Detected Aether Fabric (or Nitrogen Internals), please use Aether NeoForge instead!"))
         }
 
         // Sanity check for determining if Fabric mods are bundling NeoForge classes for whatever reason
@@ -136,7 +137,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             val path = container.findPath("net/neoforged")
 
             if (path.isPresent && path.orElseThrow().isDirectory()) {
-                Kilt.logger.warn("Kilt: Fabric mod ${container.metadata.name} (${container.metadata.id}) is likely repackaging NeoForge classes! This may lead to a game crash!")
+                Kilt.logger.warn("Vilt: Fabric mod ${container.metadata.name} (${container.metadata.id}) is likely repackaging NeoForge classes! This may lead to a game crash!")
             }
         }
 
@@ -150,10 +151,10 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                     .ifPresentOrElse({
                         this.config = it
                     }, {
-                        Kilt.logger.error("An error occurred while trying to load the Kilt loader config! Error: $it")
+                        Kilt.logger.error("An error occurred while trying to load the Vilt loader config! Error: $it")
                     })
             } catch (e: Throwable) {
-                Kilt.logger.error("An error occurred while trying to load the Kilt loader config!", e)
+                Kilt.logger.error("An error occurred while trying to load the Vilt loader config!", e)
             }
         }
     }
@@ -284,7 +285,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         return ModDefinition(
             modFile,
             "jij_${modFile.nameWithoutExtension.lowercase().replace(Regex("[^a-zA-Z0-9_-]"), "")}",
-            "(Kilt JiJ) ${modFile.nameWithoutExtension}",
+            "(Vilt JiJ) ${modFile.nameWithoutExtension}",
             description = "This is a JIJ'd (Jar-in-Jar) mod that doesn't contain a mods.toml file, but has been loaded anyway.",
             version = NeoForgeModVersion(DefaultArtifactVersion("0.0.0")),
             license = "All Rights Reserved",
@@ -565,7 +566,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
         if (failedException.suppressed.isNotEmpty()) {
             failedException.stackTrace = arrayOf() // We don't want to overwhelm the user with a stack trace.
-            KnitLoader.instance.displayError("Kilt: Failed to load mod compatibility bridges!", failedException)
+            KnitLoader.instance.displayError("Vilt: Failed to load mod compatibility bridges!", failedException)
         }
 
         val graph = this.mods.buildGraph()
@@ -577,9 +578,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         modsRef.addAll(sorted)
 
         if (this.hasMod("embeddium")) {
-            KnitLoader.instance.displayError("Kilt: You are using Embeddium, which is not supported under Kilt!", IllegalStateException())
+            KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
         } else if (this.hasMod("rubidium")) {
-            KnitLoader.instance.displayError("Kilt: You are using Rubidium, which is not supported under Kilt!", IllegalStateException())
+            KnitLoader.instance.displayError("Vilt: You are using Rubidium, which is not supported under Vilt!", IllegalStateException())
         }
 
         // Scan all mod classes. This needs to be run early, because some Forge mods rely on scan data as early as mixin containers.
@@ -705,7 +706,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     fun scanModClasses() {
         Kilt.logger.info("Scanning all NeoForge mod classes...")
 
-        val exception = RuntimeException("Failed to scan NeoForge mod classes in Kilt!")
+        val exception = RuntimeException("Failed to scan NeoForge mod classes in Vilt!")
 
         runBlocking {
             launch(Dispatchers.Default) {
@@ -773,7 +774,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         FMLLoader.progressWindowTick = {}
         FMLLoader.beforeStart(ModuleLayer.boot())
 
-        val exception = RuntimeException("Failed to load NeoForge mods in Kilt!")
+        val exception = RuntimeException("Failed to load NeoForge mods in Vilt!")
 
         // Initialize any compatibility bridges that have been registered
         KiltModCompatBridgeManager.processLoadedMods()
@@ -908,7 +909,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         val instance: KiltLoader
             get() = KnitLoader.instance.getLoaderById("kilt") as KiltLoader
 
-        const val KILT_ERROR_MESSAGE = "Kilt: Failed to start Kilt, please read the exception below!"
+        const val KILT_ERROR_MESSAGE = "Vilt: Failed to start Vilt, please read the exception below!"
 
         // These constants are to be updated each time we change versions
         val SUPPORTED_FML_VERSION = Constants.NEOFORGE_LOADER_VERSION

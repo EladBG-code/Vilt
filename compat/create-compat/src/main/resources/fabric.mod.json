@@ -2,14 +2,14 @@
     "schemaVersion": 1,
     "id": "kilt_create_compat",
     "version": "${version}",
-    "name": "Kilt: Create Fabric Compat",
+    "name": "Vilt: Create Fabric Compat",
     "description": "A compatibility layer to help bridge Create Fabric and any Create Forge addons.",
     "authors": [
         "BluSpring"
     ],
     "contact": {
-        "sources": "https://github.com/KiltMC/Kilt",
-        "issues": "https://github.com/KiltMC/Kilt/issues"
+        "sources": "https://github.com/EladBG-code/Vilt",
+        "issues": "https://github.com/EladBG-code/Vilt/issues"
     },
     "license": "LGPL-2.1-only",
     "icon": "icon.png",

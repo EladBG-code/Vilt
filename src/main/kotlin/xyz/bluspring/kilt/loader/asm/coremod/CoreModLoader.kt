@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader.asm.coremod
 
 import com.google.gson.JsonParser
@@ -116,14 +117,14 @@ object CoreModLoader {
         } catch (e: Exception) {
             e.printStackTrace()
             FabricGuiEntry.displayError("Failed to load coremods in ${mod.displayName} (${mod.modId})!", e, {
-                val tab = it.addTab("Kilt Error")
+                val tab = it.addTab("Vilt Error")
 
                 it.tabs.removeIf { t -> t != tab }
             }, true)
         }
     }
 
-    private val logger = LoggerFactory.getLogger("Kilt CoreMod Loader")
+    private val logger = LoggerFactory.getLogger("Vilt CoreMod Loader")
 
     fun loadJavaCoreMods() {
         if (!enableCoreMods)

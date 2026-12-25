@@ -1,4 +1,5 @@
 // TRACKED HASH: 8ce7cfcc1608a79d687631411c28c60d1064aad3
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.server.level;
 
 import java.util.Objects;
@@ -214,7 +215,7 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
             }
         } catch (Throwable e) {
             // Kilt: knowing me, I'm gonna get confused, and other people will get confused. Lemme just make that a little easier on everyone.
-            throw new RuntimeException("An exception occurred in lambda$openMenu$15, which is a Kilt addition!!!", e);
+            throw new RuntimeException("An exception occurred in lambda$openMenu$15, which is a Vilt addition!!!", e);
         }
     }
 

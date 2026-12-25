@@ -2,14 +2,14 @@
     "schemaVersion": 1,
     "id": "kilt_forge_compat",
     "version": "${version}",
-    "name": "Kilt: Forge Mods Compat",
-    "description": "A compatibility layer to add support between Forge mods and Kilt/Fabric.",
+    "name": "Vilt: Forge Mods Compat",
+    "description": "A compatibility layer to add support between Forge mods and Vilt/Fabric.",
     "authors": [
         "BluSpring"
     ],
     "contact": {
-        "sources": "https://github.com/KiltMC/Kilt",
-        "issues": "https://github.com/KiltMC/Kilt/issues"
+        "sources": "https://github.com/EladBG-code/Vilt",
+        "issues": "https://github.com/EladBG-code/Vilt/issues"
     },
     "license": "LGPL-2.1-only",
     "icon": "icon.png",

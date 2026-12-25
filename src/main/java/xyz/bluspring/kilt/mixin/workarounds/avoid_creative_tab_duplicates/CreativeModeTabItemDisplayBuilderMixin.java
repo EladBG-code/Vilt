@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.mixin.workarounds.avoid_creative_tab_duplicates;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -24,6 +25,6 @@ public abstract class CreativeModeTabItemDisplayBuilderMixin {
         // see: https://github.com/neoforged/NeoForge/issues/3431
         ci.cancel();
         Kilt.Companion.getLogger().error("Accidentally adding the same item stack twice " + stack.getDisplayName().getString() + " to a Creative Mode Tab: " + this.tab.getDisplayName().getString());
-        Kilt.Companion.getLogger().error("Kilt is working around this, because NeoForge mods actually rely on this behaviour.");
+        Kilt.Companion.getLogger().error("Vilt is working around this, because NeoForge mods actually rely on this behaviour.");
     }
 }

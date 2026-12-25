@@ -1,3 +1,4 @@
+// Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.loader.asm
 
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -13,7 +14,7 @@ import java.util.regex.Pattern
 // A reimplementation of NeoForge's Access Transformers.
 // The specification can be found here: https://github.com/neoforged/AccessTransformers/blob/main/FMLAT.md
 object AccessTransformerLoader {
-    private val logger = LoggerFactory.getLogger("Kilt Access Transformers")
+    private val logger = LoggerFactory.getLogger("Vilt Access Transformers")
     private val debug = KiltFlags.ENABLE_ACCESS_TRANSFORMER_DEBUG
     private var hasLoaded = false
 

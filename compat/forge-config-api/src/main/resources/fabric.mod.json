@@ -2,14 +2,14 @@
     "schemaVersion": 1,
     "id": "kilt_neoforge_config",
     "version": "${version}",
-    "name": "Kilt: NeoForge Config API",
+    "name": "Vilt: NeoForge Config API",
     "description": "Reimplements the NeoForge Config API while also adding support for Fabric mods that rely on Forge Config API Port.",
     "authors": [
         "BluSpring"
     ],
     "contact": {
-        "sources": "https://github.com/KiltMC/Kilt",
-        "issues": "https://github.com/KiltMC/Kilt/issues"
+        "sources": "https://github.com/EladBG-code/Vilt",
+        "issues": "https://github.com/EladBG-code/Vilt/issues"
     },
     "license": "LGPL-2.1-only",
     "icon": "icon.png",
