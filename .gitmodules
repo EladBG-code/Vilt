@@ -1,0 +1,13 @@
+[submodule "forge"]
+	path = forge
+	url = https://github.com/KiltMC/NeoForge.git
+[submodule "loader"]
+	path = loader
+	url = https://github.com/KiltMC/KnitLoader.git
+[submodule "fml"]
+	path = fml
+	url = https://github.com/KiltMC/FancyModLoader.git
+	branch = 1.21.1
+[submodule "seam"]
+	path = seam
+	url = https://github.com/KiltMC/Seam.git

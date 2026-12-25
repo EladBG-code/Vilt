@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vilt: NeoForge mods, running on Fabric</title>
+<meta name="description" content="Vilt is a fork of Kilt for Minecraft 1.21.1. It prepares NeoForge mods while the game loads, so they can run beside Fabric mods.">
+<meta name="theme-color" content="#0B0418">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vilt">
+<meta property="og:description" content="NeoForge mods, running on Fabric.">
+<meta property="og:url" content="https://eladbg-code.github.io/Vilt/">
+<meta property="og:image" content="https://eladbg-code.github.io/Vilt/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/cube.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/tektur.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<div class="thread" aria-hidden="true"><i></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<img class="still" src="img/logo.svg" alt="" width="256" height="256">
+
+<header class="bar glass">
+  <a class="home" href="#top"><img src="img/cube.svg" alt="" width="28" height="28"><span>Vilt</span></a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#play">Play</a>
+    <a href="#status">Status</a>
+  </nav>
+  <button id="motion" class="icon" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="run" d="M4 1h2v2h2v2h2v2h2v2h-2v2H8v2H6v2H4z"/></svg>
+  </button>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" data-s="0">
+    <h1>NeoForge mods, running on Fabric</h1>
+    <p>Vilt is a fork of Kilt for Minecraft 1.21.1. It prepares NeoForge mods while the game loads, so they can run beside your Fabric mods.</p>
+    <div class="row">
+      <a class="btn solid" href="#how">See how it works</a>
+      <a class="btn" href="#play">What it needs</a>
+    </div>
+    <p class="note">Experimental, with no download yet.</p>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="step" data-s="1">
+      <div class="card glass">
+        <h2 id="how-title">A NeoForge mod does not start on Fabric. Vilt takes it through four steps.</h2>
+        <h3><b>1</b> Find</h3>
+        <p>Vilt reads the <code>mods</code> folder and picks out the NeoForge mods. Here they are the blocks of glass.</p>
+        <ul class="pairs">
+          <li><span>A NeoForge mod</span><span>picked up</span></li>
+          <li><span>Libraries packed inside it</span><span>picked up too</span></li>
+          <li class="quiet"><span>A mod Fabric can load by itself</span><span>left to Fabric</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step" data-s="2">
+      <div class="card glass">
+        <h3><b>2</b> Rename</h3>
+        <p>NeoForge mods call Minecraft’s code by Mojang’s names. A Fabric game runs under its own, called Intermediary. Every class of the mod is rewritten from one to the other.</p>
+        <table class="names">
+          <thead><tr><th scope="col">Mojang</th><th scope="col">Intermediary</th></tr></thead>
+          <tbody>
+            <tr><td>Block</td><td data-to="class_2248">class_2248</td></tr>
+            <tr><td>ItemStack</td><td data-to="class_1799">class_1799</td></tr>
+            <tr><td>Entity</td><td data-to="class_1297">class_1297</td></tr>
+            <tr><td>Player</td><td data-to="class_1657">class_1657</td></tr>
+            <tr><td>Level</td><td data-to="class_1937">class_1937</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="step" data-s="3">
+      <div class="card glass">
+        <h3><b>3</b> Fix</h3>
+        <p>Code that would still break on Fabric is repaired.</p>
+        <ul class="seams">
+          <li><i></i>Mixins</li>
+          <li><i></i>Reflection</li>
+          <li><i></i>Parts that belong only on the client</li>
+        </ul>
+        <p>The result is kept in <code>.kilt/remappedMods</code>. A mod is prepared once, and again only after the mod or Vilt’s remapper changes.</p>
+      </div>
+    </div>
+
+    <div class="step" data-s="4">
+      <div class="card glass">
+        <h3><b>4</b> Run</h3>
+        <p>NeoForge’s API is packed inside Vilt. NeoForge also changes 747 of Minecraft’s classes, and a mixin stands in for each one. The mod starts on top of that, next to the Fabric mods.</p>
+        <canvas id="cells" role="img" aria-label="747 small squares, one for each class of Minecraft that NeoForge changes"></canvas>
+        <p class="note">One square for each class.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="play" id="play" data-s="5" aria-labelledby="play-title">
+    <h2 id="play-title">What Vilt needs</h2>
+    <p class="lead">Minecraft 1.21.1 with Fabric Loader 0.20.1 or newer, on Java 21.</p>
+    <div class="two">
+      <div class="card glass folder">
+        <h3>In the <code>mods</code> folder</h3>
+        <ul>
+          <li><img src="img/cube.svg" alt="" width="36" height="36"><div><strong>Vilt</strong><span>No download yet</span></div></li>
+          <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-api">Fabric API</a><span>0.116.14+1.21.1 or newer</span></div></li>
+          <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-language-kotlin">Fabric Language Kotlin</a><span>1.13.12+kotlin.2.4.0 or newer</span></div></li>
+          <li><i class="slot clear"></i><div><strong>Your NeoForge mods</strong><span>Their files for NeoForge 1.21.1</span></div></li>
+        </ul>
+      </div>
+      <div class="card glass">
+        <h3>Take these out first</h3>
+        <ul class="tags">
+          <li>Quilt</li><li>Sinytra Connector</li><li>Embeddium</li><li>Rubidium</li><li>Async</li><li>Sporran</li><li>Aether for Fabric</li>
+        </ul>
+        <p>Use Sodium in place of Embeddium or Rubidium, and Aether’s NeoForge file in place of its Fabric one.</p>
+        <h3>Update these if you have them</h3>
+        <ul class="pairs">
+          <li><span>CreativeCore</span><span>2.12.33</span></li>
+          <li><span>C2ME</span><span>0.4.0</span></li>
+          <li><span>JEI</span><span>19.52.0.424</span></li>
+        </ul>
+      </div>
+      <div class="card glass wide">
+        <h3>When a mod will not load</h3>
+        <div class="split">
+          <div>
+            <p><code>config/kilt_overrides.json</code> switches a NeoForge mod off, or loosens what it asks for.</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>{
+  "force_disabled_mods": ["some_mod"],
+  "dependency_overrides": {
+    "another_mod": {
+      "a_library": {
+        "version": "[1.0,)",
+        "type": "optional"
+      }
+    }
+  }
+}</code></pre></div>
+          </div>
+          <div>
+            <p>Java arguments go in the launcher’s profile.</p>
+            <dl>
+              <dt><code>-Dkilt.forceRemap=true</code></dt><dd>Prepares every NeoForge mod again at each start.</dd>
+              <dt><code>-Dkilt.disableCoreMods=true</code></dt><dd>Leaves out the mods’ core mods.</dd>
+              <dt><code>-Dkilt.disableSystemExit=true</code></dt><dd>Keeps the game open when a mod tries to close it because it found Kilt.</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="status" id="status" data-s="5" aria-labelledby="status-title">
+    <div class="card glass">
+      <h2 id="status-title">Where it stands</h2>
+      <p class="big">Vilt started on <time datetime="2026-12-25">25/12/2026</time>. Its code still does exactly what Kilt’s does, and there is nothing to download yet.</p>
+      <p>It is experimental. When you do try it, copy your world before opening it with Vilt.</p>
+      <div class="row">
+        <a class="btn solid" href="https://github.com/EladBG-code/Vilt">Vilt on GitHub</a>
+        <a class="btn" href="https://github.com/KiltMC/Kilt">Kilt on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-s="6">
+  <img class="word" src="img/word.svg" alt="Vilt" width="231" height="116">
+  <div class="credits">
+    <p>Vilt is Elad’s fork of <a href="https://github.com/KiltMC/Kilt">Kilt</a> by BluSpring, AlphaMode and contributors, under <a href="https://github.com/KiltMC/Kilt/blob/version/1.21.1/LICENSE">LGPL-2.1</a>. The logo is Kilt’s icon by Zuite, changed. NeoForge, Fabric and Porting Lib do the rest.</p>
+    <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  </div>
+</footer>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

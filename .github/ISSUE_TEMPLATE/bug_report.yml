@@ -1,0 +1,36 @@
+name: Something goes wrong
+description: A mod does not load, the game crashes, or a mod behaves differently than on NeoForge
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: Name the mod if it is about one, and say whether it works on NeoForge.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Put these mods in the mods folder: ...
+        2. Open a world and ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Vilt
+      description: The full name of its jar in the mods folder.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >-
+        Drag logs/latest.log from the game folder into this box. If the game crashed, add the newest file from
+        crash-reports too. Look through them first: they can hold the name of your user on the computer.
+    validations:
+      required: true

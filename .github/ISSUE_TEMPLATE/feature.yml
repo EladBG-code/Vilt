@@ -1,0 +1,11 @@
+name: An idea
+description: Something Vilt could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should Vilt do, and what is it good for?
+    validations:
+      required: true

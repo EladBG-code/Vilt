@@ -1,0 +1,42 @@
+# Notices
+
+Vilt is a modified version of [Kilt](https://github.com/KiltMC/Kilt), and not an official release of it. It started on
+25/12/2026 from Kilt's commit [`02094eca`](https://github.com/KiltMC/Kilt/commit/02094ecab7b1bc2813c2a8ec2bd8e7c2e9ff0b2f) of
+23/12/2026, on the branch `version/1.21.1`. What differs from that commit was changed for Vilt since then. Source files
+that were changed say so in their first lines.
+
+**Last taken from Kilt:** `02094ecab7b1bc2813c2a8ec2bd8e7c2e9ff0b2f`
+
+## Who made it
+
+- Kilt: BluSpring, AlphaMode and Kilt's contributors.
+- NeoForge and FancyModLoader: NeoForged and contributors, and before them Forge Development LLC and contributors.
+- The changes in Vilt: Elad ([EladBG-code](https://github.com/EladBG-code)).
+- The logo: Kilt's icon by Zuite, redrawn, recoloured and taken apart.
+
+## Licence
+
+Vilt, with the changes made here, is under the GNU Lesser General Public License, version 2.1 only: [LICENSE](LICENSE). It
+comes with no warranty (sections 15 and 16 there).
+
+These parts come from other projects and keep their own licence:
+
+| Part | Where it comes from | Licence |
+| :-- | :-- | :-- |
+| `src/main/kotlin/cpw`, `src/main/java/cpw`, and `loader/asm/coremod/TransformerVotingContext.kt` in Vilt's own package | [ModLauncher](https://github.com/McModLauncher/modlauncher), copyright 2017-2019 cpw | [LGPL-3.0 only](LICENSES/LGPL-3.0-only.txt), which builds on [GPL-3.0](LICENSES/GPL-3.0-only.txt) |
+| `CapabilityLookup.kt` and `ComponentAccessImplMixin.java` in `compat/fabric-compats` | [CC: Tweaked](https://github.com/cc-tweaked/CC-Tweaked), copyright 2022 The CC: Tweaked Developers | [MPL-2.0](LICENSES/MPL-2.0.txt) |
+| `transform/nightconfig/ConfigParserTransform.java` | [Night Config Fixes](https://github.com/Fuzss/nightconfigfixes) by Fuzs | [MPL-2.0](LICENSES/MPL-2.0.txt) |
+| `src/main/kotlin/net/neoforged/coremod/api/ASMAPI.kt` | [CoreMods](https://github.com/MinecraftForge/CoreMods), copyright Forge Development LLC and contributors | LGPL-2.1 only |
+| `forge`, `fml` (submodules) | [NeoForge](https://github.com/KiltMC/NeoForge) and [FancyModLoader](https://github.com/KiltMC/FancyModLoader), as changed by the Kilt project | LGPL-2.1 only |
+| `loader`, `seam` (submodules) | [Knit Loader](https://github.com/KiltMC/KnitLoader) and [Seam](https://github.com/KiltMC/Seam) by the Kilt project | MIT |
+| `docs/fonts` | Hanken Grotesk, Martian Mono and Tektur | OFL-1.1, beside each font |
+| `gradlew`, `gradlew.bat`, `gradle/wrapper` | [Gradle](https://github.com/gradle/gradle) | Apache-2.0 |
+
+`src/main/resources/moj_intermediary.tiny` pairs two sets of names for Minecraft's code, which the mod needs in order to
+run: the names Mojang publishes (copyright Microsoft Corporation, given as they are and without any warranty) and Fabric's
+[Intermediary](https://github.com/FabricMC/intermediary) (CC0-1.0). It has no code of Minecraft in it.
+
+## Not official
+
+Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by
+or associated with Mojang or Microsoft.
