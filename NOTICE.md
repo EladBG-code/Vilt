@@ -11,7 +11,7 @@ that were changed say so in their first lines.
 
 - Kilt: BluSpring, AlphaMode and Kilt's contributors.
 - NeoForge and FancyModLoader: NeoForged and contributors, and before them Forge Development LLC and contributors.
-- The changes in Vilt: Elad ([EladBG-code](https://github.com/EladBG-code)).
+- The changes in Vilt: [EladBG](https://github.com/EladBG-code).
 - The logo: Kilt's icon by Zuite, redrawn, recoloured and taken apart.
 
 ## Licence

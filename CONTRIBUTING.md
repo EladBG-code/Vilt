@@ -1,6 +1,6 @@
 # Working on Vilt
 
-Vilt is Elad's own project. It started from [Kilt](https://github.com/KiltMC/Kilt) and goes its own way, so these
+Vilt is EladBG's own project. It started from [Kilt](https://github.com/KiltMC/Kilt) and goes its own way, so these
 rules are Vilt's and not Kilt's. The [README](README.md) has the code map and the build steps.
 
 ## AI
@@ -39,7 +39,7 @@ class overrides NeoForge's method. If it does, call that one; if not, run the or
 
 ## Taking Kilt's changes
 
-Nothing comes from Kilt by itself, and nothing is sent there. When Elad wants an update, this puts everything Kilt changed
+Nothing comes from Kilt by itself, and nothing is sent there. When EladBG wants an update, this puts everything Kilt changed
 since the last time on top of `main`, as one commit. The commit to count from is in [NOTICE.md](NOTICE.md).
 
 ```sh

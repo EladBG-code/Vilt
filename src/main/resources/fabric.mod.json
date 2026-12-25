@@ -5,7 +5,7 @@
     "name": "Vilt",
     "description": "Allows the loading of NeoForge mods in the Fabric ecosystem. Very experimental.\n\nVilt is a fork of Kilt by BluSpring, AlphaMode and contributors. Its icon is Kilt's icon by Zuite, changed.",
     "authors": [
-        "Elad",
+        "EladBG",
         "BluSpring",
         "AlphaMode"
     ],
