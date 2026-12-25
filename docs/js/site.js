@@ -1,4 +1,4 @@
-import { startScene, TOP } from './scene.js?v=2';
+import { startScene, TOP } from './scene.js?v=3';
 
 const root = document.documentElement, $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 root.classList.add('js');

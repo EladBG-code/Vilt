@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Browsers keep a file for ten minutes. After a change to site.css, site.js or scene.js, raise every "?v=" here and in site.js by one. -->
-<link rel="stylesheet" href="css/site.css?v=2">
+<link rel="stylesheet" href="css/site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
@@ -113,12 +113,13 @@
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-api">Fabric API</a><span>0.116.14+1.21.1 or newer</span></div></li>
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-language-kotlin">Fabric Language Kotlin</a><span>1.13.12+kotlin.2.4.0 or newer</span></div></li>
           <li><i class="slot clear"></i><div><strong>Your NeoForge mods</strong><span>Their files for NeoForge 1.21.1</span></div></li>
+          <li><i class="slot"></i><div><a href="https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/">Flywheel for Fabric</a><span>1.0.6, only if you play with Create</span></div></li>
         </ul>
       </div>
       <div class="card glass">
         <h3>Take these out first</h3>
         <ul class="tags">
-          <li>Kilt</li><li>Quilt</li><li>Sinytra Connector</li><li>Embeddium</li><li>Rubidium</li><li>Async</li><li>Sporran</li><li>Aether for Fabric</li>
+          <li>Kilt</li><li>Quilt</li><li>Sinytra Connector</li><li>Embeddium</li><li>Rubidium</li><li>Async</li><li>Sporran</li><li>Aether for Fabric</li><li>FramedBlocks</li>
         </ul>
         <p>Vilt takes Kilt’s place, so install one of the two. Use Sodium in place of Embeddium or Rubidium, and Aether’s NeoForge file in place of its Fabric one.</p>
         <h3>Update these if you have them</h3>
@@ -127,6 +128,21 @@
           <li><span>C2ME</span><span>0.4.0</span></li>
           <li><span>JEI</span><span>19.52.0.424</span></li>
         </ul>
+      </div>
+      <div class="card glass wide">
+        <h3>Tried so far</h3>
+        <p>NeoForge mods that were tried with Vilt on <time datetime="2026-12-25">25/12/2026</time>. A mod that is not in the list may run or break.</p>
+        <table class="tried">
+          <thead><tr><th scope="col">Mod</th><th scope="col">On a server</th><th scope="col">In the game</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Iron Furnaces <span>4.3.2</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium, Iris and Jade</td></tr>
+            <tr><th scope="row">Farmer’s Delight <span>1.3.4</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium, Iris and Jade</td></tr>
+            <tr><th scope="row">Applied Energistics 2 <span>19.2.20</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium</td></tr>
+            <tr><th scope="row">Create <span>6.0.10</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium and Flywheel</td></tr>
+            <tr><th scope="row">Quark <span>4.1-490</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game">Not tried</td></tr>
+            <tr><th scope="row">FramedBlocks <span>10.6.3</span></th><td data-on="Server" class="broke">Crashes at start</td><td data-on="Game">Not tried</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="card glass wide">
         <h3>When a mod will not load</h3>
@@ -183,6 +199,6 @@
     <p>Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft.</p>
   </div>
 </footer>
-<script type="module" src="js/site.js?v=2"></script>
+<script type="module" src="js/site.js?v=3"></script>
 </body>
 </html>
