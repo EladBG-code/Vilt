@@ -13,7 +13,7 @@ sends it can say what it does.
 
 - Build it before pushing: `./gradlew remapJar`. There are no GitHub Actions here that would do it.
 - Keep the README current in the same commit. It is in English, with dates as dd/MM/yyyy.
-- When a file that came from Kilt changes for the first time, it gets a line at the top: `// Changed for Vilt, 25 December 2026.` The licence asks for it. A new file says `// Written for Vilt, …`.
+- When a file that came from Kilt changes for the first time, it gets a line at the top: `// Changed for Vilt, 25 December 2026.` The licence asks for it. Where the first line is `// TRACKED HASH`, it goes under that one, because the build reads it. A new file says `// Written for Vilt, …`.
 - The mod's id and packages stay `kilt`. Other mods look for that id, and renaming the packages would make every update from Kilt a conflict.
 
 ## Problems and ideas
