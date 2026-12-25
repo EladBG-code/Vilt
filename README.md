@@ -63,7 +63,11 @@ Install Fabric Loader for Minecraft 1.21.1, then put these in the `mods` folder:
 | [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.13.12+kotlin.2.4.0 or newer |
 | The NeoForge mods | their files for NeoForge 1.21.1 |
 
-**Does not work with:** Quilt, Sinytra Connector, Embeddium and Rubidium (use Sodium), Async, Sporran, and the Fabric edition of Aether (use its NeoForge one).
+**Create also needs** [Flywheel for Fabric](https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/) in the `mods` folder (`flywheel-fabric-1.21.1-1.0.6.jar`). A server runs without it.
+
+**Tried on 25/12/2026, on a server and in the game:** Iron Furnaces 4.3.2, Farmer's Delight 1.3.4, Applied Energistics 2 19.2.20 and Create 6.0.10, all next to Sodium, and the first two next to Iris and Jade as well. Quark 4.1-490 was tried on a server only.
+
+**Does not work with:** Quilt, Sinytra Connector, Embeddium and Rubidium (use Sodium), Async, Sporran, the Fabric edition of Aether (use its NeoForge one), and FramedBlocks (10.6.3 crashes at start).
 
 **Needs a newer version of:** CreativeCore (2.12.33), C2ME (0.4.0) and JEI (19.52.0.424), if they are installed.
 
