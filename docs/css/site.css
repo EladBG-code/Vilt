@@ -154,6 +154,8 @@ dd { padding: 2px 0 14px; color: var(--soft); }
 .status { display: flex; justify-content: center; }
 .status .card { max-width: 900px; display: grid; gap: 22px; }
 .big { font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.4; max-width: 40ch; }
+.done li { display: grid; grid-template-columns: 16px 1fr; gap: 14px; padding: 7px 0; }
+.done li::before { content: ""; width: 16px; height: 16px; margin-top: .3em; background: url(../img/weave.svg) 0 0 / auto 16px; }
 .status .row { margin-top: 6px; }
 
 footer { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 32px; padding: 60vh var(--gap) max(32px, env(safe-area-inset-bottom)); }
