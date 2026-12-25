@@ -29,7 +29,7 @@ These parts come from other projects and keep their own licence:
 | `src/main/kotlin/net/neoforged/coremod/api/ASMAPI.kt` | [CoreMods](https://github.com/MinecraftForge/CoreMods), copyright Forge Development LLC and contributors | LGPL-2.1 only |
 | `forge`, `fml` (submodules) | [NeoForge](https://github.com/KiltMC/NeoForge) and [FancyModLoader](https://github.com/KiltMC/FancyModLoader), as changed by the Kilt project | LGPL-2.1 only |
 | `loader`, `seam` (submodules) | [Knit Loader](https://github.com/KiltMC/KnitLoader) and [Seam](https://github.com/KiltMC/Seam) by the Kilt project | MIT |
-| `docs/fonts` | Hanken Grotesk, Martian Mono and Tektur | OFL-1.1, beside each font |
+| `docs/fonts` | Hanken Grotesk, Martian Mono and Michroma | OFL-1.1, beside each font |
 | `gradlew`, `gradlew.bat`, `gradle/wrapper` | [Gradle](https://github.com/gradle/gradle) | Apache-2.0 |
 
 `src/main/resources/moj_intermediary.tiny` pairs two sets of names for Minecraft's code, which the mod needs in order to
