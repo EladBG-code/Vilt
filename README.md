@@ -148,7 +148,7 @@ I started Vilt on 25/12/2026 from Kilt's code for Minecraft 1.21.1, as it was at
 
 | Date | What changed |
 | :-- | :-- |
-| 25/12/2026 | Vilt starts, with its own name, logo, page and website, and its own name and icon inside the game. A dedicated server no longer crashes when it starts. Parts of the support for Sodium, Iris, Jade and Quark are rewritten, and files from other projects name their licence. The rest is still Kilt's code. |
+| 25/12/2026 | Vilt starts, with its own name, logo, page and website, and its own name and icon inside the game. The game's mods list shows the libraries packed in Vilt under it, and not as mods of their own. A dedicated server no longer crashes when it starts. Parts of the support for Sodium, Iris, Jade and Quark are rewritten, and files from other projects name their licence. The rest is still Kilt's code. |
 
 ## Licence
 

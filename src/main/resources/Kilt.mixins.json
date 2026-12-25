@@ -121,6 +121,7 @@
     "compat.fabric_api.rendering.ForwardingBakedModelMixin",
     "compat.fabric_api.rendering.VanillaModelEncoderMixin",
     "compat.iris.HumanoidArmorLayerMixin",
+    "compat.modmenu.FabricModMixin",
     "compat.modmenu.ModListEntryMixin",
     "compat.owo.ShaderInstanceMixin",
     "compat.ratatouille.ShaderInstanceMixin",

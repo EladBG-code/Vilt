@@ -36,6 +36,20 @@ These parts come from other projects and keep their own licence:
 run: the names Mojang publishes (copyright Microsoft Corporation, given as they are and without any warranty) and Fabric's
 [Intermediary](https://github.com/FabricMC/intermediary) (CC0-1.0). It has no code of Minecraft in it.
 
+## Libraries inside the mod file
+
+The mod file carries the libraries it runs on (`META-INF/jars`), as their own projects publish them. One that was not
+made for Fabric only gets a `fabric.mod.json`, which the loader needs in order to find it. They are not Vilt's work: each
+keeps its name, its authors, its licence and the link to its source.
+
+The game's mods list shows these three as libraries under Vilt, because they don't say themselves that they are libraries:
+
+| Library | Who made it | Licence |
+| :-- | :-- | :-- |
+| Manningham Mills ([Fabric-ASM](https://github.com/Chocohead/Fabric-ASM)) | Chocohead | [MPL-2.0](LICENSES/MPL-2.0.txt) |
+| Manningham Mills - Kilt Edition ([Fabric-ASM](https://github.com/KiltMC/Fabric-ASM), as changed by the Kilt project) | Chocohead | [MPL-2.0](LICENSES/MPL-2.0.txt) |
+| [Energy](https://github.com/TechReborn/Energy) | Team Reborn, modmuss50 | MIT |
+
 ## Not official
 
 Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by
