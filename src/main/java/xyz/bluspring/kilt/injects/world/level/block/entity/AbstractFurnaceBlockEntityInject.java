@@ -30,6 +30,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.FurnaceFuels;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.level.block.entity.AbstractFurnaceBlockEntityInjection;
@@ -72,16 +74,23 @@ public abstract class AbstractFurnaceBlockEntityInject implements AbstractFurnac
     }
 
     @ModifyReturnValue(method = "getBurnDuration", at = @At("RETURN"))
-    private int kilt$tryUseCustomFuel(int original, @Local(argsOnly = true) ItemStack stack) {
-        if (original != 0) {
-            return original;
-        }
-        return stack.getBurnTime(recipeType);
+    private int kilt$askItemHowLong(int original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(this.recipeType);
     }
 
     @ModifyReturnValue(method = "isFuel", at = @At("RETURN"))
-    private static boolean kilt$checkIsCustomFuel(boolean original, @Local(argsOnly = true) ItemStack stack) {
-        return original || stack.getBurnTime(null) > 0;
+    private static boolean kilt$askItemWhetherFuel(boolean original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(null) > 0;
+    }
+
+    @ModifyExpressionValue(method = "canPlaceItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;isFuel(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$askItemWhetherFuelHere(boolean original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(this.recipeType) > 0;
+    }
+
+    @Inject(method = "getFuel", at = @At("TAIL"))
+    private static void kilt$rememberMinecraftsFuels(CallbackInfoReturnable<Map<Item, Integer>> cir) {
+        FurnaceFuels.remember(cir.getReturnValue());
     }
 
     @CreateStatic

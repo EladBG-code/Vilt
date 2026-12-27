@@ -84,6 +84,7 @@
     "workarounds.data_generation.ConditionalRecipeOutputMixin",
     "workarounds.data_generation.DatapackBuiltinEntriesProviderMixin",
     "workarounds.datamap_fallbacks.BaseMappedRegistryMixin",
+    "workarounds.datamap_fallbacks.IItemExtensionMixin",
     "workarounds.fabric_ingredient_types.CraftingHelperMixin",
     "workarounds.fix_deferred_registry_crashes.IDataComponentHolderExtensionMixin",
     "workarounds.fluid_type.IClientFluidTypeExtensionsMixin",
