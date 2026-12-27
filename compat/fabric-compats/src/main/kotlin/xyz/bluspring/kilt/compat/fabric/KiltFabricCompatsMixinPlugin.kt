@@ -24,8 +24,9 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
     override fun shouldApplyMixin(targetClassName: String, mixinClassName: String): Boolean {
         val modId = mixinClassName.removePrefix("$mixinPackage.").replaceAfter(".", "").removeSuffix(".")
 
-        if (modId == "sophisticatedcore" || modId == "creativecore")
-            return FabricLoader.getInstance().isModLoaded(modId) && !KiltLoader.instance.hasMod(modId) && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
+        FABRIC_FILE_ONLY[modId]?.let { id ->
+            return FabricLoader.getInstance().isModLoaded(id) && !KiltLoader.instance.hasMod(id) && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
+        }
 
         if (modId == "everycompat")
             return KiltModCompatBridgeManager.isActive("everycomp") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
@@ -41,12 +42,6 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
 
         if (modId == "jade_forge")
             return KiltLoader.instance.hasMod("jade") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
-
-        // Vilt: these make NeoForge's fluids known to JEI for Fabric. JEI for NeoForge knows them itself, and has none of the classes that this needs.
-        if (modId == "jei")
-            return FabricLoader.getInstance().isModLoaded("jei")
-                && !KiltLoader.instance.hasMod("jei")
-                && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
 
         if (modId == "athena_multi")
             return KiltModCompatBridgeManager.isActive("athena") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
@@ -80,5 +75,22 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
         mixinInfo: IMixinInfo?
     ) {
         MixinExtensionHelper.postApply(targetClassName, targetClass, mixinClassName, mixinInfo)
+    }
+
+    companion object {
+        /**
+         * Vilt: the folders of mixins that are for a mod's Fabric file alone, each with the ID of that mod. They give it what its NeoForge file has
+         * by itself, in classes of the same names that look different inside. Fabric Loader has the mod whichever of the two files is installed,
+         * so [com.moulberry.mixinconstraints.annotations.IfModLoaded] is not enough for these.
+         */
+        private val FABRIC_FILE_ONLY = mapOf(
+            "appleskin" to "appleskin",
+            "creativecore" to "creativecore",
+            "explorers_compass" to "explorerscompass",
+            "jei" to "jei",
+            "natures_compass" to "naturescompass",
+            "pehkui" to "pehkui",
+            "sophisticatedcore" to "sophisticatedcore",
+        )
     }
 }
