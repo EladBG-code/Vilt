@@ -1,17 +1,25 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mod.fabric
 
 import cpw.mods.jarhandling.SecureJar
 import net.fabricmc.loader.api.ModContainer
+import net.fabricmc.loader.impl.ModContainerImpl
 import net.neoforged.neoforgespi.language.IModFileInfo
 import net.neoforged.neoforgespi.language.IModInfo
 import net.neoforged.neoforgespi.language.ModFileScanData
 import net.neoforged.neoforgespi.locating.IModFile
 import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Supplier
+import kotlin.io.path.exists
 import kotlin.io.path.name
 
 class FabricModFileWrapper(val mod: ModContainer, private val fileInfo: FabricModFileInfoWrapper) : IModFile {
+    // The files themselves. A root path of the mod is the folder inside such a file, which has no name.
+    private val files: List<Path>
+        get() = (mod as? ModContainerImpl)?.codeSourcePaths?.filter { it.exists() }?.ifEmpty { null } ?: mod.rootPaths
+
     override fun findResource(vararg pathName: String): Path? {
         return mod.findPath(pathName.joinToString("/")).orElse(null)
     }
@@ -25,11 +33,11 @@ class FabricModFileWrapper(val mod: ModContainer, private val fileInfo: FabricMo
     }
 
     override fun getFilePath(): Path? {
-        return mod.rootPaths.first()
+        return files.first()
     }
 
     override fun getSecureJar(): SecureJar? {
-        return null
+        return jars.computeIfAbsent(mod) { SecureJar.from(*files.toTypedArray()) }
     }
 
     override fun setSecurityStatus(status: SecureJar.Status) {
@@ -44,7 +52,7 @@ class FabricModFileWrapper(val mod: ModContainer, private val fileInfo: FabricMo
     }
 
     override fun getFileName(): String {
-        return this.mod.rootPaths.first().name
+        return files.first().name
     }
 
     override fun getDiscoveryAttributes(): ModFileDiscoveryAttributes? {
@@ -53,5 +61,9 @@ class FabricModFileWrapper(val mod: ModContainer, private val fileInfo: FabricMo
 
     override fun getModFileInfo(): IModFileInfo {
         return this.fileInfo
+    }
+
+    companion object {
+        private val jars = ConcurrentHashMap<ModContainer, SecureJar>()
     }
 }

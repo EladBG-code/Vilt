@@ -14,6 +14,7 @@ import net.neoforged.fml.event.IModBusEvent
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo
 import net.neoforged.neoforgespi.language.*
 import net.neoforged.neoforgespi.locating.ForgeFeature
+import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes
 import org.apache.logging.log4j.LogManager
 import org.apache.maven.artifact.versioning.ArtifactVersion
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion
@@ -97,6 +98,16 @@ class NeoForgeMod(
 
             return@Supplier secureJar
         }
+    }
+
+    // How FML would have found this mod's file: inside the file of another mod, or by itself.
+    val discoveryAttributes: ModFileDiscoveryAttributes by lazy {
+        val packedIn = this.definition.parentId?.let { Kilt.loader.getMod(it) }
+
+        if (packedIn == null || packedIn == this)
+            ModFileDiscoveryAttributes.DEFAULT
+        else
+            ModFileDiscoveryAttributes.DEFAULT.withParent(packedIn.owningFile.file)
     }
 
     fun getFile(name: String): InputStream? {
