@@ -24,11 +24,6 @@ class KiltInsnConflictRemapProvider : InsnConflictRemapProvider {
                     "getCures" -> return $$"neoforge$getCures"
                 }
 
-            "net/minecraft/server/level/ServerEntity", KiltRemapper.remapClass("net/minecraft/server/level/ServerEntity") ->
-                when (name) {
-                    "sendPairingData" -> return $$"neoforge$sendPairingData"
-                }
-
             // Porting Lib has a method of the same name and type here, for its own kind of parts.
             "net/minecraft/world/level/Level", KiltRemapper.remapClass("net/minecraft/world/level/Level"),
             "net/minecraft/server/level/ServerLevel", KiltRemapper.remapClass("net/minecraft/server/level/ServerLevel"),
