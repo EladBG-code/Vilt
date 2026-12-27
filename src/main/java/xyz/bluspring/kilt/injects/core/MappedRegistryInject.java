@@ -1,4 +1,5 @@
 // TRACKED HASH: 399562caae5944ef11e0759f3ce9d673134c41a2
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.core;
 
 import java.util.Map;
@@ -86,7 +87,9 @@ public abstract class MappedRegistryInject<T> implements MappedRegistryInjection
         return original;
     }
 
-    @Inject(method = "register", at = @At("TAIL"))
+    // After Fabric API's handler, which numbers the states of a new block. Diagonal Fences registers a second fence for each
+    // one in here, and when Fabric API heard of that one first, it numbered the states of all blocks again.
+    @Inject(method = "register", at = @At("TAIL"), order = 1100)
     private void kilt$callNeoAddCallbacks(ResourceKey<T> key, T value, RegistrationInfo registrationInfo, CallbackInfoReturnable<Holder.Reference<T>> cir, @Local int id) {
         ((BaseMappedRegistry<T>) (Object) this).addCallbacks.forEach(callback -> callback.onAdd(this, id, key, value));
     }
