@@ -1,49 +1,51 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.level.pathfinder;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Cancellable;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import xyz.bluspring.kilt.injections.world.level.pathfinder.PathfindingContextInjection;
-import xyz.bluspring.kilt.util.KiltHelper;
+import xyz.bluspring.kilt.injections.world.level.block.state.BlockBehaviourInjection.BlockStateBaseInjection;
 
 @Mixin(WalkNodeEvaluator.class)
 public abstract class WalkNodeEvaluatorInject {
-    @WrapOperation(method = "checkNeighbourBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/pathfinder/PathfindingContext;getPathTypeFromState(III)Lnet/minecraft/world/level/pathfinder/PathType;"))
-    private static PathType kilt$tryGetAdjacentBlockPathType(PathfindingContext instance, int x, int y, int z, Operation<PathType> original, @Cancellable CallbackInfoReturnable<PathType> cir) {
-        PathType pathType = original.call(instance, x, y, z);
-        BlockPos currentEvalPos = instance.currentEvalPos();
-        BlockState blockState = instance.level().getBlockState(currentEvalPos);
+    // Kilt: A mob looks at 24 neighbours for every step it thinks about, and nearly none of them has a word to say about it.
+    @ModifyExpressionValue(method = "checkNeighbourBlocks", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/pathfinder/PathfindingContext;getPathTypeFromState(III)Lnet/minecraft/world/level/pathfinder/PathType;"))
+    private static PathType kilt$tryGetAdjacentBlockPathType(PathType pathType, @Local(argsOnly = true) PathfindingContext context, @Cancellable CallbackInfoReturnable<PathType> cir) {
+        BlockState blockState = context.kilt$getCurrentEvalState();
 
-        if (KiltHelper.INSTANCE.hasMethodOverride(blockState.getBlock().getClass(), Block.class, "getAdjacentBlockPathType", BlockState.class, BlockGetter.class, BlockPos.class, Mob.class, PathType.class)) {
-            PathType blockPathType = blockState.getAdjacentBlockPathType(instance.level(), currentEvalPos, null, pathType);
-            if (blockPathType != null) {
-                cir.setReturnValue(blockPathType);
-                return pathType;
+        if (((BlockStateBaseInjection) blockState).kilt$canHaveAdjacentPathType()) {
+            PathType adjacentPathType = kilt$askForAdjacentPathType(context, blockState, pathType);
+
+            // This replaces vanilla, should probably add a check for kilt stuff or something
+            if (adjacentPathType != null) {
+                cir.setReturnValue(adjacentPathType);
             }
         }
 
-        FluidState fluidState = blockState.getFluidState();
-        PathType fluidPathType = fluidState.getAdjacentBlockPathType(instance.level(), currentEvalPos, null, pathType);
-        if (fluidPathType != null) { // This replaces vanilla, should probably add a check for kilt stuff or something
-            cir.setReturnValue(fluidPathType);
+        return pathType;
+    }
+
+    @Unique
+    @Nullable
+    private static PathType kilt$askForAdjacentPathType(PathfindingContext context, BlockState blockState, PathType pathType) {
+        BlockPos currentEvalPos = context.currentEvalPos();
+        PathType blockPathType = blockState.getAdjacentBlockPathType(context.level(), currentEvalPos, null, pathType);
+
+        if (blockPathType != null) {
+            return blockPathType;
         }
 
-        return pathType;
+        return blockState.getFluidState().getAdjacentBlockPathType(context.level(), currentEvalPos, null, pathType);
     }
 
     // please tell me this crash no longer occurs...
