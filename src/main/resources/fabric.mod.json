@@ -46,7 +46,8 @@
             "xyz.bluspring.kilt.server.dedicated.KiltDedicatedServer"
         ],
         "mm_kilt:early_risers": [
-            "xyz.bluspring.kilt.loader.asm.KiltEarlyRiser"
+            "xyz.bluspring.kilt.loader.asm.KiltEarlyRiser",
+            "xyz.bluspring.kilt.loader.asm.DragonPartEarlyRiser"
         ],
         "mixinsquared-adjuster": [
             "xyz.bluspring.kilt.loader.mixin.KiltAnnotationAdjuster"

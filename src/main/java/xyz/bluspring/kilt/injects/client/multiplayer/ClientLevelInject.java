@@ -1,4 +1,5 @@
 // TRACKED HASH: 9493f81a6485a3765611155c032cf421d0ceeaf2
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.multiplayer;
 
 import java.util.Collection;
@@ -64,7 +65,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
     }
 
     @Unique private final ModelDataManager modelDataManager = new ModelDataManager((ClientLevel) (Object) this);
-    @Unique private final Int2ObjectMap<PartEntity<?>> kilt$partEntities = new Int2ObjectOpenHashMap<>();
+    @Unique private final Int2ObjectMap<PartEntity<?>> partEntities = new Int2ObjectOpenHashMap<>();
 
     protected ClientLevelInject(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
         super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
@@ -189,7 +190,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Override
     public Collection<PartEntity<?>> kilt$getPartEntities() {
-        return this.kilt$partEntities.values();
+        return this.partEntities.values();
     }
 
     @Override
@@ -209,7 +210,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Override
     public Int2ObjectMap<PartEntity<?>> kilt$getPartEntitiesMap() {
-        return this.kilt$partEntities;
+        return this.partEntities;
     }
 
     // Variable day time code :,D
