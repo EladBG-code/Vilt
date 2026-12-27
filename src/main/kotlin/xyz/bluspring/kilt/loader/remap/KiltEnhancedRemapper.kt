@@ -17,29 +17,14 @@ class KiltEnhancedRemapper(
     private val methodNames: MethodNames?,
     private val devClassProvider: Supplier<ClassProvider>
 ) : EnhancedRemapper(provider, file, log) {
-    fun mapMethodNamePrefixDesc(
-        owner: String,
-        name: String,
-        descPrefix: String
-    ): String? {
-        val hierarchy = getClassHierarchy(owner)
-
-        for (info in hierarchy) {
-            for (methodInfo in info.methods) {
-                if (methodInfo.name == name && methodInfo.descriptor.startsWith(descPrefix)) {
-                    return this.mapMethodName(owner, methodInfo.name, methodInfo.descriptor)
-                }
-            }
-        }
-
-        val cls = file.classes.firstOrNull { it.original == owner } ?: return this.mapMethodName(owner, name, descPrefix)
-        for (method in cls.methods) {
-            if (method.original == name && method.descriptor.startsWith(descPrefix)) {
-                return method.mapped
-            }
-        }
-
-        return this.mapMethodName(owner, name, descPrefix)
+    /**
+     * The name of a method that a mod looks up while the game runs, when it doesn't say what the method returns.
+     *
+     * @param arguments what the method takes, as in a descriptor: `(ILnet/minecraft/world/level/Level;)`
+     */
+    fun mapMethodNameByArguments(owner: String, name: String, arguments: String): String {
+        val descriptor = methodNames?.findDescriptor(owner, name, arguments) ?: return name
+        return mapMethodName(owner, name, descriptor)
     }
 
     private val mappingResolver = FabricLoader.getInstance().mappingResolver
