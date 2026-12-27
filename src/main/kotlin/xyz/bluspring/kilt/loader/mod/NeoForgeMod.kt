@@ -57,7 +57,7 @@ class NeoForgeMod(
             return@fallback activeContainer
         }
 
-        throw IllegalStateException("Could not get mod container for ${this.displayName} (${this.modId})")
+        EarlyModContainer(this)
     }
 
     val scanData = ModFileScanData()
@@ -206,10 +206,14 @@ class NeoForgeMod(
 
     val eventBus: IEventBus
         get() {
+            val container = this.container
+
+            // Whoever listens before the mod has its own bus would never hear anything.
+            if (container is EarlyModContainer)
+                throw IllegalStateException("Could not get mod container for ${this.displayName} (${this.modId})")
+
             // Try to focus the container event bus
-            if (this.container.eventBus != null) {
-                return this.container.eventBus!!
-            }
+            container.eventBus?.let { return it }
 
             if (!::lateEventBus.isInitialized) {
                 lateEventBus = BusBuilder.builder().apply {
@@ -288,6 +292,14 @@ class NeoForgeMod(
 
         override fun getReferralURL(): Optional<URL> {
             return Optional.ofNullable(referralUrl)
+        }
+    }
+
+    // Stands in for a mod's container until the mod is loaded. The mixin plugins of mods run that early, and may already
+    // ask for the version of a mod.
+    private class EarlyModContainer(mod: NeoForgeMod) : ModContainer(mod) {
+        override fun getEventBus(): IEventBus? {
+            return null
         }
     }
 
