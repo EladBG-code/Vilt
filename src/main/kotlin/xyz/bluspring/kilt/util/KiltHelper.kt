@@ -317,4 +317,10 @@ object KiltHelper {
     fun loadServices(layer: ModuleLayer, service: Class<*>): ServiceLoader<*> {
         return ServiceLoader.load(service, this::class.java.classLoader)
     }
+
+    // NeoForge has a class loader of its own, and mods ask for it to know if they run in the game or in a test of theirs.
+    @JvmStatic
+    fun isGameClassLoader(loader: Any?): Boolean {
+        return loader === this::class.java.classLoader
+    }
 }
