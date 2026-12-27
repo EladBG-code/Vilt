@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap
 
 import net.fabricmc.loader.api.FabricLoader
@@ -7,7 +8,15 @@ import net.minecraftforge.srgutils.IMappingFile
 import java.util.function.Consumer
 import java.util.function.Supplier
 
-class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappingFile, log: Consumer<String>, private val devClassProvider: Supplier<ClassProvider>) : EnhancedRemapper(provider, file, log) {
+class KiltEnhancedRemapper(
+    val provider: ClassProvider, private val file: IMappingFile, log: Consumer<String>,
+    /**
+     * Finds the names of methods. Without it the library does, and hands them from class to class in the order in which the classes happen
+     * to be converted.
+     */
+    private val methodNames: MethodNames?,
+    private val devClassProvider: Supplier<ClassProvider>
+) : EnhancedRemapper(provider, file, log) {
     fun mapMethodNamePrefixDesc(
         owner: String,
         name: String,
@@ -18,7 +27,7 @@ class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappi
         for (info in hierarchy) {
             for (methodInfo in info.methods) {
                 if (methodInfo.name == name && methodInfo.descriptor.startsWith(descPrefix)) {
-                    return this.mapMethodName(info.name, methodInfo.name, methodInfo.descriptor)
+                    return this.mapMethodName(owner, methodInfo.name, methodInfo.descriptor)
                 }
             }
         }
@@ -48,7 +57,7 @@ class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappi
             return name
         }
 
-        val intermediary = super.map(name)
+        val intermediary = file.remapClass(name)
 
         if (shouldTryRemap) {
             initDevRemapper()
@@ -106,7 +115,10 @@ class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappi
             return name
         }
 
-        val intermediary = super.mapMethodName(owner, name, descriptor)
+        val intermediary = if (methodNames != null)
+            methodNames.find(owner, name, descriptor) ?: name
+        else
+            super.mapMethodName(owner, name, descriptor)
 
         // Special handling for dev environments
         if (shouldTryRemap && (intermediary.startsWith("method_") || intermediary.startsWith("comp_"))) {
@@ -121,7 +133,7 @@ class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappi
         }
 
         // Special handling for production libraries that rely on Intermediary-mapped libraries
-        if (!shouldTryRemap && intermediary == name) {
+        if (methodNames == null && !shouldTryRemap && intermediary == name) {
             val hierarchy = getClassHierarchy(owner)
             for (info in hierarchy) {
                 val mapped = super.mapMethodName(KiltRemapper.unmapClass(info.name), name, descriptor)
@@ -133,6 +145,9 @@ class KiltEnhancedRemapper(val provider: ClassProvider, private val file: IMappi
 
         return intermediary
     }
+
+    /** See [MethodNames.secondNames]. */
+    fun secondNames(owner: String): List<MethodNames.SecondName> = methodNames?.secondNames(owner) ?: emptyList()
 
     private fun mapToMojang(name: String): String {
         if (name.startsWith("net/minecraft/class_")) {
