@@ -418,6 +418,7 @@ object KiltRemapper {
             val mixinClasses = Collections.synchronizedSet(ClassNameHashSet())
             val refmaps = Collections.synchronizedSet(CaseInsensitiveStringHashSet())
             val mixinRefmaps = Collections.synchronizedMap<JarEntry, MixinRefmap>(mutableMapOf())
+            val configsOfMixins = Collections.synchronizedMap<String, MutableList<MixinConfigInfo>>(mutableMapOf())
 
             // JAR validation information stripping.
             // If we can find out how to use this to our advantage prior to remapping,
@@ -426,6 +427,7 @@ object KiltRemapper {
             if (manifestEntry != null) {
                 val manifest = jar.getInputStream(manifestEntry).use { Manifest(it) }
                 val mixinConfigs = manifest.mainAttributes.getValue("MixinConfigs")?.split(",")?.toMutableSet() ?: mutableSetOf()
+                val givenConfigs = mod.mixinConfigs.map { it.config }
 
                 // Search for more mixin configs, because apparently it's possible to define with a fucking class.
                 for (entry in jar.stream()) {
@@ -444,17 +446,20 @@ object KiltRemapper {
                     if (!json.has("package")) return@collect
 
                     val mixinPackage = json.get("package").asString
+                    val refmap = findRefmap(json, jar)
+                    refmaps.add(refmap)
 
                     merge(
                         (json.get("mixins") as? JsonArray)?.asFlow() ?: emptyFlow(),
                         (json.get("client") as? JsonArray)?.asFlow() ?: emptyFlow(),
                         (json.get("server") as? JsonArray)?.asFlow() ?: emptyFlow()
                     ).collect {
-                        if (!it.isJsonNull)
-                            mixinClasses.add("$mixinPackage.${it.asString}")
+                        if (!it.isJsonNull) {
+                            val mixin = "$mixinPackage.${it.asString}"
+                            mixinClasses.add(mixin)
+                            configsOfMixins.getOrPut(mixin.replace('.', '/')) { mutableListOf() }.add(MixinConfigInfo(config in givenConfigs, refmap))
+                        }
                     }
-
-                    refmaps.add(findRefmap(json, jar))
                 }
             }
 
@@ -566,7 +571,7 @@ object KiltRemapper {
                                 originalNode = modified
 
                             MixinNamedLocalFixer.fixClass(originalNode, enhancedRemapper)
-                            MixinRemapper.remapClass(originalNode, enhancedRemapper, mixinRefmaps.values)
+                            MixinRemapper.remapClass(originalNode, enhancedRemapper, findRefmaps(configsOfMixins[originalNode.name], mixinRefmaps))
                             MixinShadowRemapper.remapClass(originalNode, enhancedRemapper, originalMappings)
 
                             if (!KiltFlags.DISABLE_FIXERS) {
@@ -699,6 +704,28 @@ object KiltRemapper {
         }
 
         return given ?: ReferenceMapper.DEFAULT_RESOURCE
+    }
+
+    /**
+     * A mixin config that lists some mixin.
+     *
+     * @property isGiven whether it is one of the configs that the mod names for NeoForge
+     * @property refmap the refmap that Mixin reads for it, whether there is such a file or not
+     */
+    private data class MixinConfigInfo(val isGiven: Boolean, val refmap: String)
+
+    /**
+     * The refmaps that have the names of a mixin. A mod made for several loaders can list the same mixins in a config for each, and give
+     * a refmap in only one of them. Without a refmap Mixin takes the names in the mixin itself, so there they have to be converted.
+     */
+    private fun findRefmaps(configs: List<MixinConfigInfo>?, refmaps: Map<JarEntry, MixinRefmap>): Collection<MixinRefmap> {
+        if (configs == null)
+            return refmaps.values
+
+        val used = configs.filter { it.isGiven }.ifEmpty { configs }.map { config ->
+            refmaps.entries.firstOrNull { it.key.name.equals(config.refmap, ignoreCase = true) }?.value ?: return emptyList()
+        }
+        return used.distinct()
     }
 
     @JvmOverloads
