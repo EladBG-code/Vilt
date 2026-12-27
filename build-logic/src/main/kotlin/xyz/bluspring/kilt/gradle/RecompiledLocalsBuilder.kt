@@ -14,7 +14,8 @@ import java.util.jar.JarFile
 
 /**
  * Writes `recompiled_locals.txt` for `RecompiledLocals`: the Minecraft classes that NeoForge patches and ships as
- * javac compiled them again, and in each method the types whose locals stand in another order after the patch.
+ * javac compiled them again, and in each method the types whose locals stand in another order after the patch. A type
+ * with a minus before it has no locals there any more.
  */
 object RecompiledLocalsBuilder {
     /**
@@ -38,6 +39,7 @@ object RecompiledLocalsBuilder {
                     for (method in readClass(mojang, entry.name).methods) {
                         val patchedMethod = patchedMethods[method.name + method.desc] ?: continue
                         val types = reorderedTypes(method, patchedMethod)
+                            .map { type -> if (locals(patchedMethod).none { it.desc == type }) "-$type" else type }
 
                         if (types.isNotEmpty())
                             lines.append("\tm\t${method.name}\t${method.desc}\t${types.joinToString("\t")}\n")

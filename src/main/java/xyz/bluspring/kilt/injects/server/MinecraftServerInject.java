@@ -1,9 +1,11 @@
 // TRACKED HASH: 0a24b5b7aafa1b5d82426467010c877512d3e484
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import com.google.common.collect.Maps;
@@ -23,6 +25,7 @@ import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHooks;
 import net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload;
+import net.neoforged.neoforge.resource.ResourcePackLoader;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,6 +36,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.injections.server.MinecraftServerInjection;
 import xyz.bluspring.kilt.injections.world.item.alchemy.PotionBrewingInjection;
 
@@ -45,12 +49,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.storage.ServerLevelData;
 
 @Mixin(MinecraftServer.class)
@@ -67,6 +73,12 @@ public abstract class MinecraftServerInject implements MinecraftServerInjection 
     @Redirect(method = "spin", at = @At(value = "NEW", target = "java/lang/Thread"))
     private static Thread kilt$setThreadGroup(Runnable target, String name) {
         return new Thread(SidedThreadGroups.SERVER, target, name);
+    }
+
+    // A mod's pack may ask to stay below all others. Without this, it would come above them in a new world.
+    @Inject(method = "configurePackRepository", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;configureRepositoryWithSelection(Lnet/minecraft/server/packs/repository/PackRepository;Ljava/util/Collection;Lnet/minecraft/world/flag/FeatureFlagSet;Z)Lnet/minecraft/world/level/WorldDataConfiguration;", ordinal = 1))
+    private static void kilt$reorderNewPacks(PackRepository packRepository, WorldDataConfiguration initialDataConfig, boolean initMode, boolean safeMode, CallbackInfoReturnable<WorldDataConfiguration> cir, @Local Set<String> selected) {
+        ResourcePackLoader.reorderNewlyDiscoveredPacks(selected, initialDataConfig.dataPacks().getEnabled(), packRepository);
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/alchemy/PotionBrewing;bootstrap(Lnet/minecraft/world/flag/FeatureFlagSet;)Lnet/minecraft/world/item/alchemy/PotionBrewing;"))

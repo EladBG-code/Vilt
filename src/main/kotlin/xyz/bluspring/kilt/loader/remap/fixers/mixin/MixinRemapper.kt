@@ -172,7 +172,7 @@ object MixinRemapper {
                     // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
                     // passes over those that a target doesn't have.
                     val names = classTargets
-                        .filter { target -> findMethod(target, MixinHelpers.findMemberData(methodValue).member, null, remapper) != null }
+                        .filter { target -> findMethod(target, findMemberData(methodValue).member, null, remapper) != null }
                         .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
                         .distinct()
 
@@ -467,7 +467,7 @@ object MixinRemapper {
         }
 
 
-        val (classDescriptor, member, descriptor, isField, isMethod) = MixinHelpers.findMemberData(value)
+        val (classDescriptor, member, descriptor, isField, isMethod) = findMemberData(value)
         val mappedClassDescriptor = KiltRemapper.remapDescriptor(classDescriptor)
         val className = classDescriptor.removeSurrounding("L", ";")
 
@@ -485,6 +485,12 @@ object MixinRemapper {
                 val renamed = WorkaroundFixer.remapMethod(owner, member, descriptor)
                 if (renamed != member)
                     return "$mappedClassDescriptor$renamed$mappedDescriptor".breakpoint()
+            }
+        }
+
+        if (!isField) {
+            owners.firstNotNullOfOrNull { remapLambda(it, member, descriptor, remapper) }?.let { (lambda, lambdaDescriptor) ->
+                return "$mappedClassDescriptor$lambda$lambdaDescriptor".breakpoint()
             }
         }
 
@@ -601,6 +607,16 @@ object MixinRemapper {
         return this
     }
 
+    /** Splits a target. Seam takes a name that begins with an L for a class, as in `LOGGER:Lorg/slf4j/Logger;`. */
+    fun findMemberData(value: String): MixinHelpers.MemberData {
+        val isClassFirst = value.getOrNull(value.indexOfAny(charArrayOf(';', ':', '('))) == ';'
+        if (!value.startsWith("L") || isClassFirst)
+            return MixinHelpers.findMemberData(value)
+
+        val data = MixinHelpers.findMemberData("_$value")
+        return data.copy(member = data.member.removePrefix("_"))
+    }
+
     /**
      * The method that a mixin means when it gives no more than the name. Mixin takes the first one of that name in its target, so that is the one,
      * unless an `@Inject` takes the parameters of another.
@@ -648,6 +664,10 @@ object MixinRemapper {
 
         // Each keeps a `*`, because with a count Mixin leaves out the static methods if the handler isn't one.
         return classTargets.flatMap { target ->
+            remapLambda(target, name, descriptor, remapper)?.let { (lambda, lambdaDescriptor) ->
+                return@flatMap listOf("$mappedOwner$lambda*$lambdaDescriptor")
+            }
+
             findMethods(target, name, remapper)
                 .filter { descriptor.isEmpty() || it.desc == descriptor }
                 .map { "$mappedOwner${remapper.mapMethodName(target, name, it.desc)}*${remapper.mapMethodDesc(it.desc)}" }
@@ -694,6 +714,18 @@ object MixinRemapper {
         val base = lambda.groupValues[1]
         val sameBase = lambdas.filter { it.startsWith(base) && LAMBDA.matches(it) }
         return if (sameBase.size == 1) selector.replace(lambda.value, sameBase.single()) else selector
+    }
+
+    /**
+     * What a lambda of NeoForge's Minecraft is called in the running game, with its descriptor there if one is given. Null for a lambda that has the
+     * same name in Mojang's, and for any other method.
+     */
+    private fun remapLambda(owner: String, name: String, descriptor: String, remapper: KiltEnhancedRemapper): Pair<String, String>? {
+        val lambda = RecompiledLambdas.find(owner, name, descriptor) ?: return null
+        // One that NeoForge added keeps its name, although Mojang's can have another one that is called so.
+        val original = lambda.original ?: return name to KiltRemapper.remapDescriptor(descriptor)
+
+        return remapper.mapMethodName(owner, original.name, original.descriptor) to if (descriptor.isEmpty()) "" else KiltRemapper.remapDescriptor(original.descriptor)
     }
 
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */

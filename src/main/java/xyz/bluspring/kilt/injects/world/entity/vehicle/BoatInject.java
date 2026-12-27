@@ -87,7 +87,7 @@ public abstract class BoatInject extends Entity implements IBoatExtension {
     @WrapOperation(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfBoatIsInFluidBeforeState(FluidState instance, TagKey<Fluid> tag, Operation<Boolean> original) {
         if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return !this.canBoatInFluid(instance);
+            return this.canBoatInFluid(instance);
         }
 
         return original.call(instance, tag);

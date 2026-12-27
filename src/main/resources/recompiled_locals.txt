@@ -1,5 +1,5 @@
 c	com/mojang/blaze3d/pipeline/RenderTarget
-	m	lambda$new$0	()[F	[F
+	m	lambda$new$0	()[F	-[F
 c	com/mojang/blaze3d/platform/GlStateManager$BlendState
 c	com/mojang/blaze3d/platform/GlStateManager$BooleanState
 c	com/mojang/blaze3d/platform/GlStateManager$ColorLogicState
@@ -29,7 +29,7 @@ c	com/mojang/blaze3d/vertex/VertexConsumer
 c	com/mojang/blaze3d/vertex/VertexFormat$Builder
 c	com/mojang/blaze3d/vertex/VertexFormat$IndexType
 c	com/mojang/blaze3d/vertex/VertexFormat$Mode
-	m	indexCount	(I)I	I
+	m	indexCount	(I)I	-I
 c	com/mojang/blaze3d/vertex/VertexFormat
 c	com/mojang/blaze3d/vertex/VertexFormatElement$Type
 c	com/mojang/blaze3d/vertex/VertexFormatElement$Usage$SetupState
@@ -43,20 +43,20 @@ c	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen$2
 c	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen$DataFetcherConfiguration
 c	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen
 c	net/minecraft/CrashReport
-	m	getDetails	(Ljava/lang/StringBuilder;)V	Ljava/lang/StackTraceElement;
+	m	getDetails	(Ljava/lang/StringBuilder;)V	-Ljava/lang/StackTraceElement;
 c	net/minecraft/CrashReportCategory$Entry
 c	net/minecraft/CrashReportCategory
 	m	fillInStackTrace	(I)I	I
-	m	getDetails	(Ljava/lang/StringBuilder;)V	Ljava/lang/StackTraceElement;
+	m	getDetails	(Ljava/lang/StringBuilder;)V	-Ljava/lang/StackTraceElement;
 c	net/minecraft/FileUtil
 c	net/minecraft/ReportType
 c	net/minecraft/SharedConstants
 c	net/minecraft/Util$1
 c	net/minecraft/Util$2
 c	net/minecraft/Util$5
-	m	getAsBoolean	()Z	Ljava/io/IOException;
+	m	getAsBoolean	()Z	-Ljava/io/IOException;
 c	net/minecraft/Util$6
-	m	getAsBoolean	()Z	Ljava/io/IOException;
+	m	getAsBoolean	()Z	-Ljava/io/IOException;
 c	net/minecraft/Util$7
 c	net/minecraft/Util$8
 c	net/minecraft/Util$9
@@ -77,7 +77,7 @@ c	net/minecraft/advancements/critereon/ItemEnchantmentsPredicate
 c	net/minecraft/client/Camera$NearPlane
 c	net/minecraft/client/Camera
 	m	setup	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V	Lnet/neoforged/neoforge/client/event/ViewportEvent$ComputeCameraAngles;
-	m	getFluidInCamera	()Lnet/minecraft/world/level/material/FogType;	Ljava/util/List;
+	m	getFluidInCamera	()Lnet/minecraft/world/level/material/FogType;	-Ljava/util/List;
 c	net/minecraft/client/ClientBrandRetriever
 c	net/minecraft/client/ClientRecipeBook$1
 c	net/minecraft/client/ClientRecipeBook
@@ -91,7 +91,7 @@ c	net/minecraft/client/KeyboardHandler$1
 c	net/minecraft/client/KeyboardHandler
 	m	copyRecreateCommand	(ZZ)V	Lnet/minecraft/nbt/CompoundTag;
 	m	keyPress	(JIIII)V	Z
-	m	charTyped	(JII)V	Lnet/minecraft/client/gui/components/events/GuiEventListener;	Lnet/minecraft/client/gui/screens/Screen;
+	m	charTyped	(JII)V	-Lnet/minecraft/client/gui/components/events/GuiEventListener;	Lnet/minecraft/client/gui/screens/Screen;
 c	net/minecraft/client/Minecraft$1
 c	net/minecraft/client/Minecraft$ChatStatus$1
 c	net/minecraft/client/Minecraft$ChatStatus$2
@@ -118,8 +118,8 @@ c	net/minecraft/client/Options$5
 c	net/minecraft/client/Options$FieldAccess
 c	net/minecraft/client/Options$OptionAccess
 c	net/minecraft/client/Options
-	m	processOptions	(Lnet/minecraft/client/Options$FieldAccess;)V	Ljava/lang/String;	Lnet/minecraft/client/KeyMapping;	Lnet/minecraft/sounds/SoundSource;	Lnet/minecraft/world/entity/player/PlayerModelPart;	Z
-	m	load	()V	Ljava/io/BufferedReader;	Ljava/lang/Exception;	Lnet/minecraft/nbt/CompoundTag;
+	m	processOptions	(Lnet/minecraft/client/Options$FieldAccess;)V	-Ljava/lang/String;	-Lnet/minecraft/client/KeyMapping;	-Lnet/minecraft/sounds/SoundSource;	-Lnet/minecraft/world/entity/player/PlayerModelPart;	-Z
+	m	load	()V	-Ljava/io/BufferedReader;	-Ljava/lang/Exception;	-Lnet/minecraft/nbt/CompoundTag;
 	m	lambda$new$62	(Ljava/lang/Boolean;)V	Lnet/minecraft/client/Minecraft;
 c	net/minecraft/client/RecipeBookCategories$1
 c	net/minecraft/client/RecipeBookCategories
@@ -139,18 +139,18 @@ c	net/minecraft/client/gui/Font
 c	net/minecraft/client/gui/Gui$1DisplayEntry
 c	net/minecraft/client/gui/Gui$HeartType
 c	net/minecraft/client/gui/Gui
-	m	<init>	(Lnet/minecraft/client/Minecraft;)V	Lnet/minecraft/client/gui/LayeredDraw;	Lnet/neoforged/neoforge/client/gui/GuiLayerManager;
+	m	<init>	(Lnet/minecraft/client/Minecraft;)V	-Lnet/minecraft/client/gui/LayeredDraw;	Lnet/neoforged/neoforge/client/gui/GuiLayerManager;
 	m	renderOverlayMessage	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	I
 	m	renderChat	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	I	Lnet/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$Chat;
 	m	renderEffects	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	Lnet/neoforged/neoforge/client/extensions/common/IClientMobEffectExtensions;
-	m	renderHotbarAndDecorations	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	I	Lnet/minecraft/world/entity/PlayerRideableJumping;
-	m	renderSelectedItemName	(Lnet/minecraft/client/gui/GuiGraphics;)V	I	Lnet/minecraft/network/chat/MutableComponent;
-	m	renderPlayerHealth	(Lnet/minecraft/client/gui/GuiGraphics;)V	F	I	J	Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/entity/player/Player;	Z
+	m	renderHotbarAndDecorations	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	-I	-Lnet/minecraft/world/entity/PlayerRideableJumping;
+	m	renderSelectedItemName	(Lnet/minecraft/client/gui/GuiGraphics;)V	-I	-Lnet/minecraft/network/chat/MutableComponent;
+	m	renderPlayerHealth	(Lnet/minecraft/client/gui/GuiGraphics;)V	-F	-I	-J	-Lnet/minecraft/world/entity/LivingEntity;	-Lnet/minecraft/world/entity/player/Player;	-Z
 	m	renderSpyglassOverlay	(Lnet/minecraft/client/gui/GuiGraphics;F)V	F	Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/client/extensions/common/IClientItemExtensions;
 c	net/minecraft/client/gui/GuiGraphics$ScissorStack
 c	net/minecraft/client/gui/GuiGraphics
-	m	drawString	(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I	I
-	m	drawString	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I	I
+	m	drawString	(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I	-I
+	m	drawString	(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I	-I
 	m	renderComponentTooltip	(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V	Ljava/util/List;
 	m	renderTooltipInternal	(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V	Lnet/neoforged/neoforge/client/event/RenderTooltipEvent$Color;	Lnet/neoforged/neoforge/client/event/RenderTooltipEvent$Pre;
 c	net/minecraft/client/gui/MapRenderer$MapInstance
@@ -161,14 +161,14 @@ c	net/minecraft/client/gui/components/BossHealthOverlay$1
 c	net/minecraft/client/gui/components/BossHealthOverlay
 	m	render	(Lnet/minecraft/client/gui/GuiGraphics;)V	I	Lnet/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$BossEventProgress;
 c	net/minecraft/client/gui/components/Button$Builder
-	m	build	()Lnet/minecraft/client/gui/components/Button;	Lnet/minecraft/client/gui/components/Button;
+	m	build	()Lnet/minecraft/client/gui/components/Button;	-Lnet/minecraft/client/gui/components/Button;
 c	net/minecraft/client/gui/components/Button$CreateNarration
 c	net/minecraft/client/gui/components/Button$OnPress
 c	net/minecraft/client/gui/components/Button
 c	net/minecraft/client/gui/components/DebugScreenOverlay$1
 c	net/minecraft/client/gui/components/DebugScreenOverlay$AllocationRateCalculator
 c	net/minecraft/client/gui/components/DebugScreenOverlay
-	m	drawGameInformation	(Lnet/minecraft/client/gui/GuiGraphics;)V	Z
+	m	drawGameInformation	(Lnet/minecraft/client/gui/GuiGraphics;)V	-Z
 	m	getGameInformation	()Ljava/util/List;	Ljava/lang/String;
 	m	lambda$render$2	(Lnet/minecraft/client/gui/GuiGraphics;)V	Ljava/util/List;	Lnet/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$DebugText;
 c	net/minecraft/client/gui/components/EditBox
@@ -185,7 +185,7 @@ c	net/minecraft/client/gui/screens/LoadingOverlay$LogoTexture
 c	net/minecraft/client/gui/screens/LoadingOverlay
 c	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
 c	net/minecraft/client/gui/screens/MenuScreens
-	m	create	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/Minecraft;ILnet/minecraft/network/chat/Component;)V	Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+	m	create	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/Minecraft;ILnet/minecraft/network/chat/Component;)V	-Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
 c	net/minecraft/client/gui/screens/PauseScreen$FeedbackSubScreen
 c	net/minecraft/client/gui/screens/PauseScreen
 c	net/minecraft/client/gui/screens/Screen$DeferredTooltipRendering
@@ -194,7 +194,7 @@ c	net/minecraft/client/gui/screens/Screen
 c	net/minecraft/client/gui/screens/TitleScreen
 	m	checkDemoWorldPresence	()Z	Z
 	m	lambda$createNormalMenuOptions$8	(Lnet/minecraft/client/gui/components/Button;)V	Lnet/minecraft/client/gui/screens/Screen;
-	m	lambda$createNormalMenuOptions$7	(Lnet/minecraft/client/gui/components/Button;)V	Lnet/minecraft/client/gui/screens/Screen;
+	m	lambda$createNormalMenuOptions$7	(Lnet/minecraft/client/gui/components/Button;)V	-Lnet/minecraft/client/gui/screens/Screen;
 c	net/minecraft/client/gui/screens/advancements/AdvancementTab
 c	net/minecraft/client/gui/screens/advancements/AdvancementTabType$Sprites
 c	net/minecraft/client/gui/screens/advancements/AdvancementTabType
@@ -211,7 +211,7 @@ c	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$CustomC
 c	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu
 c	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$SlotWrapper
 c	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen
-	m	tryRebuildTabContents	(Lnet/minecraft/client/multiplayer/SessionSearchTrees;Lnet/minecraft/world/flag/FeatureFlagSet;ZLnet/minecraft/core/HolderLookup$Provider;)Z	Ljava/util/List;
+	m	tryRebuildTabContents	(Lnet/minecraft/client/multiplayer/SessionSearchTrees;Lnet/minecraft/world/flag/FeatureFlagSet;ZLnet/minecraft/core/HolderLookup$Provider;)Z	-Ljava/util/List;
 	m	init	()V	I	Ljava/util/List;	Lnet/minecraft/world/item/CreativeModeTab;
 	m	render	(Lnet/minecraft/client/gui/GuiGraphics;IIF)V	Lnet/minecraft/network/chat/Component;
 c	net/minecraft/client/gui/screens/inventory/EffectRenderingInventoryScreen
@@ -221,14 +221,14 @@ c	net/minecraft/client/gui/screens/inventory/EffectRenderingInventoryScreen
 c	net/minecraft/client/gui/screens/inventory/EnchantmentScreen
 c	net/minecraft/client/gui/screens/inventory/HangingSignEditScreen
 c	net/minecraft/client/gui/screens/inventory/InventoryScreen
-	m	renderEntityInInventoryFollowsMouse	(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V	F	Lorg/joml/Quaternionf;	Lorg/joml/Vector3f;
+	m	renderEntityInInventoryFollowsMouse	(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V	F	-Lorg/joml/Quaternionf;	-Lorg/joml/Vector3f;
 c	net/minecraft/client/gui/screens/inventory/MerchantScreen$TradeOfferButton
 c	net/minecraft/client/gui/screens/inventory/MerchantScreen
 	m	renderAndDecorateCostA	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;II)V	Ljava/lang/String;
 c	net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent
 	m	create	(Lnet/minecraft/world/inventory/tooltip/TooltipComponent;)Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;	Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;
 c	net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil
-	m	renderTooltipBackground	(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V	I
+	m	renderTooltipBackground	(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V	-I
 c	net/minecraft/client/gui/screens/options/controls/KeyBindsList$CategoryEntry$1
 c	net/minecraft/client/gui/screens/options/controls/KeyBindsList$CategoryEntry
 c	net/minecraft/client/gui/screens/options/controls/KeyBindsList$Entry
@@ -302,13 +302,13 @@ c	net/minecraft/client/multiplayer/ClientLevel
 	m	playSeededSound	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V	Lnet/neoforged/neoforge/event/PlayLevelSoundEvent$AtEntity;
 c	net/minecraft/client/multiplayer/ClientPacketListener$1
 c	net/minecraft/client/multiplayer/ClientPacketListener
-	m	handleEntityLinkPacket	(Lnet/minecraft/network/protocol/game/ClientboundSetEntityLinkPacket;)V	Lnet/minecraft/world/entity/Entity;
-	m	handleHorseScreenOpen	(Lnet/minecraft/network/protocol/game/ClientboundHorseScreenOpenPacket;)V	Lnet/minecraft/world/entity/Entity;
-	m	handleSetEquipment	(Lnet/minecraft/network/protocol/game/ClientboundSetEquipmentPacket;)V	Lnet/minecraft/world/entity/Entity;
+	m	handleEntityLinkPacket	(Lnet/minecraft/network/protocol/game/ClientboundSetEntityLinkPacket;)V	-Lnet/minecraft/world/entity/Entity;
+	m	handleHorseScreenOpen	(Lnet/minecraft/network/protocol/game/ClientboundHorseScreenOpenPacket;)V	-Lnet/minecraft/world/entity/Entity;
+	m	handleSetEquipment	(Lnet/minecraft/network/protocol/game/ClientboundSetEquipmentPacket;)V	-Lnet/minecraft/world/entity/Entity;
 	m	handleCommands	(Lnet/minecraft/network/protocol/game/ClientboundCommandsPacket;)V	Lnet/minecraft/commands/CommandBuildContext;
-	m	handleUpdateTags	(Lnet/minecraft/network/protocol/common/ClientboundUpdateTagsPacket;)V	Ljava/util/List;
-	m	handleProjectilePowerPacket	(Lnet/minecraft/network/protocol/game/ClientboundProjectilePowerPacket;)V	Lnet/minecraft/world/entity/Entity;
-	m	lambda$handleBlockEntityData$5	(Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;Lnet/minecraft/world/level/block/entity/BlockEntity;)V	Lnet/minecraft/nbt/CompoundTag;
+	m	handleUpdateTags	(Lnet/minecraft/network/protocol/common/ClientboundUpdateTagsPacket;)V	-Ljava/util/List;
+	m	handleProjectilePowerPacket	(Lnet/minecraft/network/protocol/game/ClientboundProjectilePowerPacket;)V	-Lnet/minecraft/world/entity/Entity;
+	m	lambda$handleBlockEntityData$5	(Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;Lnet/minecraft/world/level/block/entity/BlockEntity;)V	-Lnet/minecraft/nbt/CompoundTag;
 c	net/minecraft/client/multiplayer/CommonListenerCookie
 c	net/minecraft/client/multiplayer/KnownPacksManager
 c	net/minecraft/client/multiplayer/MultiPlayerGameMode
@@ -358,7 +358,7 @@ c	net/minecraft/client/particle/ParticleEngine$MutableSpriteSet
 c	net/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration
 c	net/minecraft/client/particle/ParticleEngine
 	m	loadParticleDescription	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/server/packs/resources/Resource;)Ljava/util/Optional;	Ljava/util/Optional;
-	m	render	(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V	Lcom/mojang/blaze3d/vertex/BufferBuilder;	Lcom/mojang/blaze3d/vertex/MeshData;	Lcom/mojang/blaze3d/vertex/Tesselator;	Ljava/lang/Throwable;	Ljava/util/Queue;	Lnet/minecraft/CrashReport;	Lnet/minecraft/CrashReportCategory;	Lnet/minecraft/client/particle/Particle;	Lnet/minecraft/client/particle/ParticleRenderType;
+	m	render	(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V	-Lcom/mojang/blaze3d/vertex/BufferBuilder;	-Lcom/mojang/blaze3d/vertex/MeshData;	-Lcom/mojang/blaze3d/vertex/Tesselator;	-Ljava/lang/Throwable;	-Ljava/util/Queue;	-Lnet/minecraft/CrashReport;	-Lnet/minecraft/CrashReportCategory;	-Lnet/minecraft/client/particle/Particle;	-Lnet/minecraft/client/particle/ParticleRenderType;
 c	net/minecraft/client/particle/ParticleRenderType$1
 c	net/minecraft/client/particle/ParticleRenderType$2
 c	net/minecraft/client/particle/ParticleRenderType$3
@@ -411,14 +411,14 @@ c	net/minecraft/client/renderer/LevelRenderer$1
 c	net/minecraft/client/renderer/LevelRenderer$TransparencyShaderException
 c	net/minecraft/client/renderer/LevelRenderer
 	m	renderLevel	(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V	Lnet/neoforged/neoforge/client/model/data/ModelData;
-	m	notifyNearbyEntities	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Z)V	Ljava/util/List;
+	m	notifyNearbyEntities	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Z)V	-Ljava/util/List;
 	m	levelEvent	(ILnet/minecraft/core/BlockPos;I)V	D	F	I	Lnet/minecraft/client/particle/Particle;
 c	net/minecraft/client/renderer/LightTexture
 	m	updateLightTexture	(F)V	F
 c	net/minecraft/client/renderer/PanoramaRenderer
 c	net/minecraft/client/renderer/PostChain
 	m	parsePassNode	(Lnet/minecraft/client/renderer/texture/TextureManager;Lcom/google/gson/JsonElement;)V	Lnet/minecraft/resources/ResourceLocation;
-	m	parseUniformNode	(Lcom/google/gson/JsonElement;)V	Lcom/google/gson/JsonArray;
+	m	parseUniformNode	(Lcom/google/gson/JsonElement;)V	-Lcom/google/gson/JsonArray;
 c	net/minecraft/client/renderer/RenderBuffers
 c	net/minecraft/client/renderer/RenderType$CompositeRenderType
 c	net/minecraft/client/renderer/RenderType$CompositeState$CompositeStateBuilder
@@ -427,13 +427,13 @@ c	net/minecraft/client/renderer/RenderType$OutlineProperty
 c	net/minecraft/client/renderer/RenderType
 	m	<clinit>	()V	I	Lnet/minecraft/client/renderer/RenderType;
 c	net/minecraft/client/renderer/ScreenEffectRenderer
-	m	renderScreenEffect	(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V	Lnet/minecraft/world/level/block/state/BlockState;	Lorg/apache/commons/lang3/tuple/Pair;
-	m	getViewBlockingState	(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;	D	I	Lnet/minecraft/core/BlockPos$MutableBlockPos;	Lnet/minecraft/world/level/block/state/BlockState;
-	m	renderWater	(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V	F	Lcom/mojang/blaze3d/vertex/BufferBuilder;	Lnet/minecraft/core/BlockPos;	Lorg/joml/Matrix4f;
+	m	renderScreenEffect	(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V	-Lnet/minecraft/world/level/block/state/BlockState;	Lorg/apache/commons/lang3/tuple/Pair;
+	m	getViewBlockingState	(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;	-D	-I	-Lnet/minecraft/core/BlockPos$MutableBlockPos;	-Lnet/minecraft/world/level/block/state/BlockState;
+	m	renderWater	(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V	-F	-Lcom/mojang/blaze3d/vertex/BufferBuilder;	-Lnet/minecraft/core/BlockPos;	-Lorg/joml/Matrix4f;
 c	net/minecraft/client/renderer/ShaderInstance$1
 	m	applyImport	(ZLjava/lang/String;)Ljava/lang/String;	Ljava/lang/String;
 c	net/minecraft/client/renderer/ShaderInstance
-	m	<init>	(Lnet/minecraft/server/packs/resources/ResourceProvider;Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;)V	I	Lcom/google/gson/JsonArray;	Lcom/google/gson/JsonElement;	Lcom/google/gson/JsonObject;	Ljava/io/Reader;	Ljava/lang/Exception;	Ljava/lang/String;	Lnet/minecraft/resources/ResourceLocation;	Lnet/minecraft/server/ChainedJsonException;
+	m	<init>	(Lnet/minecraft/server/packs/resources/ResourceProvider;Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;)V	-I	-Lcom/google/gson/JsonArray;	-Lcom/google/gson/JsonElement;	-Lcom/google/gson/JsonObject;	-Ljava/io/Reader;	-Ljava/lang/Exception;	-Ljava/lang/String;	-Lnet/minecraft/resources/ResourceLocation;	-Lnet/minecraft/server/ChainedJsonException;
 	m	getOrCreate	(Lnet/minecraft/server/packs/resources/ResourceProvider;Lcom/mojang/blaze3d/shaders/Program$Type;Ljava/lang/String;)Lcom/mojang/blaze3d/shaders/Program;	Lcom/mojang/blaze3d/shaders/Program;	Lnet/minecraft/resources/ResourceLocation;
 c	net/minecraft/client/renderer/Sheets$1
 c	net/minecraft/client/renderer/Sheets
@@ -443,12 +443,12 @@ c	net/minecraft/client/renderer/SpriteCoordinateExpander
 c	net/minecraft/client/renderer/block/BlockModelShaper
 c	net/minecraft/client/renderer/block/BlockRenderDispatcher$1
 c	net/minecraft/client/renderer/block/BlockRenderDispatcher
-	m	renderBreakingTexture	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V	J	Lnet/minecraft/client/resources/model/BakedModel;
-	m	renderBatched	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;)V	Ljava/lang/Throwable;	Lnet/minecraft/CrashReport;	Lnet/minecraft/CrashReportCategory;
-	m	renderSingleBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V	F	I	Lnet/minecraft/client/resources/model/BakedModel;	Lnet/minecraft/world/level/block/RenderShape;
+	m	renderBreakingTexture	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V	-J	-Lnet/minecraft/client/resources/model/BakedModel;
+	m	renderBatched	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;)V	-Ljava/lang/Throwable;	-Lnet/minecraft/CrashReport;	-Lnet/minecraft/CrashReportCategory;
+	m	renderSingleBlock	(Lnet/minecraft/world/level/block/state/BlockState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V	-F	-I	-Lnet/minecraft/client/resources/model/BakedModel;	-Lnet/minecraft/world/level/block/RenderShape;
 c	net/minecraft/client/renderer/block/LiquidBlockRenderer$1
 c	net/minecraft/client/renderer/block/LiquidBlockRenderer
-	m	tesselate	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)V	F	Lnet/minecraft/world/level/block/Block;
+	m	tesselate	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)V	F	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/client/renderer/block/ModelBlockRenderer$1
 c	net/minecraft/client/renderer/block/ModelBlockRenderer$AdjacencyInfo
 c	net/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace
@@ -459,10 +459,10 @@ c	net/minecraft/client/renderer/block/ModelBlockRenderer$Cache$2
 c	net/minecraft/client/renderer/block/ModelBlockRenderer$Cache
 c	net/minecraft/client/renderer/block/ModelBlockRenderer$SizeInfo
 c	net/minecraft/client/renderer/block/ModelBlockRenderer
-	m	tesselateBlock	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	Ljava/lang/Throwable;	Lnet/minecraft/CrashReport;	Lnet/minecraft/CrashReportCategory;	Lnet/minecraft/world/phys/Vec3;	Z
-	m	tesselateWithAO	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	Ljava/util/BitSet;	Ljava/util/List;	Lnet/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace;	Lnet/minecraft/core/BlockPos$MutableBlockPos;	Lnet/minecraft/core/Direction;	[F
-	m	tesselateWithoutAO	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	I	Ljava/util/BitSet;	Ljava/util/List;	Lnet/minecraft/core/BlockPos$MutableBlockPos;	Lnet/minecraft/core/Direction;
-	m	renderModel	(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/resources/model/BakedModel;FFFII)V	J	Lnet/minecraft/core/Direction;	Lnet/minecraft/util/RandomSource;
+	m	tesselateBlock	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	-Ljava/lang/Throwable;	-Lnet/minecraft/CrashReport;	-Lnet/minecraft/CrashReportCategory;	-Lnet/minecraft/world/phys/Vec3;	-Z
+	m	tesselateWithAO	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	-Ljava/util/BitSet;	-Ljava/util/List;	-Lnet/minecraft/client/renderer/block/ModelBlockRenderer$AmbientOcclusionFace;	-Lnet/minecraft/core/BlockPos$MutableBlockPos;	-Lnet/minecraft/core/Direction;	-[F
+	m	tesselateWithoutAO	(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V	-I	-Ljava/util/BitSet;	-Ljava/util/List;	-Lnet/minecraft/core/BlockPos$MutableBlockPos;	-Lnet/minecraft/core/Direction;
+	m	renderModel	(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/resources/model/BakedModel;FFFII)V	-J	-Lnet/minecraft/core/Direction;	-Lnet/minecraft/util/RandomSource;
 c	net/minecraft/client/renderer/block/model/BakedQuad
 c	net/minecraft/client/renderer/block/model/BlockElement$1
 c	net/minecraft/client/renderer/block/model/BlockElement$Deserializer
@@ -472,11 +472,11 @@ c	net/minecraft/client/renderer/block/model/BlockElementFace$Deserializer
 	m	deserialize	(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/renderer/block/model/BlockElementFace;	Lnet/neoforged/neoforge/client/model/ExtraFaceData;
 c	net/minecraft/client/renderer/block/model/BlockElementFace
 c	net/minecraft/client/renderer/block/model/BlockModel$Deserializer
-	m	getOverrides	(Lcom/google/gson/JsonDeserializationContext;Lcom/google/gson/JsonObject;)Ljava/util/List;	Lcom/google/gson/JsonArray;
+	m	getOverrides	(Lcom/google/gson/JsonDeserializationContext;Lcom/google/gson/JsonObject;)Ljava/util/List;	-Lcom/google/gson/JsonArray;
 c	net/minecraft/client/renderer/block/model/BlockModel$GuiLight
 c	net/minecraft/client/renderer/block/model/BlockModel$LoopException
 c	net/minecraft/client/renderer/block/model/BlockModel
-	m	bake	(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;	Lnet/minecraft/client/renderer/block/model/BlockElement;	Lnet/minecraft/client/renderer/block/model/BlockElementFace;	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	Lnet/minecraft/client/resources/model/SimpleBakedModel$Builder;	Lnet/minecraft/core/Direction;
+	m	bake	(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;	-Lnet/minecraft/client/renderer/block/model/BlockElement;	-Lnet/minecraft/client/renderer/block/model/BlockElementFace;	-Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	-Lnet/minecraft/client/resources/model/SimpleBakedModel$Builder;	-Lnet/minecraft/core/Direction;
 	m	getTransforms	()Lnet/minecraft/client/renderer/block/model/ItemTransforms;	Lcom/google/common/collect/ImmutableMap$Builder;	Lnet/minecraft/client/renderer/block/model/ItemTransform;	Lnet/minecraft/world/item/ItemDisplayContext;
 c	net/minecraft/client/renderer/block/model/FaceBakery$1
 c	net/minecraft/client/renderer/block/model/FaceBakery
@@ -484,11 +484,11 @@ c	net/minecraft/client/renderer/block/model/FaceBakery
 c	net/minecraft/client/renderer/block/model/ItemModelGenerator$Span
 c	net/minecraft/client/renderer/block/model/ItemModelGenerator$SpanFacing
 c	net/minecraft/client/renderer/block/model/ItemModelGenerator
-	m	generateBlockModel	(Ljava/util/function/Function;Lnet/minecraft/client/renderer/block/model/BlockModel;)Lnet/minecraft/client/renderer/block/model/BlockModel;	Lnet/minecraft/client/renderer/texture/SpriteContents;	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+	m	generateBlockModel	(Ljava/util/function/Function;Lnet/minecraft/client/renderer/block/model/BlockModel;)Lnet/minecraft/client/renderer/block/model/BlockModel;	-Lnet/minecraft/client/renderer/texture/SpriteContents;	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
 c	net/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride
 c	net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher
 c	net/minecraft/client/renderer/block/model/ItemOverrides
-	m	<init>	(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/List;)V	I	Lit/unimi/dsi/fastutil/objects/Object2IntMap;	Ljava/util/List;	Lnet/minecraft/client/renderer/block/model/ItemOverride;	Lnet/minecraft/client/resources/model/BakedModel;	[Lnet/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher;
+	m	<init>	(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/List;)V	-I	-Lit/unimi/dsi/fastutil/objects/Object2IntMap;	-Ljava/util/List;	-Lnet/minecraft/client/renderer/block/model/ItemOverride;	-Lnet/minecraft/client/resources/model/BakedModel;	-[Lnet/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher;
 c	net/minecraft/client/renderer/block/model/ItemTransform$Deserializer
 	m	deserialize	(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/renderer/block/model/ItemTransform;	Lorg/joml/Vector3f;
 c	net/minecraft/client/renderer/block/model/ItemTransform
@@ -507,13 +507,13 @@ c	net/minecraft/client/renderer/blockentity/BlockEntityRenderers
 c	net/minecraft/client/renderer/blockentity/BrushableBlockRenderer$1
 c	net/minecraft/client/renderer/blockentity/BrushableBlockRenderer
 c	net/minecraft/client/renderer/blockentity/ChestRenderer
-	m	render	(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V	Lnet/minecraft/world/level/block/Block;
+	m	render	(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/client/renderer/blockentity/ConduitRenderer
 c	net/minecraft/client/renderer/blockentity/DecoratedPotRenderer
 c	net/minecraft/client/renderer/blockentity/EnchantTableRenderer
 c	net/minecraft/client/renderer/blockentity/LecternRenderer
 c	net/minecraft/client/renderer/blockentity/PistonHeadRenderer
-	m	renderBlock	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;ZI)V	Lcom/mojang/blaze3d/vertex/VertexConsumer;	Lnet/minecraft/client/renderer/RenderType;
+	m	renderBlock	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;ZI)V	-Lcom/mojang/blaze3d/vertex/VertexConsumer;	-Lnet/minecraft/client/renderer/RenderType;
 c	net/minecraft/client/renderer/blockentity/ShulkerBoxRenderer
 c	net/minecraft/client/renderer/blockentity/SignRenderer$SignModel
 c	net/minecraft/client/renderer/blockentity/SignRenderer
@@ -527,10 +527,10 @@ c	net/minecraft/client/renderer/blockentity/TrialSpawnerRenderer
 c	net/minecraft/client/renderer/chunk/RenderChunkRegion
 c	net/minecraft/client/renderer/chunk/RenderRegionCache$ChunkInfo
 c	net/minecraft/client/renderer/chunk/RenderRegionCache
-	m	createRegion	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/SectionPos;)Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;	I	Lnet/minecraft/client/renderer/chunk/RenderRegionCache$ChunkInfo;	[Lnet/minecraft/client/renderer/chunk/RenderChunk;
+	m	createRegion	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/SectionPos;)Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;	-I	-Lnet/minecraft/client/renderer/chunk/RenderRegionCache$ChunkInfo;	-[Lnet/minecraft/client/renderer/chunk/RenderChunk;
 c	net/minecraft/client/renderer/chunk/SectionCompiler$Results
 c	net/minecraft/client/renderer/chunk/SectionCompiler
-	m	compile	(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;	Lcom/mojang/blaze3d/vertex/BufferBuilder;	Lcom/mojang/blaze3d/vertex/MeshData;	Lcom/mojang/blaze3d/vertex/PoseStack;	Ljava/util/Map$Entry;	Ljava/util/Map;	Lnet/minecraft/client/renderer/RenderType;	Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;	Lnet/minecraft/client/renderer/chunk/VisGraph;	Lnet/minecraft/core/BlockPos;	Lnet/minecraft/util/RandomSource;	Lnet/minecraft/world/level/block/entity/BlockEntity;	Lnet/minecraft/world/level/block/state/BlockState;	Lnet/minecraft/world/level/material/FluidState;
+	m	compile	(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;	-Lcom/mojang/blaze3d/vertex/BufferBuilder;	-Lcom/mojang/blaze3d/vertex/MeshData;	-Lcom/mojang/blaze3d/vertex/PoseStack;	-Ljava/util/Map$Entry;	-Ljava/util/Map;	-Lnet/minecraft/client/renderer/RenderType;	-Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;	-Lnet/minecraft/client/renderer/chunk/VisGraph;	-Lnet/minecraft/core/BlockPos;	-Lnet/minecraft/util/RandomSource;	-Lnet/minecraft/world/level/block/entity/BlockEntity;	-Lnet/minecraft/world/level/block/state/BlockState;	-Lnet/minecraft/world/level/material/FluidState;
 c	net/minecraft/client/renderer/chunk/SectionRenderDispatcher$CompiledSection$1
 c	net/minecraft/client/renderer/chunk/SectionRenderDispatcher$CompiledSection$2
 c	net/minecraft/client/renderer/chunk/SectionRenderDispatcher$CompiledSection
@@ -544,7 +544,7 @@ c	net/minecraft/client/renderer/chunk/SectionRenderDispatcher
 c	net/minecraft/client/renderer/culling/Frustum
 c	net/minecraft/client/renderer/entity/BoatRenderer
 c	net/minecraft/client/renderer/entity/EntityRenderDispatcher
-	m	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V	Lnet/minecraft/world/entity/boss/EnderDragonPart;	Lnet/neoforged/neoforge/entity/PartEntity;
+	m	renderHitbox	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;FFFF)V	-Lnet/minecraft/world/entity/boss/EnderDragonPart;	Lnet/neoforged/neoforge/entity/PartEntity;
 c	net/minecraft/client/renderer/entity/EntityRenderer
 	m	render	(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	Lnet/neoforged/neoforge/client/event/RenderNameTagEvent;
 c	net/minecraft/client/renderer/entity/FallingBlockRenderer
@@ -555,7 +555,7 @@ c	net/minecraft/client/renderer/entity/ItemEntityRenderer
 	m	render	(Lnet/minecraft/world/entity/item/ItemEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	Z
 	m	renderMultipleFromCount	(Lnet/minecraft/client/renderer/entity/ItemRenderer;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/resources/model/BakedModel;ZLnet/minecraft/util/RandomSource;)V	F	Z
 c	net/minecraft/client/renderer/entity/ItemFrameRenderer
-	m	render	(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	Lnet/minecraft/world/level/saveddata/maps/MapId;
+	m	render	(Lnet/minecraft/world/entity/decoration/ItemFrame;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	-Lnet/minecraft/world/level/saveddata/maps/MapId;
 c	net/minecraft/client/renderer/entity/ItemRenderer
 	m	render	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V	Lnet/minecraft/client/resources/model/BakedModel;
 c	net/minecraft/client/renderer/entity/LivingEntityRenderer$1
@@ -564,9 +564,9 @@ c	net/minecraft/client/renderer/entity/LivingEntityRenderer
 c	net/minecraft/client/renderer/entity/layers/ElytraLayer
 c	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer$1
 c	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer
-	m	renderArmorPiece	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V	I	Lnet/minecraft/world/item/ArmorItem;	Lnet/minecraft/world/item/ArmorMaterial$Layer;	Lnet/minecraft/world/item/ArmorMaterial;	Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/armortrim/ArmorTrim;	Z
-	m	renderModel	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/HumanoidModel;ILnet/minecraft/resources/ResourceLocation;)V	Lcom/mojang/blaze3d/vertex/VertexConsumer;
-	m	renderTrim	(Lnet/minecraft/core/Holder;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/armortrim/ArmorTrim;Lnet/minecraft/client/model/HumanoidModel;Z)V	Lcom/mojang/blaze3d/vertex/VertexConsumer;	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+	m	renderArmorPiece	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V	-I	-Lnet/minecraft/world/item/ArmorItem;	-Lnet/minecraft/world/item/ArmorMaterial$Layer;	-Lnet/minecraft/world/item/ArmorMaterial;	-Lnet/minecraft/world/item/ItemStack;	-Lnet/minecraft/world/item/armortrim/ArmorTrim;	-Z
+	m	renderModel	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/HumanoidModel;ILnet/minecraft/resources/ResourceLocation;)V	-Lcom/mojang/blaze3d/vertex/VertexConsumer;
+	m	renderTrim	(Lnet/minecraft/core/Holder;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/armortrim/ArmorTrim;Lnet/minecraft/client/model/HumanoidModel;Z)V	-Lcom/mojang/blaze3d/vertex/VertexConsumer;	-Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
 c	net/minecraft/client/renderer/entity/layers/PlayerItemInHandLayer
 c	net/minecraft/client/renderer/entity/player/PlayerRenderer
 	m	getArmPose	(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;	Lnet/minecraft/client/model/HumanoidModel$ArmPose;
@@ -599,7 +599,7 @@ c	net/minecraft/client/resources/SplashManager
 	m	prepare	(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/List;	Ljava/util/List;	Lnet/minecraft/server/packs/resources/Resource;
 c	net/minecraft/client/resources/language/ClientLanguage
 	m	loadFrom	(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Z)Lnet/minecraft/client/resources/language/ClientLanguage;	Ljava/util/Map;
-	m	appendFrom	(Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)V	Ljava/io/IOException;	Ljava/io/InputStream;	Lnet/minecraft/server/packs/resources/Resource;
+	m	appendFrom	(Ljava/lang/String;Ljava/util/List;Ljava/util/Map;)V	-Ljava/io/IOException;	-Ljava/io/InputStream;	-Lnet/minecraft/server/packs/resources/Resource;
 c	net/minecraft/client/resources/language/I18n
 c	net/minecraft/client/resources/language/LanguageManager
 	m	setSelected	(Ljava/lang/String;)V	[Ljava/lang/String;
@@ -607,8 +607,8 @@ c	net/minecraft/client/resources/model/BakedModel
 c	net/minecraft/client/resources/model/ModelBaker
 c	net/minecraft/client/resources/model/ModelBakery$BakedCacheKey
 c	net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl
-	m	bake	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;	Lnet/minecraft/client/resources/model/BakedModel;	Lnet/minecraft/client/resources/model/ModelBakery$BakedCacheKey;	Lnet/minecraft/client/resources/model/UnbakedModel;
-	m	bakeUncached	(Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;	Lnet/minecraft/client/renderer/block/model/BlockModel;
+	m	bake	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;	-Lnet/minecraft/client/resources/model/BakedModel;	-Lnet/minecraft/client/resources/model/ModelBakery$BakedCacheKey;	-Lnet/minecraft/client/resources/model/UnbakedModel;
+	m	bakeUncached	(Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;	-Lnet/minecraft/client/renderer/block/model/BlockModel;
 c	net/minecraft/client/resources/model/ModelBakery$TextureGetter
 c	net/minecraft/client/resources/model/ModelBakery
 	m	<init>	(Lnet/minecraft/client/color/block/BlockColors;Lnet/minecraft/util/profiling/ProfilerFiller;Ljava/util/Map;Ljava/util/Map;)V	Ljava/util/Set;	Lnet/minecraft/client/resources/model/ModelResourceLocation;	Lnet/minecraft/client/resources/model/UnbakedModel;
@@ -628,7 +628,7 @@ c	net/minecraft/client/resources/sounds/SoundInstance$Attenuation
 c	net/minecraft/client/resources/sounds/SoundInstance
 c	net/minecraft/client/server/IntegratedServer
 	m	publishServer	(Lnet/minecraft/world/level/GameType;ZI)Z	Ljava/io/IOException;
-	m	lambda$halt$3	()V	Ljava/util/List;
+	m	lambda$halt$3	()V	-Ljava/util/List;
 c	net/minecraft/client/server/LanServerDetection$LanServerDetector
 c	net/minecraft/client/server/LanServerDetection$LanServerList
 c	net/minecraft/client/server/LanServerDetection
@@ -638,7 +638,7 @@ c	net/minecraft/client/sounds/SoundEngine$DeviceCheckState
 c	net/minecraft/client/sounds/SoundEngine
 	m	play	(Lnet/minecraft/client/resources/sounds/SoundInstance;)V	Lnet/minecraft/client/resources/sounds/SoundInstance;
 c	net/minecraft/commands/CommandSourceStack
-	m	getPlayerOrException	()Lnet/minecraft/server/level/ServerPlayer;	Lnet/minecraft/server/level/ServerPlayer;	Lnet/minecraft/world/entity/Entity;
+	m	getPlayerOrException	()Lnet/minecraft/server/level/ServerPlayer;	-Lnet/minecraft/server/level/ServerPlayer;	Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/commands/Commands$1$1
 c	net/minecraft/commands/Commands$1
 c	net/minecraft/commands/Commands$CommandSelection
@@ -661,7 +661,7 @@ c	net/minecraft/commands/arguments/coordinates/BlockPosArgument
 c	net/minecraft/commands/arguments/selector/EntitySelector$1
 c	net/minecraft/commands/arguments/selector/EntitySelector
 c	net/minecraft/commands/arguments/selector/EntitySelectorParser
-	m	parseSelector	()V	Z
+	m	parseSelector	()V	-Z
 	m	parse	()Lnet/minecraft/commands/arguments/selector/EntitySelector;	Lnet/minecraft/commands/arguments/selector/EntitySelector;
 c	net/minecraft/commands/synchronization/ArgumentTypeInfos
 	m	bootstrap	(Lnet/minecraft/core/Registry;)Lnet/minecraft/commands/synchronization/ArgumentTypeInfo;	Lnet/minecraft/commands/synchronization/ArgumentTypeInfo;
@@ -687,7 +687,7 @@ c	net/minecraft/core/HolderSet
 c	net/minecraft/core/MappedRegistry$1
 c	net/minecraft/core/MappedRegistry$2
 c	net/minecraft/core/MappedRegistry
-	m	register	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;	I	Lnet/minecraft/core/Holder$Reference;
+	m	register	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;	-I	-Lnet/minecraft/core/Holder$Reference;
 c	net/minecraft/core/NonNullList
 c	net/minecraft/core/Registry$1
 c	net/minecraft/core/Registry$2
@@ -741,12 +741,12 @@ c	net/minecraft/core/dispenser/DispenseItemBehavior$18
 c	net/minecraft/core/dispenser/DispenseItemBehavior$2
 c	net/minecraft/core/dispenser/DispenseItemBehavior$3
 c	net/minecraft/core/dispenser/DispenseItemBehavior$4
-	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	Ljava/util/List;
+	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	-Ljava/util/List;
 c	net/minecraft/core/dispenser/DispenseItemBehavior$5
-	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	Ljava/util/List;
+	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	-Ljava/util/List;
 c	net/minecraft/core/dispenser/DispenseItemBehavior$6
 c	net/minecraft/core/dispenser/DispenseItemBehavior$7
-	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/level/block/Block;
+	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/core/dispenser/DispenseItemBehavior$8
 	m	execute	(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/level/block/state/BlockState;
 c	net/minecraft/core/dispenser/DispenseItemBehavior$9
@@ -776,7 +776,7 @@ c	net/minecraft/data/loot/BlockLootSubProvider
 c	net/minecraft/data/loot/EntityLootSubProvider
 c	net/minecraft/data/loot/LootTableProvider$SubProviderEntry
 c	net/minecraft/data/loot/LootTableProvider
-	m	run	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletableFuture;	Ljava/util/Set;	Lnet/minecraft/resources/ResourceKey;
+	m	run	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletableFuture;	-Ljava/util/Set;	-Lnet/minecraft/resources/ResourceKey;
 c	net/minecraft/data/recipes/RecipeOutput
 c	net/minecraft/data/recipes/RecipeProvider$1
 c	net/minecraft/data/recipes/RecipeProvider
@@ -814,7 +814,7 @@ c	net/minecraft/data/worldgen/BootstrapContext
 c	net/minecraft/gametest/framework/GameTest
 c	net/minecraft/gametest/framework/GameTestInfo
 c	net/minecraft/gametest/framework/GameTestRegistry
-	m	register	(Ljava/lang/reflect/Method;)V	Ljava/lang/String;	Lnet/minecraft/gametest/framework/GameTest;	Lnet/minecraft/gametest/framework/GameTestGenerator;
+	m	register	(Ljava/lang/reflect/Method;)V	-Ljava/lang/String;	-Lnet/minecraft/gametest/framework/GameTest;	-Lnet/minecraft/gametest/framework/GameTestGenerator;
 	m	turnMethodIntoTestFunction	(Ljava/lang/reflect/Method;)Lnet/minecraft/gametest/framework/TestFunction;	Z
 c	net/minecraft/gametest/framework/GameTestServer$1
 c	net/minecraft/gametest/framework/GameTestServer
@@ -825,8 +825,8 @@ c	net/minecraft/gametest/framework/TestCommand
 c	net/minecraft/locale/Language$1
 c	net/minecraft/locale/Language
 	m	loadDefault	()Lnet/minecraft/locale/Language;	Ljava/util/Map;
-	m	parseTranslations	(Ljava/util/function/BiConsumer;Ljava/lang/String;)V	Ljava/io/InputStream;	Ljava/lang/Exception;
-	m	loadFromJson	(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V	Lcom/google/gson/JsonObject;	Ljava/lang/String;	Ljava/util/Map$Entry;
+	m	parseTranslations	(Ljava/util/function/BiConsumer;Ljava/lang/String;)V	-Ljava/io/InputStream;	-Ljava/lang/Exception;
+	m	loadFromJson	(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V	-Lcom/google/gson/JsonObject;	-Ljava/lang/String;	-Ljava/util/Map$Entry;
 c	net/minecraft/nbt/CompoundTag$1
 	m	load	(Ljava/io/DataInput;Lnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/CompoundTag;	Lnet/minecraft/nbt/CompoundTag;
 	m	parse	(Ljava/io/DataInput;Lnet/minecraft/nbt/StreamTagVisitor;Lnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/StreamTagVisitor$ValueResult;	Lnet/minecraft/nbt/StreamTagVisitor$ValueResult;
@@ -869,7 +869,7 @@ c	net/minecraft/network/chat/SignableCommand
 c	net/minecraft/network/chat/contents/TranslatableContents
 	m	<init>	(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V	Ljava/lang/Object;
 	m	decompose	()V	Lnet/minecraft/network/chat/Component;
-	m	getArgument	(I)Lnet/minecraft/network/chat/FormattedText;	Lnet/minecraft/network/chat/Component;
+	m	getArgument	(I)Lnet/minecraft/network/chat/FormattedText;	-Lnet/minecraft/network/chat/Component;
 c	net/minecraft/network/codec/ByteBufCodecs$1
 c	net/minecraft/network/codec/ByteBufCodecs$10
 c	net/minecraft/network/codec/ByteBufCodecs$11
@@ -901,7 +901,7 @@ c	net/minecraft/network/codec/ByteBufCodecs$9
 c	net/minecraft/network/codec/ByteBufCodecs
 c	net/minecraft/network/protocol/BundlePacket
 c	net/minecraft/network/protocol/BundlerInfo$1$1
-	m	addPacket	(Lnet/minecraft/network/protocol/Packet;)Lnet/minecraft/network/protocol/Packet;	Lnet/minecraft/network/protocol/Packet;
+	m	addPacket	(Lnet/minecraft/network/protocol/Packet;)Lnet/minecraft/network/protocol/Packet;	-Lnet/minecraft/network/protocol/Packet;
 c	net/minecraft/network/protocol/BundlerInfo$1
 c	net/minecraft/network/protocol/BundlerInfo$Bundler
 c	net/minecraft/network/protocol/BundlerInfo
@@ -944,7 +944,7 @@ c	net/minecraft/resources/RegistryDataLoader$LoadingFunction
 c	net/minecraft/resources/RegistryDataLoader$RegistryData
 	m	create	(Lcom/mojang/serialization/Lifecycle;Ljava/util/Map;)Lnet/minecraft/resources/RegistryDataLoader$Loader;	Lnet/neoforged/neoforge/registries/RegistryBuilder;
 c	net/minecraft/resources/RegistryDataLoader
-	m	loadElementFromResource	(Lnet/minecraft/core/WritableRegistry;Lcom/mojang/serialization/Decoder;Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/server/packs/resources/Resource;Lnet/minecraft/core/RegistrationInfo;)V	Lcom/mojang/serialization/Decoder;	Ljava/lang/Object;	Ljava/util/Optional;
+	m	loadElementFromResource	(Lnet/minecraft/core/WritableRegistry;Lcom/mojang/serialization/Decoder;Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/server/packs/resources/Resource;Lnet/minecraft/core/RegistrationInfo;)V	Lcom/mojang/serialization/Decoder;	-Ljava/lang/Object;	Ljava/util/Optional;
 c	net/minecraft/resources/RegistryOps$HolderLookupAdapter
 c	net/minecraft/resources/RegistryOps$RegistryInfo
 c	net/minecraft/resources/RegistryOps$RegistryInfoLookup
@@ -969,7 +969,7 @@ c	net/minecraft/server/MinecraftServer
 	m	saveEverything	(ZZZ)Z	Z
 	m	tickChildren	(Ljava/util/function/BooleanSupplier;)V	J
 	m	synchronizeTime	(Lnet/minecraft/server/level/ServerLevel;)V	Lnet/minecraft/network/protocol/game/ClientboundSetTimePacket;	Lnet/minecraft/server/level/ServerPlayer;	Lnet/neoforged/neoforge/network/payload/ClientboundCustomSetTimePayload;
-	m	kickUnlistedPlayers	(Lnet/minecraft/commands/CommandSourceStack;)V	Ljava/util/List;
+	m	kickUnlistedPlayers	(Lnet/minecraft/commands/CommandSourceStack;)V	-Ljava/util/List;
 c	net/minecraft/server/PlayerAdvancements$Data
 c	net/minecraft/server/PlayerAdvancements
 c	net/minecraft/server/ReloadableServerResources$ConfigurableRegistryLookup$1
@@ -1004,7 +1004,7 @@ c	net/minecraft/server/commands/TeleportCommand
 c	net/minecraft/server/dedicated/DedicatedServer$1
 c	net/minecraft/server/dedicated/DedicatedServer
 	m	convertOldUsers	()Z	I
-	m	waitForRetry	()V	Ljava/lang/InterruptedException;
+	m	waitForRetry	()V	-Ljava/lang/InterruptedException;
 c	net/minecraft/server/dedicated/DedicatedServerProperties$WorldDimensionData
 c	net/minecraft/server/dedicated/DedicatedServerProperties
 c	net/minecraft/server/dedicated/ServerWatchdog$1
@@ -1024,8 +1024,8 @@ c	net/minecraft/server/level/DistanceManager$PlayerTicketTracker
 c	net/minecraft/server/level/DistanceManager
 	m	addTicket	(JLnet/minecraft/server/level/Ticket;)V	Lnet/minecraft/util/SortedArraySet;
 	m	removeTicket	(JLnet/minecraft/server/level/Ticket;)V	Lnet/minecraft/util/SortedArraySet;
-	m	addRegionTicket	(Lnet/minecraft/server/level/TicketType;Lnet/minecraft/world/level/ChunkPos;ILjava/lang/Object;)V	J	Lnet/minecraft/server/level/Ticket;
-	m	removeRegionTicket	(Lnet/minecraft/server/level/TicketType;Lnet/minecraft/world/level/ChunkPos;ILjava/lang/Object;)V	J	Lnet/minecraft/server/level/Ticket;
+	m	addRegionTicket	(Lnet/minecraft/server/level/TicketType;Lnet/minecraft/world/level/ChunkPos;ILjava/lang/Object;)V	-J	-Lnet/minecraft/server/level/Ticket;
+	m	removeRegionTicket	(Lnet/minecraft/server/level/TicketType;Lnet/minecraft/world/level/ChunkPos;ILjava/lang/Object;)V	-J	-Lnet/minecraft/server/level/Ticket;
 c	net/minecraft/server/level/GenerationChunkHolder
 c	net/minecraft/server/level/ServerChunkCache$ChunkAndHolder
 c	net/minecraft/server/level/ServerChunkCache$MainThreadExecutor
@@ -1033,8 +1033,8 @@ c	net/minecraft/server/level/ServerChunkCache
 	m	getChunk	(IILnet/minecraft/world/level/chunk/status/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;	Lnet/minecraft/server/level/ChunkHolder;
 c	net/minecraft/server/level/ServerEntity
 c	net/minecraft/server/level/ServerLevel$EntityCallbacks
-	m	onTrackingStart	(Lnet/minecraft/world/entity/Entity;)V	Lnet/minecraft/world/entity/boss/EnderDragonPart;	Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;	Lnet/neoforged/neoforge/entity/PartEntity;
-	m	onTrackingEnd	(Lnet/minecraft/world/entity/Entity;)V	Lnet/minecraft/world/entity/boss/EnderDragonPart;	Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;	Lnet/neoforged/neoforge/entity/PartEntity;
+	m	onTrackingStart	(Lnet/minecraft/world/entity/Entity;)V	-Lnet/minecraft/world/entity/boss/EnderDragonPart;	-Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;	Lnet/neoforged/neoforge/entity/PartEntity;
+	m	onTrackingEnd	(Lnet/minecraft/world/entity/Entity;)V	-Lnet/minecraft/world/entity/boss/EnderDragonPart;	-Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;	Lnet/neoforged/neoforge/entity/PartEntity;
 c	net/minecraft/server/level/ServerLevel
 	m	playSeededSound	(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V	Lnet/neoforged/neoforge/event/PlayLevelSoundEvent$AtPosition;
 	m	playSeededSound	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V	Lnet/neoforged/neoforge/event/PlayLevelSoundEvent$AtEntity;
@@ -1044,10 +1044,10 @@ c	net/minecraft/server/level/ServerPlayer$2
 c	net/minecraft/server/level/ServerPlayer$RespawnPosAngle
 c	net/minecraft/server/level/ServerPlayer
 	m	hurt	(Lnet/minecraft/world/damagesource/DamageSource;F)Z	Lnet/minecraft/world/entity/Entity;
-	m	startSleepInBed	(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;	D	Lcom/mojang/datafixers/util/Either;	Ljava/util/List;	Lnet/minecraft/core/Direction;	Lnet/minecraft/world/phys/Vec3;
-	m	openMenu	(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;	Lnet/minecraft/world/inventory/AbstractContainerMenu;
+	m	startSleepInBed	(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;	-D	Lcom/mojang/datafixers/util/Either;	-Ljava/util/List;	-Lnet/minecraft/core/Direction;	-Lnet/minecraft/world/phys/Vec3;
+	m	openMenu	(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;	-Lnet/minecraft/world/inventory/AbstractContainerMenu;
 	m	restoreFrom	(Lnet/minecraft/server/level/ServerPlayer;Z)V	Lnet/minecraft/nbt/CompoundTag;
-	m	getIpAddress	()Ljava/lang/String;	Ljava/net/SocketAddress;
+	m	getIpAddress	()Ljava/lang/String;	-Ljava/net/SocketAddress;
 	m	setCamera	(Lnet/minecraft/world/entity/Entity;)V	Lnet/neoforged/neoforge/entity/PartEntity;
 	m	drop	(Z)Z	Lnet/minecraft/world/item/ItemStack;
 c	net/minecraft/server/level/ServerPlayerGameMode
@@ -1066,7 +1066,7 @@ c	net/minecraft/server/network/PlayerChunkSender
 c	net/minecraft/server/network/ServerCommonPacketListenerImpl
 	m	handleCustomPayload	(Lnet/minecraft/network/protocol/common/ServerboundCustomPayloadPacket;)V	Lnet/neoforged/neoforge/network/payload/CommonRegisterPayload;	Lnet/neoforged/neoforge/network/payload/CommonVersionPayload;	Lnet/neoforged/neoforge/network/payload/MinecraftRegisterPayload;	Lnet/neoforged/neoforge/network/payload/MinecraftUnregisterPayload;
 c	net/minecraft/server/network/ServerConfigurationPacketListenerImpl
-	m	startConfiguration	()V	Ljava/util/List;	Lnet/minecraft/core/LayeredRegistryAccess;	Lnet/minecraft/server/ServerLinks;
+	m	startConfiguration	()V	-Ljava/util/List;	-Lnet/minecraft/core/LayeredRegistryAccess;	-Lnet/minecraft/server/ServerLinks;
 c	net/minecraft/server/network/ServerConnectionListener$1
 c	net/minecraft/server/network/ServerConnectionListener$2
 c	net/minecraft/server/network/ServerConnectionListener$LatencySimulator$DelayedMessage
@@ -1076,13 +1076,13 @@ c	net/minecraft/server/network/ServerGamePacketListenerImpl$1
 c	net/minecraft/server/network/ServerGamePacketListenerImpl$2
 c	net/minecraft/server/network/ServerGamePacketListenerImpl$EntityInteraction
 c	net/minecraft/server/network/ServerGamePacketListenerImpl
-	m	handleSetStructureBlock	(Lnet/minecraft/network/protocol/game/ServerboundSetStructureBlockPacket;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	handleSetJigsawBlock	(Lnet/minecraft/network/protocol/game/ServerboundSetJigsawBlockPacket;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	handleJigsawGenerate	(Lnet/minecraft/network/protocol/game/ServerboundJigsawGeneratePacket;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	handleSetStructureBlock	(Lnet/minecraft/network/protocol/game/ServerboundSetStructureBlockPacket;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	handleSetJigsawBlock	(Lnet/minecraft/network/protocol/game/ServerboundSetJigsawBlockPacket;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	handleJigsawGenerate	(Lnet/minecraft/network/protocol/game/ServerboundJigsawGeneratePacket;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 	m	handleMovePlayer	(Lnet/minecraft/network/protocol/game/ServerboundMovePlayerPacket;)V	D
 	m	handlePlayerAction	(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket;)V	Lnet/neoforged/neoforge/event/entity/living/LivingSwapItemsEvent$Hands;
-	m	handlePaddleBoat	(Lnet/minecraft/network/protocol/game/ServerboundPaddleBoatPacket;)V	Lnet/minecraft/world/entity/Entity;
-	m	updateSignText	(Lnet/minecraft/network/protocol/game/ServerboundSignUpdatePacket;Ljava/util/List;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	handlePaddleBoat	(Lnet/minecraft/network/protocol/game/ServerboundPaddleBoatPacket;)V	-Lnet/minecraft/world/entity/Entity;
+	m	updateSignText	(Lnet/minecraft/network/protocol/game/ServerboundSignUpdatePacket;Ljava/util/List;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 	m	handleClientInformation	(Lnet/minecraft/network/protocol/common/ServerboundClientInformationPacket;)V	Lnet/minecraft/server/level/ClientInformation;
 c	net/minecraft/server/network/ServerStatusPacketListenerImpl
 c	net/minecraft/server/network/config/SynchronizeRegistriesTask
@@ -1114,10 +1114,10 @@ c	net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener
 c	net/minecraft/server/packs/resources/SimplePreparableReloadListener
 c	net/minecraft/server/players/PlayerList$1
 c	net/minecraft/server/players/PlayerList
-	m	updateEntireScoreboard	(Lnet/minecraft/server/ServerScoreboard;Lnet/minecraft/server/level/ServerPlayer;)V	Ljava/util/List;
+	m	updateEntireScoreboard	(Lnet/minecraft/server/ServerScoreboard;Lnet/minecraft/server/level/ServerPlayer;)V	-Ljava/util/List;
 	m	respawn	(Lnet/minecraft/server/level/ServerPlayer;ZLnet/minecraft/world/entity/Entity$RemovalReason;)Lnet/minecraft/server/level/ServerPlayer;	Lnet/neoforged/neoforge/event/entity/player/PlayerRespawnPositionEvent;
-	m	broadcastSystemToTeam	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/network/chat/Component;)V	Ljava/util/Collection;
-	m	getPlayerStats	(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/stats/ServerStatsCounter;	Ljava/io/File;	Ljava/nio/file/Path;
+	m	broadcastSystemToTeam	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/network/chat/Component;)V	-Ljava/util/Collection;
+	m	getPlayerStats	(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/stats/ServerStatsCounter;	Ljava/io/File;	-Ljava/nio/file/Path;
 	m	getPlayerAdvancements	(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;	Ljava/nio/file/Path;
 c	net/minecraft/server/rcon/RconConsoleSource
 c	net/minecraft/server/rcon/thread/RconClient
@@ -1138,7 +1138,7 @@ c	net/minecraft/tags/TagLoader$1
 c	net/minecraft/tags/TagLoader$EntryWithSource
 c	net/minecraft/tags/TagLoader$SortingEntry
 c	net/minecraft/tags/TagLoader
-	m	build	(Lnet/minecraft/tags/TagEntry$Lookup;Ljava/util/List;)Lcom/mojang/datafixers/util/Either;	Lcom/google/common/collect/ImmutableSet$Builder;	Ljava/util/LinkedHashSet;
+	m	build	(Lnet/minecraft/tags/TagEntry$Lookup;Ljava/util/List;)Lcom/mojang/datafixers/util/Either;	-Lcom/google/common/collect/ImmutableSet$Builder;	Ljava/util/LinkedHashSet;
 c	net/minecraft/util/SpawnUtil$Strategy
 c	net/minecraft/util/SpawnUtil
 c	net/minecraft/util/datafix/DataFixers$1
@@ -1160,7 +1160,7 @@ c	net/minecraft/util/worldupdate/WorldUpgrader$SimpleRegionStorageUpgrader
 c	net/minecraft/util/worldupdate/WorldUpgrader
 c	net/minecraft/world/MenuProvider
 c	net/minecraft/world/damagesource/CombatTracker
-	m	getDeathMessage	()Lnet/minecraft/network/chat/Component;	Ljava/lang/String;	Lnet/minecraft/network/chat/Component;
+	m	getDeathMessage	()Lnet/minecraft/network/chat/Component;	-Ljava/lang/String;	-Lnet/minecraft/network/chat/Component;
 c	net/minecraft/world/damagesource/DamageEffects
 c	net/minecraft/world/damagesource/DamageScaling
 c	net/minecraft/world/damagesource/DamageSource$1
@@ -1180,55 +1180,55 @@ c	net/minecraft/world/entity/Entity$MovementEmission
 c	net/minecraft/world/entity/Entity$RemovalReason
 c	net/minecraft/world/entity/Entity
 	m	<init>	(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V	Lnet/neoforged/neoforge/event/entity/EntityEvent$Size;
-	m	collectCandidateStepUpHeights	(Lnet/minecraft/world/phys/AABB;Ljava/util/List;FF)[F	Lit/unimi/dsi/fastutil/doubles/DoubleList;
-	m	updateInWaterStateAndDoFluidPushing	()Z	D	Z
-	m	updateFluidOnEyes	()V	Lnet/minecraft/world/entity/Entity;
+	m	collectCandidateStepUpHeights	(Lnet/minecraft/world/phys/AABB;Ljava/util/List;FF)[F	-Lit/unimi/dsi/fastutil/doubles/DoubleList;
+	m	updateInWaterStateAndDoFluidPushing	()Z	-D	-Z
+	m	updateFluidOnEyes	()V	-Lnet/minecraft/world/entity/Entity;
 	m	saveWithoutId	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;	Lnet/minecraft/nbt/CompoundTag;	Lnet/minecraft/nbt/ListTag;
 	m	isInvulnerableTo	(Lnet/minecraft/world/damagesource/DamageSource;)Z	Z
 	m	refreshDimensions	()V	Lnet/neoforged/neoforge/event/entity/EntityEvent$Size;
-	m	updateFluidHeightAndDoFluidPushing	(Lnet/minecraft/tags/TagKey;D)Z	D	I	Lnet/minecraft/core/BlockPos$MutableBlockPos;	Lnet/minecraft/world/level/material/FluidState;	Lnet/minecraft/world/phys/AABB;	Lnet/minecraft/world/phys/Vec3;	Z
+	m	updateFluidHeightAndDoFluidPushing	(Lnet/minecraft/tags/TagKey;D)Z	-D	-I	-Lnet/minecraft/core/BlockPos$MutableBlockPos;	-Lnet/minecraft/world/level/material/FluidState;	-Lnet/minecraft/world/phys/AABB;	-Lnet/minecraft/world/phys/Vec3;	-Z
 c	net/minecraft/world/entity/EntityType$1
 c	net/minecraft/world/entity/EntityType$Builder
 c	net/minecraft/world/entity/EntityType$EntityFactory
 c	net/minecraft/world/entity/EntityType
 c	net/minecraft/world/entity/ExperienceOrb
 	m	tick	()V	Lnet/minecraft/core/BlockPos;
-	m	scanForEntities	()V	Ljava/util/List;
+	m	scanForEntities	()V	-Ljava/util/List;
 c	net/minecraft/world/entity/FlyingMob
 	m	travel	(Lnet/minecraft/world/phys/Vec3;)V	Lnet/minecraft/core/BlockPos;
 c	net/minecraft/world/entity/LightningBolt
 c	net/minecraft/world/entity/LivingEntity$1
 c	net/minecraft/world/entity/LivingEntity$Fallsounds
 c	net/minecraft/world/entity/LivingEntity
-	m	baseTick	()V	D	Lnet/minecraft/world/phys/Vec3;	Z
+	m	baseTick	()V	D	-Lnet/minecraft/world/phys/Vec3;	Z
 	m	removeAllEffects	()Z	Lnet/minecraft/world/effect/MobEffectInstance;
-	m	hurt	(Lnet/minecraft/world/damagesource/DamageSource;F)Z	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/entity/TamableAnimal;	Lnet/minecraft/world/entity/animal/Wolf;	Lnet/neoforged/neoforge/event/entity/living/LivingShieldBlockEvent;
+	m	hurt	(Lnet/minecraft/world/damagesource/DamageSource;F)Z	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/entity/TamableAnimal;	-Lnet/minecraft/world/entity/animal/Wolf;	Lnet/neoforged/neoforge/event/entity/living/LivingShieldBlockEvent;
 	m	dropAllDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V	Ljava/util/Collection;
 	m	dropExperience	(Lnet/minecraft/world/entity/Entity;)V	I
 	m	knockback	(DDD)V	Lnet/neoforged/neoforge/event/entity/living/LivingKnockBackEvent;
 	m	onClimbable	()Z	Ljava/util/Optional;
 	m	causeFallDamage	(FFLnet/minecraft/world/damagesource/DamageSource;)Z	[F
 	m	playBlockFallSound	()V	Lnet/minecraft/core/BlockPos;
-	m	doHurtEquipment	(Lnet/minecraft/world/damagesource/DamageSource;F[Lnet/minecraft/world/entity/EquipmentSlot;)V	Lnet/minecraft/world/entity/EquipmentSlot;	Lnet/minecraft/world/item/ItemStack;
+	m	doHurtEquipment	(Lnet/minecraft/world/damagesource/DamageSource;F[Lnet/minecraft/world/entity/EquipmentSlot;)V	-Lnet/minecraft/world/entity/EquipmentSlot;	-Lnet/minecraft/world/item/ItemStack;
 	m	actuallyHurt	(Lnet/minecraft/world/damagesource/DamageSource;F)V	F
 	m	swing	(Lnet/minecraft/world/InteractionHand;Z)V	Lnet/minecraft/world/item/ItemStack;
 	m	swapHandItems	()V	Lnet/neoforged/neoforge/event/entity/living/LivingSwapItemsEvent$Hands;
 	m	aiStep	()V	Lnet/neoforged/neoforge/fluids/FluidType;
-	m	updateFallFlying	()V	I
+	m	updateFallFlying	()V	-I
 	m	updatingUsingItem	()V	Lnet/minecraft/world/item/ItemStack;
 	m	startUsingItem	(Lnet/minecraft/world/InteractionHand;)V	I
 	m	completeUsingItem	()V	Lnet/minecraft/world/item/ItemStack;
 	m	releaseUsingItem	()V	Lnet/minecraft/world/item/ItemStack;
 	m	checkBedExists	()Z	Z
 	m	getBedOrientation	()Lnet/minecraft/core/Direction;	Lnet/minecraft/world/level/block/state/BlockState;
-	m	addEatEffect	(Lnet/minecraft/world/food/FoodProperties;)V	Ljava/util/List;
+	m	addEatEffect	(Lnet/minecraft/world/food/FoodProperties;)V	-Ljava/util/List;
 	m	getEquipmentSlotForItem	(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EquipmentSlot;	Lnet/minecraft/world/entity/EquipmentSlot;
 c	net/minecraft/world/entity/Mob$1
 c	net/minecraft/world/entity/Mob
 	m	setTarget	(Lnet/minecraft/world/entity/LivingEntity;)V	Lnet/neoforged/neoforge/event/entity/living/LivingChangeTargetEvent;
 	m	tick	()V	Lnet/minecraft/world/item/ItemStack;
 	m	readAdditionalSaveData	(Lnet/minecraft/nbt/CompoundTag;)V	Ljava/lang/Exception;
-	m	aiStep	()V	Ljava/util/List;
+	m	aiStep	()V	-Ljava/util/List;
 	m	lookAt	(Lnet/minecraft/world/entity/Entity;FF)V	D
 	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/world/entity/MobCategory
@@ -1250,7 +1250,7 @@ c	net/minecraft/world/entity/ai/attributes/DefaultAttributes
 c	net/minecraft/world/entity/ai/behavior/CrossbowAttack$CrossbowState
 c	net/minecraft/world/entity/ai/behavior/CrossbowAttack
 c	net/minecraft/world/entity/ai/behavior/GiveGiftToHero
-	m	throwGift	(Lnet/minecraft/world/entity/npc/Villager;Lnet/minecraft/world/entity/LivingEntity;)V	Ljava/util/List;
+	m	throwGift	(Lnet/minecraft/world/entity/npc/Villager;Lnet/minecraft/world/entity/LivingEntity;)V	-Ljava/util/List;
 	m	getItemToThrow	(Lnet/minecraft/world/entity/npc/Villager;)Ljava/util/List;	Lnet/neoforged/neoforge/registries/datamaps/builtin/RaidHeroGift;
 c	net/minecraft/world/entity/ai/behavior/HarvestFarmland
 	m	tick	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;J)V	Lnet/neoforged/neoforge/common/SpecialPlantable;
@@ -1259,7 +1259,7 @@ c	net/minecraft/world/entity/ai/behavior/StartAttacking
 c	net/minecraft/world/entity/ai/behavior/Swim
 c	net/minecraft/world/entity/ai/behavior/VillagerMakeLove
 c	net/minecraft/world/entity/ai/behavior/WorkAtComposter
-	m	compostItems	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;Lnet/minecraft/core/GlobalPos;Lnet/minecraft/world/level/block/state/BlockState;)V	I	Lit/unimi/dsi/fastutil/objects/Reference2IntMap;	Lnet/neoforged/neoforge/registries/datamaps/builtin/Compostable;	[I
+	m	compostItems	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;Lnet/minecraft/core/GlobalPos;Lnet/minecraft/world/level/block/state/BlockState;)V	I	Lit/unimi/dsi/fastutil/objects/Reference2IntMap;	Lnet/neoforged/neoforge/registries/datamaps/builtin/Compostable;	-[I
 c	net/minecraft/world/entity/ai/goal/BreakDoorGoal
 c	net/minecraft/world/entity/ai/goal/EatBlockGoal
 c	net/minecraft/world/entity/ai/goal/FloatGoal
@@ -1284,8 +1284,8 @@ c	net/minecraft/world/entity/animal/Bee$BaseBeeGoal
 c	net/minecraft/world/entity/animal/Bee$BeeAttackGoal
 c	net/minecraft/world/entity/animal/Bee$BeeBecomeAngryTargetGoal
 c	net/minecraft/world/entity/animal/Bee$BeeEnterHiveGoal
-	m	canBeeUse	()Z	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	start	()V	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	canBeeUse	()Z	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	start	()V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/entity/animal/Bee$BeeGoToHiveGoal
 c	net/minecraft/world/entity/animal/Bee$BeeGoToKnownFlowerGoal
 c	net/minecraft/world/entity/animal/Bee$BeeGrowCropGoal
@@ -1297,12 +1297,12 @@ c	net/minecraft/world/entity/animal/Bee$BeeWanderGoal
 c	net/minecraft/world/entity/animal/Bee
 c	net/minecraft/world/entity/animal/Cat$CatAvoidEntityGoal
 c	net/minecraft/world/entity/animal/Cat$CatRelaxOnOwnerGoal
-	m	spaceIsOccupied	()Z	Ljava/util/List;
-	m	giveMorningGift	()V	Ljava/util/List;
+	m	spaceIsOccupied	()Z	-Ljava/util/List;
+	m	giveMorningGift	()V	-Ljava/util/List;
 c	net/minecraft/world/entity/animal/Cat$CatTemptGoal
 c	net/minecraft/world/entity/animal/Cat
 c	net/minecraft/world/entity/animal/Fox$DefendTrustedTargetGoal
-	m	canUse	()Z	Lnet/minecraft/world/entity/Entity;
+	m	canUse	()Z	-Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/world/entity/animal/Fox$FaceplantGoal
 c	net/minecraft/world/entity/animal/Fox$FoxAlertableEntitiesSelector
 c	net/minecraft/world/entity/animal/Fox$FoxBehaviorGoal
@@ -1326,8 +1326,8 @@ c	net/minecraft/world/entity/animal/Fox$SleepGoal
 c	net/minecraft/world/entity/animal/Fox$StalkPreyGoal
 c	net/minecraft/world/entity/animal/Fox$Type
 c	net/minecraft/world/entity/animal/Fox
-	m	readAdditionalSaveData	(Lnet/minecraft/nbt/CompoundTag;)V	Lnet/minecraft/nbt/ListTag;
-	m	dropAllDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V	Lnet/minecraft/world/item/ItemStack;
+	m	readAdditionalSaveData	(Lnet/minecraft/nbt/CompoundTag;)V	-Lnet/minecraft/nbt/ListTag;
+	m	dropAllDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V	-Lnet/minecraft/world/item/ItemStack;
 c	net/minecraft/world/entity/animal/MushroomCow$MushroomType
 c	net/minecraft/world/entity/animal/MushroomCow
 	m	shear	(Lnet/minecraft/sounds/SoundSource;)V	Lnet/minecraft/world/entity/item/ItemEntity;
@@ -1336,7 +1336,7 @@ c	net/minecraft/world/entity/animal/Ocelot$OcelotTemptGoal
 c	net/minecraft/world/entity/animal/Ocelot
 c	net/minecraft/world/entity/animal/Parrot$1
 c	net/minecraft/world/entity/animal/Parrot$ParrotWanderGoal
-	m	getTreePos	()Lnet/minecraft/world/phys/Vec3;	Ljava/lang/Iterable;
+	m	getTreePos	()Lnet/minecraft/world/phys/Vec3;	-Ljava/lang/Iterable;
 c	net/minecraft/world/entity/animal/Parrot$Variant
 c	net/minecraft/world/entity/animal/Parrot
 	m	getAmbient	(Lnet/minecraft/world/level/Level;Lnet/minecraft/util/RandomSource;)Lnet/minecraft/sounds/SoundEvent;	Ljava/util/HashSet;	Lnet/minecraft/core/Registry;
@@ -1374,29 +1374,29 @@ c	net/minecraft/world/entity/animal/frog/Tadpole
 c	net/minecraft/world/entity/animal/horse/AbstractHorse$1
 c	net/minecraft/world/entity/animal/horse/AbstractHorse$2
 c	net/minecraft/world/entity/animal/horse/AbstractHorse
-	m	getControllingPassenger	()Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/entity/player/Player;
+	m	getControllingPassenger	()Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/entity/Entity;	-Lnet/minecraft/world/entity/player/Player;
 c	net/minecraft/world/entity/animal/horse/SkeletonTrapGoal
-	m	tick	()V	I	Lnet/minecraft/world/DifficultyInstance;	Lnet/minecraft/world/entity/LightningBolt;	Lnet/minecraft/world/entity/animal/horse/AbstractHorse;	Lnet/minecraft/world/entity/monster/Skeleton;
+	m	tick	()V	-I	-Lnet/minecraft/world/DifficultyInstance;	-Lnet/minecraft/world/entity/LightningBolt;	-Lnet/minecraft/world/entity/animal/horse/AbstractHorse;	-Lnet/minecraft/world/entity/monster/Skeleton;
 c	net/minecraft/world/entity/animal/sniffer/Sniffer$State
 c	net/minecraft/world/entity/animal/sniffer/Sniffer
 c	net/minecraft/world/entity/boss/EnderDragonPart
 c	net/minecraft/world/entity/boss/enderdragon/EnderDragon
 	m	tickDeath	()V	I
 	m	findClosestNode	()I	I
-	m	recreateFromPacket	(Lnet/minecraft/network/protocol/game/ClientboundAddEntityPacket;)V	I	[Lnet/minecraft/world/entity/boss/EnderDragonPart;
+	m	recreateFromPacket	(Lnet/minecraft/network/protocol/game/ClientboundAddEntityPacket;)V	-I	-[Lnet/minecraft/world/entity/boss/EnderDragonPart;
 c	net/minecraft/world/entity/boss/wither/WitherBoss$WitherDoNothingGoal
 c	net/minecraft/world/entity/boss/wither/WitherBoss
 c	net/minecraft/world/entity/decoration/ArmorStand$1
 c	net/minecraft/world/entity/decoration/ArmorStand
-	m	pushEntities	()V	Ljava/util/List;
+	m	pushEntities	()V	-Ljava/util/List;
 c	net/minecraft/world/entity/decoration/HangingEntity$1
 c	net/minecraft/world/entity/decoration/HangingEntity
-	m	lambda$survives$1	(Lnet/minecraft/core/BlockPos;)Z	Lnet/minecraft/world/level/block/state/BlockState;
+	m	lambda$survives$1	(Lnet/minecraft/core/BlockPos;)Z	-Lnet/minecraft/world/level/block/state/BlockState;
 c	net/minecraft/world/entity/decoration/ItemFrame
 c	net/minecraft/world/entity/item/FallingBlockEntity
 c	net/minecraft/world/entity/item/ItemEntity
 	m	tick	()V	Lnet/minecraft/core/BlockPos;	Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/fluids/FluidType;
-	m	mergeWithNeighbours	()V	Ljava/util/List;
+	m	mergeWithNeighbours	()V	-Ljava/util/List;
 	m	playerTouch	(Lnet/minecraft/world/entity/player/Player;)V	Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/common/util/TriState;
 c	net/minecraft/world/entity/monster/AbstractSkeleton$1
 c	net/minecraft/world/entity/monster/AbstractSkeleton
@@ -1409,7 +1409,7 @@ c	net/minecraft/world/entity/monster/EnderMan$EndermanLookForPlayerGoal
 c	net/minecraft/world/entity/monster/EnderMan$EndermanTakeBlockGoal
 c	net/minecraft/world/entity/monster/EnderMan
 	m	teleport	(DDD)Z	Lnet/neoforged/neoforge/event/entity/EntityTeleportEvent$EnderEntity;
-	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	Ljava/util/List;
+	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	-Ljava/util/List;
 c	net/minecraft/world/entity/monster/Evoker$EvokerAttackSpellGoal
 c	net/minecraft/world/entity/monster/Evoker$EvokerCastingSpellGoal
 c	net/minecraft/world/entity/monster/Evoker$EvokerSummonSpellGoal
@@ -1421,11 +1421,11 @@ c	net/minecraft/world/entity/monster/Illusioner$IllusionerMirrorSpellGoal
 c	net/minecraft/world/entity/monster/Illusioner
 	m	performRangedAttack	(Lnet/minecraft/world/entity/LivingEntity;F)V	Lnet/minecraft/world/item/BowItem;
 c	net/minecraft/world/entity/monster/MagmaCube
-	m	jumpInLiquid	(Lnet/minecraft/tags/TagKey;)V	Lnet/minecraft/world/phys/Vec3;
+	m	jumpInLiquid	(Lnet/minecraft/tags/TagKey;)V	-Lnet/minecraft/world/phys/Vec3;
 c	net/minecraft/world/entity/monster/Monster
 c	net/minecraft/world/entity/monster/Pillager
 c	net/minecraft/world/entity/monster/Ravager
-	m	roar	()V	Ljava/util/List;
+	m	roar	()V	-Ljava/util/List;
 c	net/minecraft/world/entity/monster/Shulker$ShulkerAttackGoal
 c	net/minecraft/world/entity/monster/Shulker$ShulkerBodyRotationControl
 c	net/minecraft/world/entity/monster/Shulker$ShulkerDefenseAttackGoal
@@ -1433,14 +1433,14 @@ c	net/minecraft/world/entity/monster/Shulker$ShulkerLookControl
 c	net/minecraft/world/entity/monster/Shulker$ShulkerNearestAttackGoal
 c	net/minecraft/world/entity/monster/Shulker$ShulkerPeekGoal
 c	net/minecraft/world/entity/monster/Shulker
-	m	onPeekAmountChange	()V	Ljava/util/List;
+	m	onPeekAmountChange	()V	-Ljava/util/List;
 	m	teleportSomewhere	()Z	Lnet/neoforged/neoforge/event/entity/EntityTeleportEvent$EnderEntity;
 c	net/minecraft/world/entity/monster/Silverfish$SilverfishMergeWithStoneGoal
 c	net/minecraft/world/entity/monster/Silverfish$SilverfishWakeUpFriendsGoal
 c	net/minecraft/world/entity/monster/Silverfish
 c	net/minecraft/world/entity/monster/Skeleton
 	m	doFreezeConversion	()V	Lnet/minecraft/world/entity/monster/Stray;
-	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	Lnet/minecraft/world/entity/Entity;
+	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	-Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/world/entity/monster/Slime$SlimeAttackGoal
 c	net/minecraft/world/entity/monster/Slime$SlimeFloatGoal
 c	net/minecraft/world/entity/monster/Slime$SlimeKeepOnJumpingGoal
@@ -1452,14 +1452,14 @@ c	net/minecraft/world/entity/monster/Witch
 c	net/minecraft/world/entity/monster/Zombie$ZombieAttackTurtleEggGoal
 c	net/minecraft/world/entity/monster/Zombie$ZombieGroupData
 c	net/minecraft/world/entity/monster/Zombie
-	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	Lnet/minecraft/world/entity/Entity;
+	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	-Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/world/entity/monster/ZombieVillager
 c	net/minecraft/world/entity/monster/hoglin/Hoglin
 c	net/minecraft/world/entity/monster/piglin/AbstractPiglin
 c	net/minecraft/world/entity/monster/piglin/Piglin
-	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	Lnet/minecraft/world/entity/Entity;
+	m	dropCustomDeathLoot	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V	-Lnet/minecraft/world/entity/Entity;
 c	net/minecraft/world/entity/monster/piglin/PiglinAi
-	m	isWearingGold	(Lnet/minecraft/world/entity/LivingEntity;)Z	Ljava/lang/Iterable;
+	m	isWearingGold	(Lnet/minecraft/world/entity/LivingEntity;)Z	-Ljava/lang/Iterable;
 c	net/minecraft/world/entity/monster/piglin/StopHoldingItemIfNoLongerAdmiring
 c	net/minecraft/world/entity/npc/AbstractVillager
 c	net/minecraft/world/entity/npc/CatSpawner
@@ -1490,11 +1490,11 @@ c	net/minecraft/world/entity/player/Player$1
 c	net/minecraft/world/entity/player/Player$2
 c	net/minecraft/world/entity/player/Player$BedSleepingProblem
 c	net/minecraft/world/entity/player/Player
-	m	getDestroySpeed	(Lnet/minecraft/world/level/block/state/BlockState;)F	F
+	m	getDestroySpeed	(Lnet/minecraft/world/level/block/state/BlockState;)F	-F
 	m	hurtCurrentlyUsedShield	(F)V	Lnet/minecraft/server/level/ServerLevel;
 	m	actuallyHurt	(Lnet/minecraft/world/damagesource/DamageSource;F)V	F
 	m	interactOn	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;	Lnet/minecraft/world/InteractionResult;
-	m	attack	(Lnet/minecraft/world/entity/Entity;)V	D	Ljava/util/List;	Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/event/entity/player/CriticalHitEvent;	Lnet/neoforged/neoforge/event/entity/player/SweepAttackEvent;	Z
+	m	attack	(Lnet/minecraft/world/entity/Entity;)V	D	-Ljava/util/List;	Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/event/entity/player/CriticalHitEvent;	Lnet/neoforged/neoforge/event/entity/player/SweepAttackEvent;	Z
 	m	giveExperiencePoints	(I)V	Lnet/neoforged/neoforge/event/entity/player/PlayerXpEvent$XpChange;
 	m	giveExperienceLevels	(I)V	Lnet/neoforged/neoforge/event/entity/player/PlayerXpEvent$LevelChange;
 	m	eat	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/food/FoodProperties;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/ItemStack;
@@ -1522,14 +1522,14 @@ c	net/minecraft/world/entity/raid/Raid$1
 c	net/minecraft/world/entity/raid/Raid$RaidStatus
 c	net/minecraft/world/entity/raid/Raid$RaiderType
 c	net/minecraft/world/entity/raid/Raid
-	m	<init>	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/nbt/CompoundTag;)V	Lnet/minecraft/nbt/ListTag;
+	m	<init>	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/nbt/CompoundTag;)V	-Lnet/minecraft/nbt/ListTag;
 	m	findRandomSpawnPos	(II)Lnet/minecraft/core/BlockPos;	I
 c	net/minecraft/world/entity/vehicle/AbstractMinecart$1
 c	net/minecraft/world/entity/vehicle/AbstractMinecart$Type
 c	net/minecraft/world/entity/vehicle/AbstractMinecart
 	m	tick	()V	Lnet/minecraft/world/phys/AABB;
 	m	moveAlongTrack	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V	D	Lnet/minecraft/world/level/block/BaseRailBlock;
-	m	getPickResult	()Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/Item;
+	m	getPickResult	()Lnet/minecraft/world/item/ItemStack;	-Lnet/minecraft/world/item/Item;
 c	net/minecraft/world/entity/vehicle/AbstractMinecartContainer
 	m	interact	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;	Lnet/minecraft/world/InteractionResult;
 c	net/minecraft/world/entity/vehicle/Boat$Status
@@ -1551,7 +1551,7 @@ c	net/minecraft/world/entity/vehicle/MinecartSpawner$1
 c	net/minecraft/world/entity/vehicle/MinecartSpawner
 c	net/minecraft/world/flag/FeatureFlag
 c	net/minecraft/world/flag/FeatureFlagRegistry$Builder
-	m	create	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/flag/FeatureFlag;	Lnet/minecraft/world/flag/FeatureFlag;
+	m	create	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/flag/FeatureFlag;	-Lnet/minecraft/world/flag/FeatureFlag;
 c	net/minecraft/world/flag/FeatureFlagRegistry
 c	net/minecraft/world/flag/FeatureFlagSet
 	m	create	(Lnet/minecraft/world/flag/FeatureFlagUniverse;Ljava/util/Collection;)Lnet/minecraft/world/flag/FeatureFlagSet;	[J
@@ -1585,7 +1585,7 @@ c	net/minecraft/world/inventory/EnchantmentMenu$1
 c	net/minecraft/world/inventory/EnchantmentMenu$2
 c	net/minecraft/world/inventory/EnchantmentMenu$3
 c	net/minecraft/world/inventory/EnchantmentMenu
-	m	lambda$clickMenuButton$1	(Lnet/minecraft/world/item/ItemStack;ILnet/minecraft/world/entity/player/Player;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V	Lnet/minecraft/world/item/enchantment/EnchantmentInstance;
+	m	lambda$clickMenuButton$1	(Lnet/minecraft/world/item/ItemStack;ILnet/minecraft/world/entity/player/Player;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V	-Lnet/minecraft/world/item/enchantment/EnchantmentInstance;
 	m	lambda$slotsChanged$0	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V	F	I
 c	net/minecraft/world/inventory/FurnaceResultSlot
 c	net/minecraft/world/inventory/GrindstoneMenu$1
@@ -1609,14 +1609,14 @@ c	net/minecraft/world/item/AxeItem
 c	net/minecraft/world/item/BlockItem
 c	net/minecraft/world/item/BoneMealItem$1
 c	net/minecraft/world/item/BoneMealItem
-	m	growCrop	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z	Lnet/minecraft/world/level/block/BonemealableBlock;	Lnet/minecraft/world/level/block/state/BlockState;
+	m	growCrop	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z	-Lnet/minecraft/world/level/block/BonemealableBlock;	-Lnet/minecraft/world/level/block/state/BlockState;
 c	net/minecraft/world/item/BowItem
 	m	use	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;	Lnet/minecraft/world/InteractionResultHolder;
 c	net/minecraft/world/item/BrushItem$1
 c	net/minecraft/world/item/BrushItem$DustParticlesDelta
 c	net/minecraft/world/item/BrushItem
 c	net/minecraft/world/item/BucketItem
-	m	emptyContents	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)Z	I	Lnet/minecraft/world/level/block/Block;	Lnet/minecraft/world/level/block/LiquidBlockContainer;	Lnet/minecraft/world/level/block/state/BlockState;	Lnet/minecraft/world/level/material/FlowingFluid;	Z
+	m	emptyContents	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)Z	-I	-Lnet/minecraft/world/level/block/Block;	-Lnet/minecraft/world/level/block/LiquidBlockContainer;	-Lnet/minecraft/world/level/block/state/BlockState;	-Lnet/minecraft/world/level/material/FlowingFluid;	-Z
 c	net/minecraft/world/item/BundleItem
 c	net/minecraft/world/item/ChorusFruitItem
 	m	finishUsingItem	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;	Lnet/neoforged/neoforge/event/entity/EntityTeleportEvent$ChorusFruit;
@@ -1651,7 +1651,7 @@ c	net/minecraft/world/item/Item$TooltipContext$2
 c	net/minecraft/world/item/Item$TooltipContext$3
 c	net/minecraft/world/item/Item$TooltipContext
 c	net/minecraft/world/item/Item
-	m	<init>	(Lnet/minecraft/world/item/Item$Properties;)V	Ljava/lang/String;
+	m	<init>	(Lnet/minecraft/world/item/Item$Properties;)V	-Ljava/lang/String;
 	m	getBarColor	(Lnet/minecraft/world/item/ItemStack;)I	F
 c	net/minecraft/world/item/ItemDisplayContext
 c	net/minecraft/world/item/ItemStack$1
@@ -1659,16 +1659,16 @@ c	net/minecraft/world/item/ItemStack$2
 c	net/minecraft/world/item/ItemStack$3
 c	net/minecraft/world/item/ItemStack$4
 c	net/minecraft/world/item/ItemStack
-	m	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	Lnet/minecraft/core/BlockPos;	Lnet/minecraft/world/InteractionResult;	Lnet/minecraft/world/entity/player/Player;	Lnet/minecraft/world/item/Item;	Lnet/neoforged/neoforge/event/entity/player/UseItemOnBlockEvent;
-	m	hurtAndBreak	(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V	I	Lnet/minecraft/world/item/Item;
-	m	hurtAndBreak	(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V	Lnet/minecraft/server/level/ServerPlayer;
-	m	forEachModifier	(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V	Lnet/minecraft/world/item/component/ItemAttributeModifiers;
-	m	forEachModifier	(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V	Lnet/minecraft/world/item/component/ItemAttributeModifiers;
+	m	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	-Lnet/minecraft/core/BlockPos;	-Lnet/minecraft/world/InteractionResult;	-Lnet/minecraft/world/entity/player/Player;	-Lnet/minecraft/world/item/Item;	Lnet/neoforged/neoforge/event/entity/player/UseItemOnBlockEvent;
+	m	hurtAndBreak	(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V	-I	-Lnet/minecraft/world/item/Item;
+	m	hurtAndBreak	(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V	-Lnet/minecraft/server/level/ServerPlayer;
+	m	forEachModifier	(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V	-Lnet/minecraft/world/item/component/ItemAttributeModifiers;
+	m	forEachModifier	(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V	-Lnet/minecraft/world/item/component/ItemAttributeModifiers;
 c	net/minecraft/world/item/Items
-	m	registerBlock	(Lnet/minecraft/world/level/block/Block;[Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/item/Item;	Lnet/minecraft/world/level/block/Block;
+	m	registerBlock	(Lnet/minecraft/world/level/block/Block;[Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/item/Item;	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/world/item/MapItem$1
 c	net/minecraft/world/item/MapItem
-	m	getSavedData	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;	Lnet/minecraft/world/item/Item;	Lnet/minecraft/world/level/saveddata/maps/MapId;
+	m	getSavedData	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;	Lnet/minecraft/world/item/Item;	-Lnet/minecraft/world/level/saveddata/maps/MapId;
 c	net/minecraft/world/item/MilkBucketItem
 c	net/minecraft/world/item/MinecartItem$1
 c	net/minecraft/world/item/MinecartItem
@@ -1677,7 +1677,7 @@ c	net/minecraft/world/item/ProjectileWeaponItem
 	m	useAmmo	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;Z)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/ArrowItem;
 c	net/minecraft/world/item/Rarity
 c	net/minecraft/world/item/ShearsItem
-	m	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	Lnet/minecraft/world/level/block/Block;	Lnet/minecraft/world/level/block/GrowingPlantHeadBlock;
+	m	useOn	(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;	-Lnet/minecraft/world/level/block/Block;	-Lnet/minecraft/world/level/block/GrowingPlantHeadBlock;
 c	net/minecraft/world/item/ShieldItem
 c	net/minecraft/world/item/ShovelItem
 c	net/minecraft/world/item/SolidBucketItem
@@ -1697,9 +1697,9 @@ c	net/minecraft/world/item/alchemy/PotionBrewing$Builder
 c	net/minecraft/world/item/alchemy/PotionBrewing$Mix
 c	net/minecraft/world/item/alchemy/PotionBrewing
 	m	mix	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/ItemStack;
-	m	bootstrap	(Lnet/minecraft/world/flag/FeatureFlagSet;)Lnet/minecraft/world/item/alchemy/PotionBrewing;	Lnet/minecraft/world/item/alchemy/PotionBrewing$Builder;
+	m	bootstrap	(Lnet/minecraft/world/flag/FeatureFlagSet;)Lnet/minecraft/world/item/alchemy/PotionBrewing;	-Lnet/minecraft/world/item/alchemy/PotionBrewing$Builder;
 c	net/minecraft/world/item/alchemy/PotionContents
-	m	addPotionTooltip	(Ljava/lang/Iterable;Ljava/util/function/Consumer;FF)V	D	Lcom/mojang/datafixers/util/Pair;	Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;
+	m	addPotionTooltip	(Ljava/lang/Iterable;Ljava/util/function/Consumer;FF)V	-D	-Lcom/mojang/datafixers/util/Pair;	-Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;
 c	net/minecraft/world/item/component/BundleContents$Mutable
 c	net/minecraft/world/item/component/BundleContents
 c	net/minecraft/world/item/component/FireworkExplosion$Shape
@@ -1715,11 +1715,11 @@ c	net/minecraft/world/item/crafting/Ingredient$Value
 c	net/minecraft/world/item/crafting/Ingredient
 	m	getItems	()[Lnet/minecraft/world/item/ItemStack;	Ljava/util/stream/Stream;
 c	net/minecraft/world/item/crafting/Recipe
-	m	getRemainingItems	(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/core/NonNullList;	Lnet/minecraft/world/item/Item;	Lnet/minecraft/world/item/ItemStack;
+	m	getRemainingItems	(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/core/NonNullList;	-Lnet/minecraft/world/item/Item;	Lnet/minecraft/world/item/ItemStack;
 c	net/minecraft/world/item/crafting/RecipeManager$1
 c	net/minecraft/world/item/crafting/RecipeManager$CachedCheck
 c	net/minecraft/world/item/crafting/RecipeManager
-	m	apply	(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V	Ljava/util/Optional;	Lnet/minecraft/world/item/crafting/Recipe;	Lnet/minecraft/world/item/crafting/RecipeHolder;
+	m	apply	(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V	Ljava/util/Optional;	-Lnet/minecraft/world/item/crafting/Recipe;	-Lnet/minecraft/world/item/crafting/RecipeHolder;
 c	net/minecraft/world/item/crafting/RecipeType$1
 c	net/minecraft/world/item/crafting/RecipeType
 c	net/minecraft/world/item/crafting/RepairItemRecipe
@@ -1731,7 +1731,7 @@ c	net/minecraft/world/item/crafting/ShapelessRecipe$Serializer
 c	net/minecraft/world/item/crafting/ShapelessRecipe
 	m	matches	(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z	Ljava/util/ArrayList;	Lnet/minecraft/world/item/ItemStack;
 c	net/minecraft/world/item/crafting/ShulkerBoxColoring
-	m	assemble	(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/DyeColor;	Lnet/minecraft/world/item/DyeItem;
+	m	assemble	(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;	Lnet/minecraft/world/item/DyeColor;	-Lnet/minecraft/world/item/DyeItem;
 c	net/minecraft/world/item/crafting/SimpleCookingSerializer
 c	net/minecraft/world/item/crafting/SmithingTransformRecipe$Serializer
 c	net/minecraft/world/item/crafting/SmithingTransformRecipe
@@ -1745,9 +1745,9 @@ c	net/minecraft/world/item/enchantment/Enchantment
 c	net/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor
 c	net/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentVisitor
 c	net/minecraft/world/item/enchantment/EnchantmentHelper
-	m	getItemEnchantmentLevel	(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I	Lnet/minecraft/world/item/enchantment/ItemEnchantments;
+	m	getItemEnchantmentLevel	(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I	-Lnet/minecraft/world/item/enchantment/ItemEnchantments;
 	m	runIterationOnItem	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentVisitor;)V	Lnet/minecraft/core/HolderLookup$RegistryLookup;
-	m	processEquipmentDropChance	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F	Lnet/minecraft/util/RandomSource;	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/entity/LivingEntity;	Lorg/apache/commons/lang3/mutable/MutableFloat;
+	m	processEquipmentDropChance	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F	-Lnet/minecraft/util/RandomSource;	-Lnet/minecraft/world/entity/Entity;	-Lnet/minecraft/world/entity/LivingEntity;	-Lorg/apache/commons/lang3/mutable/MutableFloat;
 	m	hasTag	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/tags/TagKey;)Z	Lnet/minecraft/core/HolderLookup$RegistryLookup;
 c	net/minecraft/world/level/BaseSpawner
 c	net/minecraft/world/level/BlockAndTintGetter
@@ -1755,7 +1755,7 @@ c	net/minecraft/world/level/BlockGetter
 c	net/minecraft/world/level/DataPackConfig
 c	net/minecraft/world/level/Explosion$BlockInteraction
 c	net/minecraft/world/level/Explosion
-	m	getIndirectSourceEntityInternal	(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/LivingEntity;	Lnet/minecraft/world/entity/LivingEntity;
+	m	getIndirectSourceEntityInternal	(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/entity/LivingEntity;	-Lnet/minecraft/world/entity/LivingEntity;
 c	net/minecraft/world/level/ExplosionDamageCalculator
 c	net/minecraft/world/level/ForcedChunksSavedData
 	m	load	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/level/ForcedChunksSavedData;	Lnet/minecraft/world/level/ForcedChunksSavedData;
@@ -1773,7 +1773,7 @@ c	net/minecraft/world/level/NaturalSpawner$ChunkGetter
 c	net/minecraft/world/level/NaturalSpawner$SpawnPredicate
 c	net/minecraft/world/level/NaturalSpawner$SpawnState
 c	net/minecraft/world/level/NaturalSpawner
-	m	getMobForSpawn	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/EntityType;)Lnet/minecraft/world/entity/Mob;	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/entity/Mob;
+	m	getMobForSpawn	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/EntityType;)Lnet/minecraft/world/entity/Mob;	Lnet/minecraft/world/entity/Entity;	-Lnet/minecraft/world/entity/Mob;
 	m	mobsAt	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;)Lnet/minecraft/util/random/WeightedRandomList;	Lnet/minecraft/world/level/levelgen/structure/StructureSpawnOverride;
 c	net/minecraft/world/level/SignalGetter
 c	net/minecraft/world/level/biome/Biome$1
@@ -1809,18 +1809,18 @@ c	net/minecraft/world/level/block/BaseRailBlock$1
 c	net/minecraft/world/level/block/BaseRailBlock
 	m	getShape	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;	Lnet/minecraft/world/level/block/state/properties/RailShape;
 c	net/minecraft/world/level/block/BeehiveBlock
-	m	hiveContainsBees	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	releaseBeesAndResetHoneyLevel	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	playerWillDestroy	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	updateShape	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	hiveContainsBees	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	releaseBeesAndResetHoneyLevel	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/entity/BeehiveBlockEntity$BeeReleaseStatus;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	playerWillDestroy	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	updateShape	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/BigDripleafBlock
 	m	canSurvive	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z	Lnet/neoforged/neoforge/common/util/TriState;
 c	net/minecraft/world/level/block/Block$1
 c	net/minecraft/world/level/block/Block$2
 c	net/minecraft/world/level/block/Block$BlockStatePairKey
 c	net/minecraft/world/level/block/Block
-	m	pushEntitiesUp	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	Ljava/util/List;
-	m	<init>	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V	Ljava/lang/String;
+	m	pushEntitiesUp	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	-Ljava/util/List;
+	m	<init>	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V	-Ljava/lang/String;
 	m	dropResources	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V	Ljava/util/List;
 	m	dropResources	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V	Ljava/util/List;
 	m	dropResources	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V	Ljava/util/List;
@@ -1833,7 +1833,7 @@ c	net/minecraft/world/level/block/BushBlock
 c	net/minecraft/world/level/block/CactusBlock
 	m	canSurvive	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z	Lnet/neoforged/neoforge/common/util/TriState;
 c	net/minecraft/world/level/block/CampfireBlock
-	m	useItemOn	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	useItemOn	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/CauldronBlock
 c	net/minecraft/world/level/block/ChestBlock$1
 c	net/minecraft/world/level/block/ChestBlock$2$1
@@ -1862,13 +1862,13 @@ c	net/minecraft/world/level/block/CoralBlock
 	m	scanForWater	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z	Lnet/minecraft/world/level/block/state/BlockState;
 c	net/minecraft/world/level/block/CrafterBlock$1
 c	net/minecraft/world/level/block/CrafterBlock
-	m	getAnalogOutputSignal	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	getAnalogOutputSignal	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/CropBlock
 	m	canSurvive	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z	Lnet/neoforged/neoforge/common/util/TriState;
 c	net/minecraft/world/level/block/DeadBushBlock
 c	net/minecraft/world/level/block/DetectorRailBlock$1
 c	net/minecraft/world/level/block/DetectorRailBlock
-	m	updatePowerToConnected	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V	Ljava/util/List;
+	m	updatePowerToConnected	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V	-Ljava/util/List;
 	m	getAnalogOutputSignal	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	Ljava/util/List;
 c	net/minecraft/world/level/block/DiodeBlock
 c	net/minecraft/world/level/block/DoorBlock$1
@@ -1919,15 +1919,15 @@ c	net/minecraft/world/level/block/RedStoneWireBlock
 c	net/minecraft/world/level/block/SaplingBlock
 c	net/minecraft/world/level/block/SculkCatalystBlock
 c	net/minecraft/world/level/block/SculkSensorBlock
-	m	stepOn	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
-	m	getAnalogOutputSignal	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	stepOn	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	getAnalogOutputSignal	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/SculkShriekerBlock
 c	net/minecraft/world/level/block/SeagrassBlock
 c	net/minecraft/world/level/block/SmallDripleafBlock
 	m	canSurvive	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z	Lnet/neoforged/neoforge/common/util/TriState;
 c	net/minecraft/world/level/block/SoundType
 c	net/minecraft/world/level/block/SpawnerBlock
-	m	spawnAfterBreak	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V	I
+	m	spawnAfterBreak	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;Z)V	-I
 c	net/minecraft/world/level/block/SpongeBlock
 	m	removeWaterBreadthFirstSearch	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z	Lnet/minecraft/world/level/block/state/BlockState;
 c	net/minecraft/world/level/block/SpreadingSnowyDirtBlock
@@ -1952,11 +1952,11 @@ c	net/minecraft/world/level/block/WebBlock
 c	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity$1
 c	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity
 	m	serverTick	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;)V	Lnet/minecraft/world/item/Item;
-	m	getBurnDuration	(Lnet/minecraft/world/item/ItemStack;)I	Lnet/minecraft/world/item/Item;
+	m	getBurnDuration	(Lnet/minecraft/world/item/ItemStack;)I	-Lnet/minecraft/world/item/Item;
 c	net/minecraft/world/level/block/entity/BeaconBlockEntity$1
 c	net/minecraft/world/level/block/entity/BeaconBlockEntity$BeaconBeamSection
 c	net/minecraft/world/level/block/entity/BeaconBlockEntity
-	m	tick	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeaconBlockEntity;)V	I	Ljava/lang/Integer;	Lnet/minecraft/world/level/block/BeaconBeamBlock;	Lnet/minecraft/world/level/block/Block;
+	m	tick	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BeaconBlockEntity;)V	I	Ljava/lang/Integer;	-Lnet/minecraft/world/level/block/BeaconBeamBlock;	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/world/level/block/entity/BlockEntity$1
 c	net/minecraft/world/level/block/entity/BlockEntity$ComponentHelper
 c	net/minecraft/world/level/block/entity/BlockEntity$DataComponentInput
@@ -1970,11 +1970,11 @@ c	net/minecraft/world/level/block/entity/BrewingStandBlockEntity
 c	net/minecraft/world/level/block/entity/ChestBlockEntity$1
 c	net/minecraft/world/level/block/entity/ChestBlockEntity
 c	net/minecraft/world/level/block/entity/ConduitBlockEntity
-	m	updateShape	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Ljava/util/List;)Z	Lnet/minecraft/world/level/block/Block;
+	m	updateShape	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Ljava/util/List;)Z	-Lnet/minecraft/world/level/block/Block;
 c	net/minecraft/world/level/block/entity/HopperBlockEntity
 	m	suckInItems	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/entity/Hopper;)Z	Ljava/lang/Boolean;
 	m	addItem	(Lnet/minecraft/world/Container;Lnet/minecraft/world/Container;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/Direction;)Lnet/minecraft/world/item/ItemStack;	I
-	m	getBlockContainer	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/Container;	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	getBlockContainer	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/Container;	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity$AnimationStatus
 c	net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity
 c	net/minecraft/world/level/block/entity/SpawnerBlockEntity$1
@@ -1986,12 +1986,12 @@ c	net/minecraft/world/level/block/grower/TreeGrower
 	m	growTree	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/RandomSource;)Z	Lnet/neoforged/neoforge/event/level/BlockGrowFeatureEvent;
 c	net/minecraft/world/level/block/piston/PistonBaseBlock$1
 c	net/minecraft/world/level/block/piston/PistonBaseBlock
-	m	checkIfExtend	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	checkIfExtend	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 	m	triggerEvent	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;II)Z	Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/block/piston/PistonMovingBlockEntity$1
 c	net/minecraft/world/level/block/piston/PistonMovingBlockEntity
 	m	moveCollidedEntities	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;FLnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;)V	Ljava/util/Iterator;
-	m	moveStuckEntities	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;FLnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;)V	Ljava/util/List;
+	m	moveStuckEntities	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;FLnet/minecraft/world/level/block/piston/PistonMovingBlockEntity;)V	-Ljava/util/List;
 c	net/minecraft/world/level/block/piston/PistonStructureResolver
 c	net/minecraft/world/level/block/state/BlockBehaviour$1
 c	net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase$Cache
@@ -2005,11 +2005,11 @@ c	net/minecraft/world/level/block/state/BlockBehaviour$StateArgumentPredicate
 c	net/minecraft/world/level/block/state/BlockBehaviour$StatePredicate
 c	net/minecraft/world/level/block/state/BlockBehaviour
 	m	<init>	(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V	Lnet/minecraft/resources/ResourceKey;
-	m	getLootTable	()Lnet/minecraft/resources/ResourceKey;	Lnet/minecraft/resources/ResourceLocation;
+	m	getLootTable	()Lnet/minecraft/resources/ResourceKey;	-Lnet/minecraft/resources/ResourceLocation;
 c	net/minecraft/world/level/block/state/BlockState
 c	net/minecraft/world/level/chunk/ChunkAccess$TicksToSave
 c	net/minecraft/world/level/chunk/ChunkAccess
-	m	findBlocks	(Ljava/util/function/Predicate;Ljava/util/function/BiConsumer;)V	I	Lnet/minecraft/core/BlockPos$MutableBlockPos;	Lnet/minecraft/core/BlockPos;	Lnet/minecraft/world/level/block/state/BlockState;	Lnet/minecraft/world/level/chunk/LevelChunkSection;
+	m	findBlocks	(Ljava/util/function/Predicate;Ljava/util/function/BiConsumer;)V	-I	-Lnet/minecraft/core/BlockPos$MutableBlockPos;	-Lnet/minecraft/core/BlockPos;	-Lnet/minecraft/world/level/block/state/BlockState;	-Lnet/minecraft/world/level/chunk/LevelChunkSection;
 c	net/minecraft/world/level/chunk/ChunkGenerator
 	m	applyBiomeDecoration	(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/StructureManager;)V	Ljava/util/List;
 c	net/minecraft/world/level/chunk/ImposterProtoChunk
@@ -2042,12 +2042,12 @@ c	net/minecraft/world/level/chunk/storage/EntityStorage
 c	net/minecraft/world/level/chunk/storage/SectionStorage
 c	net/minecraft/world/level/dimension/end/EndDragonFight$Data
 c	net/minecraft/world/level/dimension/end/EndDragonFight
-	m	resetSpikeCrystals	()V	Ljava/util/List;
+	m	resetSpikeCrystals	()V	-Ljava/util/List;
 c	net/minecraft/world/level/entity/PersistentEntitySectionManager$Callback
 	m	onMove	()V	J
 c	net/minecraft/world/level/entity/PersistentEntitySectionManager$ChunkLoadStatus
 c	net/minecraft/world/level/entity/PersistentEntitySectionManager
-	m	addEntity	(Lnet/minecraft/world/level/entity/EntityAccess;Z)Z	J	Lnet/minecraft/world/entity/Entity;	Lnet/minecraft/world/level/entity/EntitySection;	Lnet/minecraft/world/level/entity/Visibility;
+	m	addEntity	(Lnet/minecraft/world/level/entity/EntityAccess;Z)Z	-J	Lnet/minecraft/world/entity/Entity;	-Lnet/minecraft/world/level/entity/EntitySection;	-Lnet/minecraft/world/level/entity/Visibility;
 	m	lambda$processPendingLoads$11	(Lnet/minecraft/world/level/entity/EntityAccess;)V	Lnet/minecraft/world/entity/Entity;
 	m	lambda$addWorldGenChunkEntities$1	(Lnet/minecraft/world/level/entity/EntityAccess;)V	Lnet/minecraft/world/entity/Entity;
 	m	lambda$addLegacyChunkEntities$0	(Lnet/minecraft/world/level/entity/EntityAccess;)V	Lnet/minecraft/world/entity/Entity;
@@ -2073,13 +2073,13 @@ c	net/minecraft/world/level/levelgen/WorldDimensions$1Entry
 c	net/minecraft/world/level/levelgen/WorldDimensions$Complete
 c	net/minecraft/world/level/levelgen/WorldDimensions
 c	net/minecraft/world/level/levelgen/feature/MonsterRoomFeature
-	m	place	(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z	Lnet/minecraft/world/level/block/entity/BlockEntity;
+	m	place	(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z	-Lnet/minecraft/world/level/block/entity/BlockEntity;
 c	net/minecraft/world/level/levelgen/feature/configurations/TreeConfiguration$TreeConfigurationBuilder
 c	net/minecraft/world/level/levelgen/feature/configurations/TreeConfiguration
 c	net/minecraft/world/level/levelgen/feature/treedecorators/AlterGroundDecorator
 	m	place	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;)V	Lnet/neoforged/neoforge/event/level/AlterGroundEvent$StateProvider;
-	m	placeCircle	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/minecraft/core/BlockPos;)V	I
-	m	placeBlockAt	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/minecraft/core/BlockPos;)V	I	Lnet/minecraft/core/BlockPos;
+	m	placeCircle	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/minecraft/core/BlockPos;)V	-I
+	m	placeBlockAt	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/minecraft/core/BlockPos;)V	-I	-Lnet/minecraft/core/BlockPos;
 c	net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacer
 c	net/minecraft/world/level/levelgen/placement/EnvironmentScanPlacement
 c	net/minecraft/world/level/levelgen/structure/Structure$GenerationContext
@@ -2099,7 +2099,7 @@ c	net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$
 c	net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureEntityInfo
 c	net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate
 	m	placeInWorld	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z	Ljava/util/List;
-	m	processBlockInfos	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Ljava/util/List;)Ljava/util/List;	Ljava/util/Iterator;	Ljava/util/List;	Lnet/minecraft/core/BlockPos;	Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessor;	Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo;
+	m	processBlockInfos	(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Ljava/util/List;)Ljava/util/List;	-Ljava/util/Iterator;	-Ljava/util/List;	-Lnet/minecraft/core/BlockPos;	-Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessor;	-Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo;
 c	net/minecraft/world/level/lighting/BlockLightEngine
 c	net/minecraft/world/level/lighting/LightEngine$QueueEntry
 c	net/minecraft/world/level/lighting/LightEngine
@@ -2118,7 +2118,7 @@ c	net/minecraft/world/level/pathfinder/WalkNodeEvaluator
 c	net/minecraft/world/level/portal/PortalShape
 c	net/minecraft/world/level/saveddata/SavedData$Factory
 c	net/minecraft/world/level/saveddata/SavedData
-	m	save	(Ljava/io/File;Lnet/minecraft/core/HolderLookup$Provider;)V	Ljava/io/IOException;	Lnet/minecraft/nbt/CompoundTag;
+	m	save	(Ljava/io/File;Lnet/minecraft/core/HolderLookup$Provider;)V	-Ljava/io/IOException;	Lnet/minecraft/nbt/CompoundTag;
 c	net/minecraft/world/level/storage/DerivedLevelData
 c	net/minecraft/world/level/storage/DimensionDataStorage
 	m	readTagFromDisk	(Ljava/lang/String;Lnet/minecraft/util/datafix/DataFixTypes;I)Lnet/minecraft/nbt/CompoundTag;	Lnet/minecraft/nbt/CompoundTag;
@@ -2130,7 +2130,7 @@ c	net/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess
 c	net/minecraft/world/level/storage/LevelStorageSource
 	m	parseValidator	(Ljava/nio/file/Path;)Lnet/minecraft/world/level/validation/DirectoryValidator;	Lnet/minecraft/world/level/validation/DirectoryValidator;
 	m	findLevelCandidates	()Lnet/minecraft/world/level/storage/LevelStorageSource$LevelCandidates;	Lnet/minecraft/world/level/storage/LevelStorageSource$LevelCandidates;
-	m	readLevelSummary	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelDirectory;Z)Lnet/minecraft/world/level/storage/LevelSummary;	Lnet/minecraft/nbt/Tag;
+	m	readLevelSummary	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelDirectory;Z)Lnet/minecraft/world/level/storage/LevelSummary;	-Lnet/minecraft/nbt/Tag;
 	m	getFileModificationTime	(Ljava/nio/file/Path;)Ljava/time/Instant;	Ljava/io/IOException;
 c	net/minecraft/world/level/storage/PlayerDataStorage
 c	net/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty

@@ -38,6 +38,7 @@ object LocalVarMappingBuilder {
 
         val patchedJar = installPath.resolve("libraries/net/neoforged/neoforge/$neoVersion/neoforge-$neoVersion-client.jar")
         RecompiledLocalsBuilder.write(project, neoJar, patchedJar)
+        RecompiledLambdasBuilder.write(project, neoJar, patchedJar)
         write(project, neoJar, patchedJar)
     }
 

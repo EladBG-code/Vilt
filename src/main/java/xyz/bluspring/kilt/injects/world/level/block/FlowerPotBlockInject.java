@@ -1,4 +1,5 @@
 // TRACKED HASH: a1f8c952c92e35e0c9d786ea3cad6f768d53a153
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.google.common.collect.Maps;
@@ -26,6 +27,7 @@ import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.world.level.block.FlowerPotBlockInjection;
@@ -60,6 +62,18 @@ public abstract class FlowerPotBlockInject extends Block implements FlowerPotBlo
         } else {
             this.fullPots = Collections.emptyMap();
             this.emptyPot = emptyPot;
+        }
+    }
+
+    // In NeoForge the pots of Minecraft and those that Fabric mods make like Minecraft are plants of the empty pot as well.
+    @Inject(method = "<init>(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", at = @At("TAIL"))
+    private void kilt$addToEmptyPot(Block potted, Properties properties, CallbackInfo ci) {
+        if (Blocks.FLOWER_POT == null)
+            return;
+
+        this.emptyPot = () -> (FlowerPotBlock) Blocks.FLOWER_POT;
+        if (BuiltInRegistries.BLOCK.getResourceKey(potted).isPresent()) {
+            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(BuiltInRegistries.BLOCK.getKey(potted), () -> this);
         }
     }
 
@@ -112,13 +126,21 @@ public abstract class FlowerPotBlockInject extends Block implements FlowerPotBlo
         }
     }
 
+    // Kilt: Minecraft's list knows what goes into its own pot. What mods add to a pot, also to that one, is in the pot itself.
     @WrapOperation(method = "useItemOn", at = @At(value = "INVOKE", target = "Ljava/util/Map;getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
     private <K, V> V kilt$tryUseCustomEmptyPotCheck(Map<K, V> instance, Object key, V defaultValue, Operation<V> original) {
-        if (this.emptyPot != null || KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), FlowerPotBlock.class, "getEmptyPot")) {
-            return (V) this.getEmptyPot().getFullPotsView().getOrDefault(BuiltInRegistries.BLOCK.getKey((Block) key), () -> (Block) defaultValue).get();
+        if (this.flowerDelegate == null && !this.kilt$hasOwnEmptyPot()) {
+            var fullPot = original.call(instance, key, defaultValue);
+            if (fullPot != defaultValue)
+                return fullPot;
         }
 
-        return original.call(instance, key, defaultValue);
+        return (V) this.getEmptyPot().getFullPotsView().getOrDefault(BuiltInRegistries.BLOCK.getKey((Block) key), () -> (Block) defaultValue).get();
+    }
+
+    @Unique
+    private boolean kilt$hasOwnEmptyPot() {
+        return KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), FlowerPotBlock.class, "getEmptyPot");
     }
 
     @ModifyExpressionValue(method = "useWithoutItem", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/block/Blocks;FLOWER_POT:Lnet/minecraft/world/level/block/Block;"))
@@ -126,7 +148,7 @@ public abstract class FlowerPotBlockInject extends Block implements FlowerPotBlo
         if (original != Blocks.FLOWER_POT) // Kilt: Prioritize Fabric mods
             return original;
 
-        if (this.emptyPot != null || KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), FlowerPotBlock.class, "getEmptyPot")) {
+        if (this.emptyPot != null || this.kilt$hasOwnEmptyPot()) {
             return this.getEmptyPot();
         }
 

@@ -91,7 +91,8 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
     }
      */
 
-    @ModifyReceiver(method = "getItems", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;"))
+    // ModernFix for NeoForge writes this method anew and sees to it itself.
+    @ModifyReceiver(method = "getItems", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;"), require = 0)
     private <A extends ItemStack> Stream<A> kilt$properlyDistinctifyStacks(Stream<A> instance, IntFunction<A[]> intFunction) {
         return (Stream<A>) instance.collect(Collectors.toCollection(ItemStackLinkedSet::createTypeAndComponentsSet)).stream();
     }

@@ -28,6 +28,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(Fox.class)
 public abstract class FoxInject extends Animal {
@@ -87,7 +88,7 @@ public abstract class FoxInject extends Animal {
 
         @ModifyExpressionValue(method = "onReachedTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefingEvent(boolean original) {
-            return original && EventHooks.canEntityGrief(field_17975.level(), field_17975);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(field_17975.level(), field_17975), field_17975.level());
         }
     }
 

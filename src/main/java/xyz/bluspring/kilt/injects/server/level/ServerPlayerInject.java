@@ -126,7 +126,7 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
             ci.cancel();
     }
 
-    @WrapOperation(method = "findRespawnAndUseSpawnBlock", at = @At(value = "INVOKE", target = "Ljava/util/Optional;empty()Ljava/util/Optional;"))
+    @WrapOperation(method = "findRespawnAndUseSpawnBlock", at = @At(value = "INVOKE", target = "Ljava/util/Optional;empty()Ljava/util/Optional;", ordinal = 0))
     private static <T> Optional<T> kilt$tryFindRespawnPosition(Operation<Optional<T>> original, ServerLevel level, BlockPos pos, float angle, boolean forced, boolean keepInventory) {
         BlockState state = level.getBlockState(pos);
 
@@ -325,7 +325,7 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
         return value;
     }
 
-    @Inject(method = "setCamera", at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;camera:Lnet/minecraft/world/entity/Entity;", ordinal = 0))
+    @Inject(method = "setCamera", at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;camera:Lnet/minecraft/world/entity/Entity;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void kilt$usePartEntityParentCamera(Entity entityToSpectate, CallbackInfo ci) {
         while (this.camera instanceof PartEntity<?> partEntity)
             this.camera = partEntity.getParent();
@@ -344,12 +344,11 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
         return this.tabListDisplayName;
     }
 
-    // Handled by Fabric API
-    /*@Inject(method = "setRespawnPosition", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setRespawnPosition", at = @At("HEAD"), cancellable = true)
     private void kilt$checkPlayerSpawnSetEvent(ResourceKey<Level> dimension, @Nullable BlockPos position, float angle, boolean forced, boolean sendMessage, CallbackInfo ci) {
-        if (EventHooks.onPlayerSpawnSet(this, dimension == null ? Level.OVERWORLD : dimension, position, forced))
+        if (EventHooks.onPlayerSpawnSet(this, position == null ? Level.OVERWORLD : dimension, position, forced))
             ci.cancel();
-    }*/
+    }
 
     @Shadow private String language;
 

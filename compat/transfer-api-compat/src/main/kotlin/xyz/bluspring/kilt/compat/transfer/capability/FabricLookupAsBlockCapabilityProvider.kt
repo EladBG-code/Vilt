@@ -15,9 +15,10 @@ class FabricLookupAsBlockCapabilityProvider<S, T, C>(
     val isSelfStorage: (S) -> Boolean,
     val capability: (S) -> T,
 ) : IBlockCapabilityProvider<T, C> {
+    private val fabric = FabricBlockLookup(block, lookup)
+
     override fun getCapability(level: Level, pos: BlockPos, state: BlockState, blockEntity: BlockEntity?, context: C?): T? {
-        // Asked for every time: a mod of Fabric may name its provider after NeoForge has first asked about the block.
-        val storage = this.lookup.getProvider(this.block)?.find(level, pos, state, blockEntity, context)
+        val storage = this.fabric.find(level, pos, state, blockEntity, context)
             ?: return null
 
         // Ignore our own storage

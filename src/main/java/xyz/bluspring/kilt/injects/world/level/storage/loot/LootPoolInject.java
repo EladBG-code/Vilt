@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.storage.loot;
 
 import io.github.fabricators_of_create.porting_lib.loot.extensions.LootPoolExtensions;
@@ -10,6 +11,7 @@ import org.spongepowered.asm.mixin.*;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.world.level.storage.loot.LootPoolInjection;
 
+import java.util.List;
 import java.util.Optional;
 
 @Mixin(LootPool.class)
@@ -17,10 +19,10 @@ public abstract class LootPoolInject implements LootPoolInjection, LootPoolExten
     @Shadow @Final @Mutable public NumberProvider rolls;
     @Shadow @Final @Mutable public NumberProvider bonusRolls;
 
-    LootPoolInject(LootPoolEntryContainer[] entries, LootItemCondition[] conditions, LootItemFunction[] functions, NumberProvider rolls, NumberProvider bonusRolls) {}
+    LootPoolInject(List<LootPoolEntryContainer> entries, List<LootItemCondition> conditions, List<LootItemFunction> functions, NumberProvider rolls, NumberProvider bonusRolls) {}
 
     @CreateInitializer
-    LootPoolInject(LootPoolEntryContainer[] entries, LootItemCondition[] conditions, LootItemFunction[] functions, NumberProvider rolls, NumberProvider bonusRolls, Optional<String> name) {
+    LootPoolInject(List<LootPoolEntryContainer> entries, List<LootItemCondition> conditions, List<LootItemFunction> functions, NumberProvider rolls, NumberProvider bonusRolls, Optional<String> name) {
         this(entries, conditions, functions, rolls, bonusRolls);
         this.setName(name.orElse(null));
     }

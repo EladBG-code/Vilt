@@ -48,8 +48,8 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
     @Unique private boolean hasSearchBar;
     @Unique private int searchBarWidth;
     @Unique private ResourceLocation tabsImage;
-    @Unique private int labelColor = Integer.MIN_VALUE;
-    @Unique private int slotColor = Integer.MIN_VALUE;
+    @Unique private int labelColor = CreativeModeTabInjection.kilt$DEFAULT_LABEL_COLOR;
+    @Unique private int slotColor = CreativeModeTabInjection.kilt$DEFAULT_SLOT_COLOR;
     @Unique public List<ResourceLocation> tabsBefore = List.of();
     @Unique public List<ResourceLocation> tabsAfter = List.of();
 
@@ -176,8 +176,8 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
         @Unique private boolean hasSearchBar = false;
         @Unique private int searchBarWidth = 89;
         @Unique private ResourceLocation tabsImage = CREATIVE_INVENTORY_TABS_IMAGE;
-        @Unique private int labelColor = 4210752;
-        @Unique private int slotColor = -2130706433;
+        @Unique private int labelColor = CreativeModeTabInjection.kilt$DEFAULT_LABEL_COLOR;
+        @Unique private int slotColor = CreativeModeTabInjection.kilt$DEFAULT_SLOT_COLOR;
         @Unique private Function<CreativeModeTab.Builder, CreativeModeTab> tabFactory = CreativeModeTabInjection::create;
         @Unique private final List<ResourceLocation> tabsBefore = new ArrayList<>();
         @Unique private final List<ResourceLocation> tabsAfter = new ArrayList<>();

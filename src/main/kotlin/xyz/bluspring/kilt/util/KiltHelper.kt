@@ -68,13 +68,16 @@ object KiltHelper {
      * Java lists no methods at all of a class when one of them names a class that is not there. On a server that is
      * every block, item or entity with a method that takes or gives something of the client. This finds the one method
      * without looking at the others.
+     *
+     * It is looked up as if for a call with `super`. For a normal one Java says that a method the class only gets from an
+     * interface is the class's own.
      */
     private fun findOverridableAlone(type: Class<*>, data: OverrideData): MethodHandleInfo? {
         val returnType = data.returnType ?: findOverridable(data.superClass, data)?.returnType ?: return null
         val lookup = MethodHandles.privateLookupIn(type, MethodHandles.lookup())
 
         return try {
-            lookup.revealDirect(lookup.findVirtual(type, data.methodName, MethodType.methodType(returnType, data.methodArgs)))
+            lookup.revealDirect(lookup.findSpecial(type, data.methodName, MethodType.methodType(returnType, data.methodArgs), type))
         } catch (_: NoSuchMethodException) {
             null
         }
@@ -313,8 +316,9 @@ object KiltHelper {
     }
 
     // NeoForge has its mods in a module layer, and they look for their services in it. Here they are all on the class path.
+    // A core mod runs before there is such a layer, and gives nothing.
     @JvmStatic
-    fun loadServices(layer: ModuleLayer, service: Class<*>): ServiceLoader<*> {
+    fun loadServices(layer: ModuleLayer?, service: Class<*>): ServiceLoader<*> {
         return ServiceLoader.load(service, this::class.java.classLoader)
     }
 

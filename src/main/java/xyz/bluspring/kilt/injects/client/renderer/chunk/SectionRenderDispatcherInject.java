@@ -66,12 +66,12 @@ public abstract class SectionRenderDispatcherInject {
             private SectionRenderDispatcher.RenderSection field_20839;
             @Unique private List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers = List.of();
 
-            public RebuildTaskInject(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
+            public RebuildTaskInject(SectionRenderDispatcher.RenderSection section, double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
             }
 
             @CreateInitializer
-            public RebuildTaskInject(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority, List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers) {
-                this(distAtCreation, region, isHighPriority);
+            public RebuildTaskInject(SectionRenderDispatcher.RenderSection section, double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority, List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers) {
+                this(section, distAtCreation, region, isHighPriority);
                 this.additionalRenderers = additionalRenderers;
             }
 

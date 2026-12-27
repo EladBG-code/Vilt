@@ -16,15 +16,18 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.damagesource.IScalingFunction;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.common.extensions.IPlayerExtension;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -41,13 +44,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.entity.player.PlayerInjection;
+import xyz.bluspring.kilt.mixin.EntityAccessor;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 import net.minecraft.core.BlockPos;
@@ -55,6 +58,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -76,7 +81,9 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Team;
 
 @Mixin(Player.class)
@@ -84,6 +91,9 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
     @Shadow public abstract float getDestroySpeed(BlockState state);
     @Shadow @Final private Abilities abilities;
     @Shadow public abstract void resetAttackStrengthTicker();
+    @Shadow public abstract void giveExperienceLevels(int levels);
+    @Shadow public abstract double entityInteractionRange();
+    @Shadow public int experienceLevel;
     @Shadow public abstract @Nullable ItemEntity drop(ItemStack itemStack, boolean includeThrowerName);
 
     @CreateStatic
@@ -117,10 +127,14 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/resources/ResourceLocation;)V"))
     private void kilt$advanceRestStatIfCorrectDaytimeAdvance(Player instance, ResourceLocation resourceLocation, Operation<Void> original) {
-        if (this.level().getDayTimeFraction() < 0 || this.level().getDayTimeFraction() >= 1 || this.lastDayTimeTick != this.level().getDayTime() || !this.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).get()) {
+        if (resourceLocation.equals(Stats.TIME_SINCE_REST)) {
+            if (this.level().getDayTimeFraction() >= 0 && this.level().getDayTimeFraction() < 1 && this.lastDayTimeTick == this.level().getDayTime() && this.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).get())
+                return;
+
             this.lastDayTimeTick = this.level().getDayTime();
-            original.call(instance, resourceLocation);
         }
+
+        original.call(instance, resourceLocation);
     }
 
     /*@Inject(method = "tick", at = @At("TAIL")) // Kilt: handled by Porting Lib
@@ -197,7 +211,7 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
             return;
 
         var scaled = scalingFunction.scaleDamage(source, (Player) (Object) this, originalAmountRef.get(), this.level().getDifficulty());
-        amountRef.set(scaled);
+        amountRef.set(Math.max(0, scaled));
     }
 
     @Definition(id = "useItem", field = "Lnet/minecraft/world/entity/player/Player;useItem:Lnet/minecraft/world/item/ItemStack;")
@@ -221,45 +235,48 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         }
     }
 
-    // Kilt: We're a completely different file from LivingEntity and I still hate this system.
+    // The game has a second version of this method for players, so this goes with the first one, in LivingEntityInject.
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
-    private void kilt$storeOriginalDamage(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("originalDamage") LocalFloatRef originalDamage, @Local(argsOnly = true) LocalFloatRef damageRef) {
-        originalDamage.set(damageAmount);
-        damageRef.set(this.kilt$getDamageContainers().peek().getNewDamage()); // Kilt: just directly use ours, i guess.
+    private void kilt$makeMissingContainer(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("ownContainer") LocalBooleanRef ownContainer) {
+        if (this.kilt$getDamageContainers().isEmpty()) {
+            this.kilt$getDamageContainers().push(new DamageContainer(damageSource, damageAmount));
+            ownContainer.set(true);
+        }
     }
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kilt$tryReduceWithArmorAbsorb(Player instance, DamageSource damageSource, float damageAmount, Operation<Float> original) {
-        DamageContainer container = this.kilt$getDamageContainers().peek();
+        DamageContainer container = this.kilt$containerWith(damageAmount);
+        container.setReduction(DamageContainer.Reduction.ARMOR, damageAmount - original.call(instance, damageSource, damageAmount));
 
-        var reduced = original.call(instance, damageSource, container.getNewDamage());
-        container.setReduction(DamageContainer.Reduction.ARMOR, container.getNewDamage() - reduced);
-
-        return reduced;
+        return container.getNewDamage();
     }
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kilt$tryReduceWithMagicAbsorb(Player instance, DamageSource damageSource, float damageAmount, Operation<Float> original) {
-        return original.call(instance, damageSource, this.kilt$getDamageContainers().peek().getNewDamage());
+        DamageContainer container = this.kilt$containerWith(damageAmount);
+
+        this.kilt$setOwnMagicDamage(Float.NaN);
+        this.kilt$followMagicDamage(original.call(instance, damageSource, damageAmount));
+
+        return CommonHooks.onLivingDamagePre(this, container);
     }
 
-    @Inject(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
-    private void kilt$callLivingPreDamageEvent(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("damage") LocalFloatRef damageRef) {
-        damageRef.set(CommonHooks.onLivingDamagePre(this, this.kilt$getDamageContainers().peek()));
-    }
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
+    private float kilt$doAbsorptionModification(float left, float none, Operation<Float> original, @Local(ordinal = 1) float damage) {
+        DamageContainer container = this.kilt$containerWith(damage);
+        container.setReduction(DamageContainer.Reduction.ABSORPTION, damage - original.call(left, none));
 
-    @Redirect(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
-    private float kilt$doAbsorptionModification(float a, float b) {
-        return this.kilt$getDamageContainers().peek().getNewDamage();
+        return container.getNewDamage();
     }
 
     @Definition(id = "damageAmount", local = @Local(type = float.class, ordinal = 0, argsOnly = true))
     @Definition(id = "f", local = @Local(type = float.class, ordinal = 1))
     @Expression("f - damageAmount")
     @ModifyExpressionValue(method = "actuallyHurt", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private float kilt$useAbsorbedDamage(float original, @Share("damage") LocalFloatRef damageRef) {
-        return Math.min(damageRef.get(), this.kilt$getDamageContainers().peek().getReduction(DamageContainer.Reduction.ABSORPTION));
+    private float kilt$useAbsorbedDamage(float original, @Local(ordinal = 1) float damage) {
+        return Math.min(damage, this.kilt$getDamageContainers().peek().getReduction(DamageContainer.Reduction.ABSORPTION));
     }
 
     @ModifyArg(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setAbsorptionAmount(F)V"))
@@ -272,9 +289,15 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         this.onDamageTaken(this.kilt$getDamageContainers().peek());
     }
 
-    @Inject(method = "actuallyHurt", at = @At("TAIL"))
+    @Inject(method = "actuallyHurt", at = @At("RETURN"), slice = @Slice(from = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F")))
     private void kilt$callLivingPostDamageEvent(DamageSource damageSource, float damageAmount, CallbackInfo ci) {
         CommonHooks.onLivingDamagePost(this, this.kilt$getDamageContainers().peek());
+    }
+
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void kilt$dropOwnContainer(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("ownContainer") LocalBooleanRef ownContainer) {
+        if (ownContainer.get())
+            this.kilt$getDamageContainers().pop();
     }
 
     @Inject(method = "interactOn", at = @At(value = "RETURN", ordinal = 1))
@@ -300,50 +323,59 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         return false;
     }
 
-    @Definition(id = "bl3", local = @Local(type = boolean.class, ordinal = 2))
-    @Expression("bl3")
-    @ModifyVariable(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), ordinal = 2, slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getAttackDamageBonus(Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F"), to = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z", ordinal = 1)))
+    // Right behind the game's own conditions and before Porting Lib, so that its event begins with NeoForge's answer
+    @ModifyVariable(method = "attack", at = @At("STORE"), ordinal = 2, order = 900)
     private boolean kilt$handleCriticalHitEvent(boolean original, @Share(value = "critEvent", namespace = "kilt") LocalRef<CriticalHitEvent> critEvent, @Local(argsOnly = true) Entity target) {
-        critEvent.set(CommonHooks.fireCriticalHit((Player) (Object) this, target, original, original ? 1.5f : 1f));
+        critEvent.set(CommonHooks.fireCriticalHit((Player) (Object) this, target, original, original ? 1.5F : 1.0F));
         return critEvent.get().isCriticalHit();
     }
 
     @Expression("1.5")
     @ModifyExpressionValue(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getAttackDamageBonus(Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F"), to = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z", ordinal = 1)))
     private float kilt$useDamageMultiplier(float original, @Share(value = "critEvent", namespace = "kilt") LocalRef<CriticalHitEvent> critEvent) {
-        var event = critEvent.get();
-        if (event != null && event.kilt$wasModified)
-            return event.getDamageMultiplier();
-
-        return original;
+        return critEvent.get().isCriticalHit() ? critEvent.get().getDamageMultiplier() : original;
     }
 
+    // Only where the game decides on sweeping. It asks for a critical hit in other places as well.
     @Definition(id = "bl3", local = @Local(type = boolean.class, ordinal = 2))
     @Expression("bl3 == false")
-    @ModifyExpressionValue(method = "attack", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
+    @ModifyExpressionValue(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;walkDistO:F"), to = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z", ordinal = 1)))
     private boolean kilt$checkShouldHandleSweepingCrit(boolean original, @Share(value = "critEvent", namespace = "kilt") LocalRef<CriticalHitEvent> critEvent) {
-        var event = critEvent.get();
-        if (event != null) {
-            return !(event.isCriticalHit() && event.disableSweep());
-        }
-
-        return original;
+        return original || !critEvent.get().disableSweep();
     }
 
     @Definition(id = "itemStack2", local = @Local(type = ItemStack.class, ordinal = 1))
     @Definition(id = "getItem", method = "Lnet/minecraft/world/item/ItemStack;getItem()Lnet/minecraft/world/item/Item;")
     @Definition(id = "SwordItem", type = SwordItem.class)
     @Expression("itemStack2.getItem() instanceof SwordItem")
-    @ModifyVariable(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), ordinal = 2)
+    @ModifyExpressionValue(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanPerformSwordSweep(boolean original, @Local(ordinal = 1) ItemStack stack) {
-        return original || stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+        if (original == stack.getItem() instanceof SwordItem && KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "canPerformAction", ItemStack.class, ItemAbility.class)) {
+            return stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+        }
+
+        return original;
     }
 
     @Definition(id = "j", local = @Local(type = float.class, ordinal = 4))
     @Expression("j = 0.0")
-    @ModifyVariable(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), ordinal = 2)
-    private boolean kilt$checkCanUseSweepEvent(boolean original, @Local(argsOnly = true) Entity entity) {
-        return CommonHooks.fireSweepAttack((Player) (Object) this, entity, original).isSweeping();
+    @ModifyVariable(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), ordinal = 3)
+    private boolean kilt$checkCanUseSweepEvent(boolean isSweeping, @Local(argsOnly = true) Entity entity) {
+        return CommonHooks.fireSweepAttack((Player) (Object) this, entity, isSweeping).isSweeping();
+    }
+
+    @WrapOperation(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(DDD)Lnet/minecraft/world/phys/AABB;"))
+    private AABB kilt$tryUseSweepHitBoxOfItem(AABB instance, double x, double y, double z, Operation<AABB> original, @Local(argsOnly = true) Entity entity, @Local(ordinal = 0) ItemStack stack) {
+        if (KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "getSweepHitBox", ItemStack.class, Player.class, Entity.class)) {
+            return stack.getSweepHitBox((Player) (Object) this, entity);
+        }
+
+        return original.call(instance, x, y, z);
+    }
+
+    @ModifyExpressionValue(method = "attack", at = @At(value = "CONSTANT", args = "doubleValue=9.0"))
+    private double kilt$sweepAsFarAsPlayerReaches(double original) {
+        return original == 9.0 ? Mth.square(this.entityInteractionRange()) : original;
     }
 
     @Definition(id = "entity", local = @Local(type = Entity.class, argsOnly = true))
@@ -376,9 +408,7 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
 
     @Inject(method = "attack", at = @At("TAIL"))
     private void kilt$resetStrengthTicker(Entity target, CallbackInfo ci) {
-        if (target.isAttackable() && !target.skipAttackInteraction(this)) {
-            this.resetAttackStrengthTicker();
-        }
+        this.resetAttackStrengthTicker();
     }
 
     @WrapOperation(method = "disableShield", at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/Items;SHIELD:Lnet/minecraft/world/item/Item;"))
@@ -416,7 +446,28 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         return original.call(instance, item);
     }
 
-    // TODO: step sounds
+    @WrapOperation(method = "playStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playMuffledStepSound(Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void kilt$playMuffledStepSoundAtPos(Player instance, BlockState state, Operation<Void> original, @Local(argsOnly = true) BlockPos pos) {
+        if (kilt$hasOwnStepSound(state)) {
+            ((EntityAccessor) instance).kilt$playMuffledStepSound(state, pos);
+        } else {
+            original.call(instance, state);
+        }
+    }
+
+    @WrapOperation(method = "playStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playCombinationStepSounds(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void kilt$playCombinationStepSoundsAtPos(Player instance, BlockState primaryState, BlockState secondaryState, Operation<Void> original, @Local(argsOnly = true) BlockPos pos, @Local(ordinal = 1) BlockPos primaryPos) {
+        if (kilt$hasOwnStepSound(primaryState) || kilt$hasOwnStepSound(secondaryState)) {
+            ((EntityAccessor) instance).kilt$playCombinationStepSounds(primaryState, secondaryState, primaryPos, pos);
+        } else {
+            original.call(instance, primaryState, secondaryState);
+        }
+    }
+
+    @Unique
+    private static boolean kilt$hasOwnStepSound(BlockState state) {
+        return KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getSoundType", BlockState.class, LevelReader.class, BlockPos.class, Entity.class);
+    }
 
     @Inject(method = "giveExperiencePoints", at = @At("HEAD"), cancellable = true)
     private void kilt$checkXpChangeEvent(int xpPoints, CallbackInfo ci, @Local(argsOnly = true) LocalIntRef xpPointsRef) {
@@ -430,13 +481,11 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         xpPointsRef.set(event.getAmount());
     }
 
-    // TODO: how tf
-//    @Definition(id = "experienceLevel", field = "Lnet/minecraft/world/entity/player/Player;experienceLevel:I")
-//    @Expression("this.experienceLevel = this.experienceLevel - ?")
-//    @Redirect(method = "onEnchantmentPerformed", at = @At("MIXINEXTRAS:EXPRESSION"))
-//    private void kilt$giveNegativeExperienceLevels() {
-//
-//    }
+    // Here NeoForge calls giveExperienceLevels, which asks its mods.
+    @WrapOperation(method = "onEnchantmentPerformed", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;experienceLevel:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
+    private void kilt$takeLevelsWithEvent(Player instance, int level, Operation<Void> original) {
+        this.giveExperienceLevels(level - this.experienceLevel);
+    }
 
     @Inject(method = "giveExperienceLevels", at = @At("HEAD"), cancellable = true)
     private void kilt$checkXpLevelChangeEvent(int xpLevels, CallbackInfo ci, @Local(argsOnly = true) LocalIntRef xplevelsRef) {

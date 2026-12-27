@@ -23,11 +23,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.Kilt;
 import xyz.bluspring.kilt.injections.world.level.block.state.BlockBehaviourInjection;
 import xyz.bluspring.kilt.mixin.BlockBehaviourPropertiesAccessor;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -64,9 +67,12 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
         } else {
             this.lootTableSupplier = null;
         }
+
+        this.kilt$hasCopiedDrops = properties.kilt$hasCopiedDrops() && lootTableCache != BuiltInLootTables.EMPTY;
     }
 
     @Unique private Supplier<ResourceKey<LootTable>> lootTableSupplier = null;
+    @Unique private boolean kilt$hasCopiedDrops;
 
     @WrapOperation(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;dropFromExplosion(Lnet/minecraft/world/level/Explosion;)Z"))
     private boolean kilt$checkCanDropFromExplosion(Block instance, Explosion explosion, Operation<Boolean> original, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
@@ -121,6 +127,18 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
 
     @Inject(method = "getLootTable", at = @At("HEAD"))
     private void kilt$tryUseLootTableSupplierForCache(CallbackInfoReturnable<ResourceKey<LootTable>> cir) {
+        // Minecraft copies what a block drops along with its other properties, and NeoForge does not. Each mod gets what it expects.
+        if (this.kilt$hasCopiedDrops) {
+            BuiltInRegistries.BLOCK.getResourceKey(this.asBlock()).ifPresent(key -> {
+                this.kilt$hasCopiedDrops = false;
+
+                if (Kilt.Companion.getLoader().getMod(key.location().getNamespace()) != null) {
+                    this.drops = null;
+                    this.lootTableSupplier = null;
+                }
+            });
+        }
+
         if (this.drops == null && this.lootTableSupplier != null) {
             this.drops = this.lootTableSupplier.get();
         }
@@ -191,7 +209,25 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
 
     @Mixin(BlockBehaviour.Properties.class)
     public static abstract class PropertiesInject implements BlockBehaviourInjection.PropertiesInjection {
+        @Shadow private ResourceKey<LootTable> drops;
+
         @Unique private Supplier<ResourceKey<LootTable>> lootTableSupplier;
+        @Unique private boolean kilt$hasCopiedDrops;
+
+        @Inject(method = "ofFullCopy", at = @At("RETURN"))
+        private static void kilt$markCopiedDrops(BlockBehaviour blockBehaviour, CallbackInfoReturnable<BlockBehaviour.Properties> cir) {
+            var drops = ((BlockBehaviourPropertiesAccessor) cir.getReturnValue()).getDrops();
+            cir.getReturnValue().kilt$setHasCopiedDrops(drops != null && drops != BuiltInLootTables.EMPTY);
+        }
+
+        @Inject(method = "dropsLike", at = @At("HEAD"), cancellable = true)
+        private void kilt$waitForNameOfBlock(Block block, CallbackInfoReturnable<BlockBehaviour.Properties> cir) {
+            this.kilt$hasCopiedDrops = false;
+
+            // A loot table is named after its block, and a block has no name until it is registered.
+            if (BuiltInRegistries.BLOCK.getResourceKey(block).isEmpty())
+                cir.setReturnValue(this.lootFrom(() -> block));
+        }
 
         @WrapOperation(method = "method_26239", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getLightEmission()I"))
         private static int kilt$tryUseCustomLightEmission(BlockState instance, Operation<Integer> original, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos) {
@@ -209,8 +245,23 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
 
         @Override
         public BlockBehaviour.Properties lootFrom(Supplier<? extends Block> blockIn) {
+            // This goes before what was there already, unless the block was to drop nothing.
+            if (this.drops != BuiltInLootTables.EMPTY)
+                this.drops = null;
+
+            this.kilt$hasCopiedDrops = false;
             this.lootTableSupplier = () -> blockIn.get().getLootTable();
             return (BlockBehaviour.Properties) (Object) this;
+        }
+
+        @Override
+        public boolean kilt$hasCopiedDrops() {
+            return this.kilt$hasCopiedDrops;
+        }
+
+        @Override
+        public void kilt$setHasCopiedDrops(boolean hasCopiedDrops) {
+            this.kilt$hasCopiedDrops = hasCopiedDrops;
         }
     }
 }
