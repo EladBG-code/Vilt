@@ -11,7 +11,6 @@ import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.stream.consumeAsFlow
 import net.fabricmc.loader.api.FabricLoader
@@ -76,6 +75,9 @@ object KiltRemapper {
     // Kilt's own number, and in the last two digits Vilt's, so that each can count on without meeting the other.
     const val REMAPPER_VERSION = 270_09
     const val MC_MAPPED_JAR_VERSION = 9
+
+    private const val FILE_BUFFER_SIZE = 1 shl 16
+    private const val ENTRIES_REMAPPED_TOGETHER = 128
 
     // Kilt JVM flags
     private val forceRemap = KiltFlags.FORCE_REMAPPING
@@ -280,6 +282,15 @@ object KiltRemapper {
         // Otherwise, it just crashes from trying to initialize concurrently.
         mappingResolver.unmapClassName("intermediary", "net.minecraft.class_1937")
 
+        // Needed twice: to see which of the remapped versions are outdated, and to find the current one of each mod.
+        val hashes = coroutineScope {
+            modLoadingQueue.filter { !it.isBuiltin }.map { mod ->
+                async(Dispatchers.Default) {
+                    mod.path to mod.path.inputStream().buffered(FILE_BUFFER_SIZE).use { DigestUtils.md5Hex(it) }
+                }
+            }.awaitAll().toMap()
+        }
+
         // Automatically delete outdated remapped versions
         run {
             val markedForDeletion = mutableListOf<Path>()
@@ -329,9 +340,7 @@ object KiltRemapper {
                     return@forEach
                 }
 
-                val currentHash = DigestUtils.md5Hex(mod.path.inputStream())
-
-                if (currentHash != fileHash) {
+                if (hashes[mod.path] != fileHash) {
                     markedForDeletion.add(file)
                     return@forEach
                 }
@@ -415,7 +424,7 @@ object KiltRemapper {
                 allowSoftFail = true
             }
 
-            val hash = withContext(Dispatchers.IO) { DigestUtils.md5Hex(file.inputStream()) }
+            val hash = hashes.getValue(file)
             val modifiedJarFile = KiltRemapper.remappedModsDir / "${mod.id}_${REMAPPER_VERSION}_$hash.jar"
 
             if (modifiedJarFile.exists() && !forceRemap) {
@@ -426,7 +435,13 @@ object KiltRemapper {
             // Make a temporary file, so if any errors occur in remapping, we don't end up with a broken state.
             val tempModifiedJarFile = KiltRemapper.remappedModsDir / "${mod.id}_${REMAPPER_VERSION}_$hash.jar.tmp"
             val jar = withContext(Dispatchers.IO) { JarFile(file.toFile()) }
-            val jarOutputStream = withContext(Dispatchers.IO) { JarOutputStream(tempModifiedJarFile.outputStream(StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) }
+            // Java writes the headers in a jar byte by byte, about 90 for each file in it. Without the buffer, each of them is a write to the disk of its own.
+            val jarOutputStream = withContext(Dispatchers.IO) {
+                JarOutputStream(
+                    tempModifiedJarFile.outputStream(StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)
+                        .buffered(FILE_BUFFER_SIZE)
+                )
+            }
 
             val entryToClassNodes = Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap<JarEntry, ClassNode>())
             // val classesToProcess = entryToClassNodes.values.intersect(KiltHelper.getForgeClassNodes().toSet()).toList()
@@ -891,34 +906,41 @@ object KiltRemapper {
         val gameJar = withContext(Dispatchers.IO) { JarFile(gameFile.toFile()) }
         runCatching { tempMojFile.createFile() }
 
-        tempMojFile.outputStream().use { outputStream ->
-            withContext(Dispatchers.IO) { JarOutputStream(outputStream) }.use { outputJar ->
-                gameJar.stream().consumeAsFlow().flowOn(Dispatchers.IO)
-                    .collect { entry ->
-                        if (entry.name.endsWith(".class")) {
-                            val classReader = gameJar.getInputStream(entry).use { ClassReader(it) }
+        fun remapEntry(entry: JarEntry): Pair<JarEntry, ByteArray> {
+            if (!entry.name.endsWith(".class"))
+                return entry to gameJar.getInputStream(entry).use { it.readAllBytes() }
 
-                            val classNode = ClassNode(Opcodes.ASM9)
-                            classReader.accept(classNode, 0)
+            val classReader = gameJar.getInputStream(entry).use { ClassReader(it) }
 
-                            val classWriter = ClassWriter(0)
+            val classNode = ClassNode(Opcodes.ASM9)
+            classReader.accept(classNode, 0)
 
-                            val visitor = EnhancedClassRemapper(classWriter, mojRemapper, RenamingTransformer(mojRemapper, false))
-                            classNode.accept(visitor)
-                            ConflictingStaticMethodFixer.fixClass(classNode)
+            val classWriter = ClassWriter(0)
 
-                            // We need to remap to the correct name, otherwise the remapper completely fails in production environments.
-                            val mojName = mappingFile.remapClass(entry.name.removePrefix("/").removeSuffix(".class"))
+            val visitor = EnhancedClassRemapper(classWriter, mojRemapper, RenamingTransformer(mojRemapper, false))
+            classNode.accept(visitor)
+            ConflictingStaticMethodFixer.fixClass(classNode)
 
-                            outputJar.putNextEntry(JarEntry("$mojName.class"))
-                            outputJar.write(classWriter.toByteArray())
-                            outputJar.closeEntry()
-                        } else {
-                            outputJar.putNextEntry(entry)
-                            gameJar.getInputStream(entry).use { outputJar.write(it.readAllBytes()) }
-                            outputJar.closeEntry()
-                        }
+            // We need to remap to the correct name, otherwise the remapper completely fails in production environments.
+            val mojName = mappingFile.remapClass(entry.name.removePrefix("/").removeSuffix(".class"))
+
+            return JarEntry("$mojName.class") to classWriter.toByteArray()
+        }
+
+        coroutineScope {
+            // Remapped on all cores of the processor, and written in the order that they had.
+            val remapped = gameJar.stream().toList().chunked(ENTRIES_REMAPPED_TOGETHER).map { entries ->
+                async(Dispatchers.Default) { entries.map(::remapEntry) }
+            }
+
+            JarOutputStream(tempMojFile.outputStream().buffered(FILE_BUFFER_SIZE)).use { outputJar ->
+                for (entries in remapped) {
+                    for ((entry, bytes) in entries.await()) {
+                        outputJar.putNextEntry(entry)
+                        outputJar.write(bytes)
+                        outputJar.closeEntry()
                     }
+                }
             }
         }
 
