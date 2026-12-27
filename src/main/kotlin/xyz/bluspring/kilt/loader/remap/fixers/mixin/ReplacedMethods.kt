@@ -17,6 +17,11 @@ object ReplacedMethods {
 
     private val METHODS = listOf(
         Method(
+            "net/minecraft/client/renderer/block/model/ItemOverrides", "bakeModel",
+            "(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/resources/model/UnbakedModel;Lnet/minecraft/client/renderer/block/model/ItemOverride;Ljava/util/function/Function;)Lnet/minecraft/client/resources/model/BakedModel;",
+            isWhole = true
+        ),
+        Method(
             "net/minecraft/core/dispenser/ShearsDispenseItemBehavior", "tryShearLivingEntity",
             "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z",
             isWhole = true
@@ -34,6 +39,11 @@ object ReplacedMethods {
         Method(
             "net/minecraft/world/item/AxeItem", "evaluateNewBlockState",
             "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/context/UseOnContext;)Ljava/util/Optional;",
+            isWhole = true
+        ),
+        Method(
+            "net/minecraft/world/level/block/ConcretePowderBlock", "shouldSolidify",
+            "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z",
             isWhole = true
         ),
         Method(
