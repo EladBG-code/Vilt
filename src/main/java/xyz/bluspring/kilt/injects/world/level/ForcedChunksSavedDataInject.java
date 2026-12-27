@@ -1,4 +1,5 @@
 // TRACKED HASH: f83737c1722cf4974da22578c25c45ca640818c9
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -24,20 +25,20 @@ public abstract class ForcedChunksSavedDataInject implements ForcedChunksSavedDa
 
     @ModifyReturnValue(method = "save", at = @At("RETURN"))
     private CompoundTag kilt$writeModForcedChunks(CompoundTag original) {
-        ForcedChunkManager.writeModForcedChunks(original, this.neo$blockForcedChunks, this.neo$entityForcedChunks);
+        ForcedChunkManager.writeModForcedChunks(original, this.blockForcedChunks, this.entityForcedChunks);
         return original;
     }
 
-    @Unique private final ForcedChunkManager.TicketTracker<BlockPos> neo$blockForcedChunks = new ForcedChunkManager.TicketTracker<>();
-    @Unique private final ForcedChunkManager.TicketTracker<UUID> neo$entityForcedChunks = new ForcedChunkManager.TicketTracker<>();
+    @Unique private final ForcedChunkManager.TicketTracker<BlockPos> blockForcedChunks = new ForcedChunkManager.TicketTracker<>();
+    @Unique private final ForcedChunkManager.TicketTracker<UUID> entityForcedChunks = new ForcedChunkManager.TicketTracker<>();
 
     @Override
     public ForcedChunkManager.TicketTracker<BlockPos> neo$getBlockForcedChunks() {
-        return this.neo$blockForcedChunks;
+        return this.blockForcedChunks;
     }
 
     @Override
     public ForcedChunkManager.TicketTracker<UUID> neo$getEntityForcedChunks() {
-        return this.neo$entityForcedChunks;
+        return this.entityForcedChunks;
     }
 }

@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.levelgen.feature.treedecorators;
 
 import java.util.List;
@@ -30,6 +31,26 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 public abstract class AlterGroundDecoratorInject {
     @Shadow @Final private BlockStateProvider provider;
     @Unique private final ThreadLocal<AlterGroundEvent.StateProvider> kilt$eventProvider = new ThreadLocal<>();
+
+    @Shadow
+    protected abstract void placeCircle(TreeDecorator.Context context, BlockPos pos);
+
+    @Shadow
+    protected abstract void placeBlockAt(TreeDecorator.Context context, BlockPos pos);
+
+    private void placeCircle(TreeDecorator.Context context, BlockPos pos, AlterGroundEvent.StateProvider provider) {
+        var previous = this.kilt$eventProvider.get();
+        this.kilt$eventProvider.set(provider);
+        this.placeCircle(context, pos);
+        this.kilt$eventProvider.set(previous);
+    }
+
+    private void placeBlockAt(TreeDecorator.Context context, BlockPos pos, AlterGroundEvent.StateProvider provider) {
+        var previous = this.kilt$eventProvider.get();
+        this.kilt$eventProvider.set(provider);
+        this.placeBlockAt(context, pos);
+        this.kilt$eventProvider.set(previous);
+    }
 
     @Definition(id = "get", method = "Ljava/util/List;get(I)Ljava/lang/Object;")
     @Definition(id = "list", local = @Local(type = List.class, ordinal = 0))
