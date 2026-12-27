@@ -18,6 +18,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
@@ -344,19 +345,36 @@ final class OpenedMethod {
     /**
      * Takes the locals of the handlers out of the answer to a question about the method's locals. One of a type that the
      * method itself has nowhere there can stay: NeoForge has it in the method, and a mixin that asks for it means that one.
+     *
+     * <p>The answer can still have a local of the method whose block has ended. In NeoForge's code another one would be in its
+     * slot by now, but the locals of the handlers have slots of their own. So one of them that is in use comes before it.</p>
      */
-    void hideNewLocals(LocalVariableNode[] locals) {
+    void hideNewLocals(LocalVariableNode[] locals, AbstractInsnNode place) {
         List<InlinedCall> open = this.openCalls();
-        Set<String> types = new HashSet<>();
-        for (int slot = 0; slot < locals.length; slot++) {
-            if (locals[slot] != null && !isNewSlot(open, slot))
-                types.add(locals[slot].desc);
+        Map<String, Integer> best = new HashMap<>();
+        for (boolean isInUse : new boolean[] {true, false}) {
+            for (boolean isNew : new boolean[] {false, true}) {
+                for (int slot = 0; slot < locals.length; slot++) {
+                    if (locals[slot] != null && this.isInUse(locals[slot], place) == isInUse && isNewSlot(open, slot) == isNew)
+                        best.putIfAbsent(locals[slot].desc, slot);
+                }
+            }
         }
 
         for (int slot = 0; slot < locals.length; slot++) {
-            if (locals[slot] != null && isNewSlot(open, slot) && !types.add(locals[slot].desc))
+            if (locals[slot] == null)
+                continue;
+            int bestSlot = best.get(locals[slot].desc);
+            if (slot != bestSlot && (isNewSlot(open, slot) || isNewSlot(open, bestSlot)))
                 locals[slot] = null;
         }
+    }
+
+    private boolean isInUse(LocalVariableNode local, AbstractInsnNode place) {
+        if (local.start == null)
+            return true; // Mixin gives no range for `this` and the parameters.
+        InsnList code = this.method.instructions;
+        return code.indexOf(local.start) <= code.indexOf(place) && code.indexOf(place) < code.indexOf(local.end);
     }
 
     private static boolean isNewSlot(List<InlinedCall> open, int slot) {

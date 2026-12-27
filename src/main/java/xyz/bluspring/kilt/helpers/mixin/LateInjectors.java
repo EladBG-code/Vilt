@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ObjectShare;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -128,10 +129,10 @@ public final class LateInjectors implements IExtension {
     public void export(MixinEnvironment env, String name, boolean force, ClassNode classNode) {
     }
 
-    /** Takes the locals of opened handlers out of an answer about the locals of the method they stand in. */
-    static void hideNewLocals(ClassNode owner, MethodNode method, LocalVariableNode[] locals) {
+    /** Takes the locals of opened handlers out of an answer about the locals at a place in the method they stand in. */
+    static void hideNewLocals(ClassNode owner, MethodNode method, AbstractInsnNode place, LocalVariableNode[] locals) {
         ChangedClass changed = CLASSES.get(owner);
         if (changed != null)
-            changed.hideNewLocals(method, locals);
+            changed.hideNewLocals(method, place, locals);
     }
 }
