@@ -5,8 +5,6 @@ package xyz.bluspring.kilt.injects.client.renderer.entity;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,8 +26,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 @Mixin(ItemRenderer.class)
@@ -41,42 +38,28 @@ public abstract class ItemRendererInject {
     @Shadow public static VertexConsumer getFoilBufferDirect(MultiBufferSource buffer, RenderType renderType, boolean noEntity, boolean withGlint) { throw new IllegalStateException(); };
     @Shadow private static boolean hasAnimatedTexture(ItemStack stack) { throw new IllegalStateException(); };
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack;)V"))
-    private void kilt$dontApplyTransformTwice(ItemTransform instance, boolean leftHand, PoseStack poseStack, Operation<Void> original, @Local(argsOnly = true) BakedModel model, @Share("transform") LocalBooleanRef shouldTransform) {
-        if (kilt$hasOwnTransform(model)) {
-            shouldTransform.set(true);
-            return;
-        } else {
-            // Incase the model is wrapper we also want to check if it supports transforms (modified version of WrapperBakedModel#unwrap)
-            while (model instanceof WrapperBakedModel wrapper) {
-                BakedModel wrapped = wrapper.getWrappedModel();
-
-                if (wrapped == null) {
-                    break;
-                } else if (wrapped == model) {
-                    throw new IllegalArgumentException("Model " + model + " is wrapping itself!");
-                } else {
-                    if (kilt$hasOwnTransform(wrapped)) {
-                        shouldTransform.set(true);
-                        return;
-                    }
-                    model = wrapped;
-                }
-            }
-        }
-
-        original.call(instance, leftHand, poseStack);
+    // Comes after Porting Lib's wrap of the same call, which would hide this one
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack;)V"), order = 1050)
+    private void kilt$applyCustomCameraTransforms(ItemTransform instance, boolean leftHand, PoseStack poseStack, Operation<Void> original, @Local(argsOnly = true) ItemDisplayContext displayContext, @Local(argsOnly = true) LocalRef<BakedModel> model) {
+        if (OpenHandler.isOpen() || kilt$hasOwnTransform(model.get()))
+            model.set(ClientHooks.handleCameraTransforms(poseStack, model.get(), displayContext, leftHand));
+        else
+            original.call(instance, leftHand, poseStack);
     }
 
     @Unique
     private static boolean kilt$hasOwnTransform(BakedModel model) {
-        return KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), IBakedModelExtension.class, "applyTransform", ItemDisplayContext.class, PoseStack.class, Boolean.TYPE);
-    }
+        if (KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), IBakedModelExtension.class, "applyTransform", ItemDisplayContext.class, PoseStack.class, Boolean.TYPE))
+            return true;
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack;)V", shift = At.Shift.AFTER))
-    private void kilt$applyCustomCameraTransforms(ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay, BakedModel model, CallbackInfo ci, @Local(argsOnly = true) LocalRef<BakedModel> modelRef, @Share("transform") LocalBooleanRef shouldTransform) {
-        if (shouldTransform.get())
-            modelRef.set(ClientHooks.handleCameraTransforms(poseStack, modelRef.get(), displayContext, leftHand));
+        // Incase the model is wrapper we also want to check if it supports transforms (modified version of WrapperBakedModel#unwrap)
+        if (!(model instanceof WrapperBakedModel wrapper) || wrapper.getWrappedModel() == null)
+            return false;
+
+        if (wrapper.getWrappedModel() == model)
+            throw new IllegalArgumentException("Model " + model + " is wrapping itself!");
+
+        return kilt$hasOwnTransform(wrapper.getWrappedModel());
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderModelLists(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;IILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V"))

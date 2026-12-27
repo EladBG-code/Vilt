@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.particle;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 
 @Mixin(TerrainParticle.class)
 public abstract class TerrainParticleInject {
@@ -18,7 +20,7 @@ public abstract class TerrainParticleInject {
     private boolean kilt$checkAreParticlesTinted(BlockState instance, Block block, Operation<Boolean> original, @Local(argsOnly = true) ClientLevel level, @Local(argsOnly = true) BlockPos pos) {
         var properties = IClientBlockExtensions.of(instance);
 
-        if (properties == IClientBlockExtensions.DEFAULT)
+        if (properties == IClientBlockExtensions.DEFAULT && !OpenHandler.isOpen())
             return original.call(instance, block);
 
         return !properties.areBreakingParticlesTinted(instance, level, pos);
