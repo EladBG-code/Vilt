@@ -1,4 +1,5 @@
 // TRACKED HASH: 463588f2acf28725b91608efe6c2270022c2dde9
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -41,7 +42,7 @@ public abstract class NaturalSpawnerInject {
         return EventHooks.kilt$getMaxSpawnClusterSize(instance, original);
     }
 
-    @WrapOperation(method = "isValidPositionForMob", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnRules(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;)Z"))
+    @WrapOperation(method = {"isValidPositionForMob", "spawnMobsForChunkGeneration"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnRules(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;)Z"))
     private static boolean kilt$useNeoCheckSpawnPosition(Mob instance, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, Operation<Boolean> original, @Share("result") LocalRef<MobSpawnEvent.PositionCheck.Result> result) {
         result.set(EventHooks.kilt$checkSpawnPosition(instance, (ServerLevelAccessor) levelAccessor, mobSpawnType));
 
@@ -52,7 +53,7 @@ public abstract class NaturalSpawnerInject {
         return original.call(instance, levelAccessor, mobSpawnType);
     }
 
-    @WrapOperation(method = "isValidPositionForMob", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
+    @WrapOperation(method = {"isValidPositionForMob", "spawnMobsForChunkGeneration"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
     private static boolean kilt$useCheckSpawnPosResult(Mob instance, LevelReader levelReader, Operation<Boolean> original, @Share("result") LocalRef<MobSpawnEvent.PositionCheck.Result> result) {
         if (result.get() != MobSpawnEvent.PositionCheck.Result.DEFAULT)
             return result.get() == MobSpawnEvent.PositionCheck.Result.SUCCEED;
@@ -78,35 +79,5 @@ public abstract class NaturalSpawnerInject {
     @ModifyExpressionValue(method = "mobsAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;getMobsAt(Lnet/minecraft/core/Holder;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/util/random/WeightedRandomList;"))
     private static WeightedRandomList<MobSpawnSettings.SpawnerData> kilt$checkNeoPotentialSpawns(WeightedRandomList<MobSpawnSettings.SpawnerData> original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) MobCategory category, @Local(argsOnly = true) BlockPos pos) {
         return EventHooks.getPotentialSpawns(level, category, pos, original);
-    }
-
-    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnRules(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;)Z"))
-    private static boolean kilt$useNeoCheckSpawnPositionChunkGen(Mob instance, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, Operation<Boolean> original, @Share("result") LocalRef<MobSpawnEvent.PositionCheck.Result> result) {
-        result.set(EventHooks.kilt$checkSpawnPosition(instance, (ServerLevelAccessor) levelAccessor, mobSpawnType));
-
-        if (result.get() != MobSpawnEvent.PositionCheck.Result.DEFAULT) {
-            var value = result.get() == MobSpawnEvent.PositionCheck.Result.SUCCEED;
-            if (value)
-                result.set(MobSpawnEvent.PositionCheck.Result.DEFAULT);
-
-            return value;
-        }
-
-        result.set(MobSpawnEvent.PositionCheck.Result.DEFAULT);
-        return original.call(instance, levelAccessor, mobSpawnType);
-    }
-
-    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;checkSpawnObstruction(Lnet/minecraft/world/level/LevelReader;)Z"))
-    private static boolean kilt$useCheckSpawnPosResultChunkGen(Mob instance, LevelReader levelReader, Operation<Boolean> original, @Share("result") LocalRef<MobSpawnEvent.PositionCheck.Result> result) {
-        if (result.get() != MobSpawnEvent.PositionCheck.Result.DEFAULT) {
-            var value = result.get() == MobSpawnEvent.PositionCheck.Result.SUCCEED;
-            if (value)
-                result.set(MobSpawnEvent.PositionCheck.Result.DEFAULT);
-
-            return value;
-        }
-
-        result.set(MobSpawnEvent.PositionCheck.Result.DEFAULT);
-        return original.call(instance, levelReader);
     }
 }
