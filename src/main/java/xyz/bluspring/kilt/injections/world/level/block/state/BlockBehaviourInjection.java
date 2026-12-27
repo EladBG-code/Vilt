@@ -35,5 +35,10 @@ public interface BlockBehaviourInjection {
         default boolean kilt$isAir() {
             throw KiltHelper.createMixinException(BlockStateBaseInjection.class, "kilt$isAir");
         }
+
+        /** Whether the block or the fluid in it can have an answer of its own to {@code getAdjacentBlockPathType}. */
+        default boolean kilt$canHaveAdjacentPathType() {
+            throw KiltHelper.createMixinException(BlockStateBaseInjection.class, "kilt$canHaveAdjacentPathType");
+        }
     }
 }
