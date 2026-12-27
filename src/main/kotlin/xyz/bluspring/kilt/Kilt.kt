@@ -108,16 +108,26 @@ class Kilt : ModInitializer {
                 event.useItem = TriState.of(forgeEvent.useItem.isTrue)
         }*/
 
+        // The hooks give a result only if a mod stopped the click.
         PlayerInteractEvent.RightClickItem.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onItemRightClick(event.entity, event.hand)
+            CommonHooks.onItemRightClick(event.entity, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.EntityInteract.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onInteractEntity(event.entity, event.target, event.hand)
+            CommonHooks.onInteractEntity(event.entity, event.target, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.EntityInteractSpecific.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onInteractEntityAt(event.entity, event.target, event.localPos, event.hand)
+            CommonHooks.onInteractEntityAt(event.entity, event.target, event.localPos, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.LeftClickBlock.EVENT.register { event ->
