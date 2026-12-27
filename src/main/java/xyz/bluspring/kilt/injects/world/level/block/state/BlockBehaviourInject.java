@@ -151,11 +151,18 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
             return this.isAir;
         }
 
-        @Inject(method = "isAir", at = @At("HEAD"), cancellable = true)
-        private void kilt$checkIsAirViaBlock(CallbackInfoReturnable<Boolean> cir) {
-            if (KiltHelper.INSTANCE.hasMethodOverride(this.getBlock().getClass(), IBlockExtension.class, "isAir", BlockState.class)) {
-                cir.setReturnValue(this.getBlock().isAir(this.asState()));
+        // Kilt: The game asks this for nearly every block it looks at, so each state looks only once whether its block has an
+        //       answer of its own. 0 is not looked yet, 1 is no and 2 is yes.
+        @Unique
+        private byte kilt$blockDecidesIsAir;
+
+        @ModifyReturnValue(method = "isAir", at = @At("RETURN"))
+        private boolean kilt$checkIsAirViaBlock(boolean original) {
+            if (this.kilt$blockDecidesIsAir == 0) {
+                this.kilt$blockDecidesIsAir = (byte) (KiltHelper.INSTANCE.hasMethodOverride(this.getBlock().getClass(), BlockBehaviour.class, "isAir", BlockState.class) ? 2 : 1);
             }
+
+            return this.kilt$blockDecidesIsAir == 2 ? this.getBlock().isAir(this.asState()) : original;
         }
 
         @ModifyReturnValue(method = "getMapColor", at = @At("RETURN"))
