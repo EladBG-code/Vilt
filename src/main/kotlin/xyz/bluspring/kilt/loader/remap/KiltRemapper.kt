@@ -339,6 +339,9 @@ object KiltRemapper {
 
         // Use the regular mod file
         val classProvider = ClassProvider.builder().apply {
+            // Each field that a mod uses asks for all the classes above its owner. They were read from their jars again each time.
+            shouldCacheAll(true)
+
             // IMPORTANT: this cannot be a flow or use merge, otherwise the order isn't retained. mojGamePath MUST be at the top of the list.
             listOf(
                 mojGamePath,
