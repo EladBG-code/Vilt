@@ -4,8 +4,11 @@ package xyz.bluspring.kilt.helpers.mixin;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.BiPredicate;
 
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.ApiStatus;
+import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -19,12 +22,38 @@ import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import org.spongepowered.asm.util.Annotations;
 import org.spongepowered.asm.util.asm.MethodNodeEx;
 import xyz.bluspring.kilt.loader.remap.KiltRemapper;
 import xyz.bluspring.kilt.loader.remap.fixers.LambdaBodies;
 
 public final class MixinExtensionHelper {
+    /** Mixin can't see the classes of mods, so {@code MixinInfoSubTypeTransform} takes the function from Fabric Loader's object share. */
+    public static final String HAS_SUPER_CLASS_KEY = "kilt:has_super_class";
+
+    /** Has to run before Mixin checks the first mixin of a NeoForge mod. */
+    public static void install() {
+        BiPredicate<Object, String> hasSuperClass = (target, superClass) -> hasSuperClass((ClassInfo) target, superClass);
+        FabricLoader.getInstance().getObjectShare().put(HAS_SUPER_CLASS_KEY, hasSuperClass);
+    }
+
+    /** Whether a class, or one that it extends, gets this super class from a mixin with {@link Extends}. */
+    private static boolean hasSuperClass(ClassInfo target, String superClass) {
+        for (ClassInfo info = target; info != null; info = info.getSuperClass()) {
+            for (IMixinInfo mixin : MixinFields.mixins(info)) {
+                ClassNode classNode = mixin.getClassNode(ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                Type newSuperClass = Annotations.getValue(Annotations.getVisible(classNode, Extends.class));
+                if (newSuperClass == null)
+                    continue;
+                if (newSuperClass.getInternalName().equals(superClass) || ClassInfo.forName(newSuperClass.getInternalName()).hasSuperClass(superClass))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     // This should be executed in the mixin plugin with the corresponding method.
     // This is only separated into this class for anyone who wants to use this code.
     private static boolean containsOpcode(InsnList list, int opcode) {
