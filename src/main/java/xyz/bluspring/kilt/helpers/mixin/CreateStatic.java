@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.helpers.mixin;
 
 import java.lang.annotation.ElementType;
@@ -11,6 +12,9 @@ import java.lang.annotation.Target;
  * <p>
  * This functions by adding the annotated static field/method in the mixin into the actual class,
  * and promoting it to be public.
+ * <p>
+ * A method for the class of a mod needs {@link org.spongepowered.asm.mixin.Unique} as well: a later version of the mod may have the
+ * method itself. Then the mod's own stays, where otherwise the mixin fails and the game stops.
  */
 @Target({ElementType.FIELD, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
