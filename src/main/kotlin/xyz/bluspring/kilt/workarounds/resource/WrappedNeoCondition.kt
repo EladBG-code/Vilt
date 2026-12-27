@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.workarounds.resource
 
 import com.mojang.serialization.MapCodec
@@ -43,6 +44,8 @@ data class WrappedNeoCondition<C : ICondition>(val wrapped: C) : ResourceConditi
     companion object {
         @JvmField val CODEC_TO_TYPE_REGISTRY: MutableMap<MapCodec<out ICondition>, ResourceConditionType<*>> = mutableMapOf()
 
+        // Loot tables, predicates and item modifiers are read at the same time, and more than one of them may be the first to ask for a condition.
+        @Synchronized
         @JvmStatic @JvmOverloads
         fun <C : ICondition> getOrRegister(codec: MapCodec<C>, id: ResourceLocation = NeoForgeRegistries.CONDITION_SERIALIZERS.getKey(codec)
             ?: throw IllegalStateException("Condition $codec was not registered to NeoForge!")
