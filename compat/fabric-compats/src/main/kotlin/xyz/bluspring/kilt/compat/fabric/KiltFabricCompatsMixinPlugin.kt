@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.fabric
 
 import com.moulberry.mixinconstraints.MixinConstraints
@@ -40,6 +41,12 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
 
         if (modId == "jade_forge")
             return KiltLoader.instance.hasMod("jade") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
+
+        // Vilt: these make NeoForge's fluids known to JEI for Fabric. JEI for NeoForge knows them itself, and has none of the classes that this needs.
+        if (modId == "jei")
+            return FabricLoader.getInstance().isModLoaded("jei")
+                && !KiltLoader.instance.hasMod("jei")
+                && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
 
         if (modId == "athena_multi")
             return KiltModCompatBridgeManager.isActive("athena") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
