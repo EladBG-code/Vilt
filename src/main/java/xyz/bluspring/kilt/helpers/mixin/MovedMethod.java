@@ -73,6 +73,8 @@ final class MovedMethod {
 
     /** Whether NeoForge's class has NeoForge's version before Minecraft's, or only that one. */
     private final boolean isFirst;
+    /** The name of NeoForge's version in the running game. */
+    private final String extendedName;
     private boolean isMoved;
 
     private MovedMethod(ClassNode owner, MethodNode plain, MethodNode extended, MethodNode forwarder, boolean isFirst) {
@@ -81,6 +83,7 @@ final class MovedMethod {
         this.extended = extended;
         this.forwarder = forwarder;
         this.isFirst = isFirst;
+        this.extendedName = extended.name;
     }
 
     /** The methods of this class for which Vilt knows how the one version leads to the other. */
@@ -125,6 +128,19 @@ final class MovedMethod {
     boolean isOverwritten() {
         String mixin = ChangedClass.mergedBy(this.extended);
         return mixin != null && !ChangedClass.isOwn(mixin);
+    }
+
+    /**
+     * Whether an injector gives a name without parameters that means NeoForge's version. The mod was converted, and there
+     * such a name became the one of Minecraft's version, which NeoForge's doesn't have in the running game.
+     */
+    boolean isMeantBy(LateInjector injector) {
+        return this.isFirst && !this.plain.name.equals(this.extendedName) && injector.givesOnlyName(this.plain.name);
+    }
+
+    /** Gives NeoForge's version the name of Minecraft's in the running game, or takes it away again. */
+    void takePlainName(boolean isOn) {
+        this.extended.name = isOn ? this.plain.name : this.extendedName;
     }
 
     /** Puts NeoForge's version where it is in NeoForge's class, or behind Minecraft's version again. */
@@ -314,6 +330,9 @@ final class MovedMethod {
                     blocks.add(new TryCatchBlockNode(rest, end, this.extendedLabels.get(block.handler), block.type));
             }
 
+            // Java refuses a class with a block around nothing.
+            blocks.removeIf(block -> isEmpty(block.start, block.end));
+
             List<LocalVariableNode> locals = this.copyLocals(start, end);
             int maxStack = this.extended.maxStack + this.plain.maxStack + 2;
             int maxLocals = this.ownSlots + Math.max(0, this.extended.maxLocals - this.extendedParameters);
@@ -323,6 +342,14 @@ final class MovedMethod {
             this.extended.localVariables = locals;
             this.extended.maxLocals = maxLocals;
             this.extended.maxStack = maxStack;
+        }
+
+        private static boolean isEmpty(LabelNode start, LabelNode end) {
+            for (AbstractInsnNode insn = start; insn != null && insn != end; insn = insn.getNext()) {
+                if (insn.getOpcode() >= 0)
+                    return false;
+            }
+            return true;
         }
 
         /** Finds a place for each parameter, and writes the code that takes the arguments from the stack. */

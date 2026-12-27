@@ -8,7 +8,9 @@ import net.neoforged.fml.ModLoadingContext
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.Type
 import xyz.bluspring.kilt.Kilt
+import xyz.bluspring.kilt.helpers.mixin.ChangedMethods
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
 import java.io.File
@@ -99,16 +101,16 @@ object KiltHelper {
             object : ClassValue<Boolean>() {
                 override fun computeValue(type: Class<*>): Boolean {
                     try {
-                        val (declaringClass, modifiers) = try {
-                            findOverridable(type, data)?.let { it.declaringClass to it.modifiers }
+                        val (declaringClass, modifiers, descriptor) = try {
+                            findOverridable(type, data)?.let { Triple(it.declaringClass, it.modifiers, Type.getMethodDescriptor(it)) }
                         } catch (_: Throwable) {
-                            findOverridableAlone(type, data)?.let { it.declaringClass to it.modifiers }
+                            findOverridableAlone(type, data)?.let { Triple(it.declaringClass, it.modifiers, it.methodType.toMethodDescriptorString()) }
                         } ?: return false
 
                         // If the method is declared in the superClass itself (e.g., default interface method),
-                        // it's not an override - return false
+                        // it's not an override, but the mixin of a mod may have changed it there.
                         if (declaringClass == data.superClass) {
-                            return false
+                            return ChangedMethods.contains(declaringClass, data.methodName, descriptor)
                         }
 
                         // If a Fabric mod has this method signature but is private, it could cause a game crash.

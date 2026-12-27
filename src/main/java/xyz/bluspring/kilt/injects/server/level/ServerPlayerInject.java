@@ -43,6 +43,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.Kilt;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.server.level.ServerPlayerInjection;
 import xyz.bluspring.kilt.injections.world.entity.player.PlayerInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -227,16 +228,24 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
 
     @Override
     public OptionalInt openMenu(MenuProvider menuProvider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
-        this.kilt$extraDataWriter = extraDataWriter;
-        OptionalInt result = this.openMenu(menuProvider);
-        this.kilt$extraDataWriter = null;
-
-        return result;
+        try {
+            this.kilt$extraDataWriter = extraDataWriter;
+            return this.openMenu(menuProvider);
+        } finally {
+            this.kilt$extraDataWriter = null;
+        }
     }
 
+    @Forwarder
+    private OptionalInt kilt$forwardOpenMenu(MenuProvider menuProvider) {
+        return this.openMenu(menuProvider, (Consumer<RegistryFriendlyByteBuf>) null);
+    }
+
+    // A menu that opens another one while it is made must not hand its data on to that.
     @Inject(method = "openMenu", at = @At("HEAD"))
-    private void kilt$storeExtraDataWriter(MenuProvider menu, CallbackInfoReturnable<OptionalInt> cir, @Share(value = "extraDataWriter", namespace = "kilt") LocalRef<Consumer<RegistryFriendlyByteBuf>> extraDataWriterRef) {
-        extraDataWriterRef.set(this.kilt$extraDataWriter);
+    private void kilt$takeExtraDataWriter(MenuProvider menu, CallbackInfoReturnable<OptionalInt> cir, @Share("extraDataWriter") LocalRef<Consumer<RegistryFriendlyByteBuf>> extraDataWriter) {
+        extraDataWriter.set(this.kilt$extraDataWriter);
+        this.kilt$extraDataWriter = null;
     }
 
     @WrapOperation(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;closeContainer()V"))
@@ -249,8 +258,8 @@ public abstract class ServerPlayerInject extends Player implements ServerPlayerI
     }
 
     @WrapOperation(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
-    private void kilt$sendAdditionalArbitraryData(ServerGamePacketListenerImpl instance, Packet<?> packet, Operation<Void> original, @Local AbstractContainerMenu menu, @Local(argsOnly = true) MenuProvider menuProvider) {
-        Consumer<RegistryFriendlyByteBuf> extraDataWriter = this.kilt$extraDataWriter;
+    private void kilt$sendAdditionalArbitraryData(ServerGamePacketListenerImpl instance, Packet<?> packet, Operation<Void> original, @Local AbstractContainerMenu menu, @Local(argsOnly = true) MenuProvider menuProvider, @Share("extraDataWriter") LocalRef<Consumer<RegistryFriendlyByteBuf>> extraDataWriterRef) {
+        Consumer<RegistryFriendlyByteBuf> extraDataWriter = extraDataWriterRef.get();
 
         var extraData = FriendlyByteBufUtil.writeCustomData(buffer -> {
             this.lambda$openMenu$15(menuProvider, menu, extraDataWriter, buffer);

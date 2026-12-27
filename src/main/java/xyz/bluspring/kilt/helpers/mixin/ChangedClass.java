@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import com.llamalad7.mixinextras.injector.LateApplyingInjectorInfo;
 import com.llamalad7.mixinextras.utils.MixinInternals;
@@ -96,7 +97,10 @@ final class ChangedClass {
                 continue;
 
             LateInjector injector = new LateInjector(mixin, method, annotation);
-            injector.find();
+            if (isOwn)
+                injector.find();
+            else
+                this.find(injector);
             if (injector.found() < Math.max(injector.required(), 1) || !isOwn && this.findMoved(injector) != null)
                 late.add(injector);
             else
@@ -122,6 +126,19 @@ final class ChangedClass {
 
         if (!isOwn)
             this.showAsNeoForge(false);
+    }
+
+    /** Has an injector of a NeoForge mod look for its places, where a name alone stands for the same method as in NeoForge. */
+    private void find(LateInjector injector) {
+        List<MovedMethod> meant = this.movedMethods().stream().filter(moved -> moved.isMeantBy(injector)).toList();
+        meant.forEach(moved -> Internals.addName(this.context, injector.mixin.getTargetMethod(moved.extended), moved.plain.name));
+        meant.forEach(moved -> moved.takePlainName(true));
+        try {
+            injector.find();
+        } finally {
+            meant.forEach(moved -> moved.takePlainName(false));
+            meant.forEach(moved -> Internals.removeName(this.context, moved.extended, moved.plain.name));
+        }
     }
 
     /** Lets Mixin apply an injector in its turn, but {@link #run} sees to every step. */
@@ -198,9 +215,12 @@ final class ChangedClass {
     /** Does what is left to do once all mixins have changed the class. */
     void finish() {
         this.applyQueues();
-        if (this.waiting.isEmpty() && (this.movedMethods == null || this.movedMethods.stream().noneMatch(MovedMethod::isOverwritten)))
-            return;
+        if (!this.waiting.isEmpty() || this.movedMethods != null && this.movedMethods.stream().anyMatch(MovedMethod::isOverwritten))
+            this.finishWaiting();
+        this.markChanged();
+    }
 
+    private void finishWaiting() {
         Map<Target, Snapshot> untouched = new HashMap<>();
         try {
             this.applyWaiting(untouched);
@@ -220,6 +240,22 @@ final class ChangedClass {
         }
     }
 
+    /** Remembers which of NeoForge's methods are not as NeoForge has them, for {@link ChangedMethods}. */
+    private void markChanged() {
+        boolean isNeoForges = this.node.name.startsWith("net/neoforged/");
+        Stream.concat(this.ready.values().stream(), this.waiting.stream().filter(injector -> injector.isApplied))
+            .filter(injector -> !isOwn(injector))
+            .flatMap(injector -> injector.targets().stream())
+            .map(target -> target.method)
+            .filter(method -> isNeoForges || mergedBy(method) != null && !isOwnHandler(method))
+            .forEach(method -> ChangedMethods.add(this.node.name, method.name, method.desc));
+
+        for (MethodNode method : this.node.methods) {
+            if (isForeign(method) && !isHandler(method))
+                ChangedMethods.add(this.node.name, method.name, method.desc);
+        }
+    }
+
     private void applyQueues() {
         for (IExtension extension : MixinInternals.getExtensions().getActiveExtensions()) {
             if (MIXIN_EXTRAS_QUEUES.contains(extension.getClass().getSimpleName()))
@@ -229,9 +265,9 @@ final class ChangedClass {
 
     private void applyWaiting(Map<Target, Snapshot> untouched) {
         this.showAsNeoForge(true);
-        this.waiting.forEach(LateInjector::find);
+        this.waiting.forEach(this::find);
         if (this.moveMethods())
-            this.waiting.forEach(LateInjector::find);
+            this.waiting.forEach(this::find);
         this.open(this.waiting, ChangedClass::isOwnHandler, untouched);
 
         // A handler of Vilt can be out of sight behind that of another mod, which wraps the same call.
@@ -243,7 +279,7 @@ final class ChangedClass {
         for (LateInjector injector : this.waiting) {
             for (List<InjectionNode> places : injector.places().values()) {
                 // What another mod does in its own handler is not what NeoForge does there.
-                places.removeIf(place -> this.opened.values().stream().anyMatch(method -> method.isIn(place.getCurrentTarget(), ChangedClass::isForeignHandler)));
+                places.removeIf(place -> this.opened.values().stream().anyMatch(method -> method.isIn(place.getCurrentTarget(), ChangedClass::isForeign)));
                 for (InjectionNode place : places)
                     needed.add(place.getCurrentTarget());
             }
@@ -332,7 +368,7 @@ final class ChangedClass {
                 this.opened.computeIfAbsent(target.method, method -> new OpenedMethod(this.node, method, this.movedMethods())).open(wanted);
             }
         }
-        injectors.forEach(LateInjector::find);
+        injectors.forEach(this::find);
     }
 
     /** Runs a step of an injector, and puts everything back if it fails. */
@@ -381,7 +417,8 @@ final class ChangedClass {
         return mergedBy(method) != null && HANDLER.matcher(method.name).matches();
     }
 
-    private static boolean isForeignHandler(MethodNode method) {
+    /** Whether the mixin of a mod added the method, or wrote it anew. */
+    private static boolean isForeign(MethodNode method) {
         String mixin = mergedBy(method);
         return mixin != null && !isOwn(mixin);
     }
@@ -473,11 +510,24 @@ final class ChangedClass {
             }
         }
 
+        /** The methods Mixin has looked at, by name and descriptor. */
+        private static Map<String, Target> targets(ITargetClassContext context) {
+            return get(field(context.getClass(), "targetMethods"), context);
+        }
+
         /** What Mixin knows about the code of these methods isn't true any more. */
         static void forgetTargets(ITargetClassContext context, MethodNode... methods) {
-            Map<String, Target> targets = get(field(context.getClass(), "targetMethods"), context);
             for (MethodNode method : methods)
-                targets.remove(method.name + method.desc);
+                targets(context).remove(method.name + method.desc);
+        }
+
+        /** Has Mixin take a method for the same one when it has another name for a while. */
+        static void addName(ITargetClassContext context, Target target, String name) {
+            targets(context).put(name + target.method.desc, target);
+        }
+
+        static void removeName(ITargetClassContext context, MethodNode method, String name) {
+            targets(context).remove(name + method.desc);
         }
     }
 }
