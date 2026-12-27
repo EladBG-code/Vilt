@@ -25,6 +25,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.spongepowered.asm.util.Bytecode;
 import org.spongepowered.asm.util.Constants;
@@ -38,6 +39,7 @@ import org.spongepowered.asm.util.Constants;
  */
 final class OpenedMethod {
     private static final String OPERATION = "/injector/wrapoperation/Operation";
+    private static final String LOCALS = "/sugar/ref/Local";
     private static final String LOCAL_REFERENCES = "/sugar/impl/ref/";
     private static final String OPERATION_CALL = "([Ljava/lang/Object;)Ljava/lang/Object;";
 
@@ -184,12 +186,23 @@ final class OpenedMethod {
                     return this.operations.get(load.var);
                 return null;
             }
-            // Mixin and MixinExtras load every argument that comes after the operation from a slot.
-            if (!(insn instanceof VarInsnNode load) || load.getOpcode() > Opcodes.ALOAD)
+            insn = findLoad(insn);
+            if (insn == null)
                 return null;
             insn = previousArgument(insn);
         }
         return null;
+    }
+
+    /**
+     * Mixin and MixinExtras load every argument that comes after the operation from a slot. There it can be a reference to
+     * a local, and what that holds is the argument.
+     */
+    private static @Nullable AbstractInsnNode findLoad(AbstractInsnNode argument) {
+        AbstractInsnNode insn = argument.getOpcode() == Opcodes.CHECKCAST ? previous(argument) : argument;
+        if (insn instanceof MethodInsnNode get && get.name.equals("get") && get.owner.contains(LOCALS))
+            insn = previous(insn);
+        return insn instanceof VarInsnNode load && load.getOpcode() <= Opcodes.ALOAD ? load : null;
     }
 
     private @Nullable Operation readOperation(InvokeDynamicInsnNode lambda, Map<String, MethodNode> methods) {
@@ -240,15 +253,22 @@ final class OpenedMethod {
     }
 
     /**
-     * What stands before an argument of a handler's call. In between MixinExtras fills what hands the locals of the
-     * method on to an inner wrap: it loads the reference and the local, and calls {@code init}.
+     * What stands before an argument of a handler's call. In between MixinExtras prepares the references that hand the
+     * locals of the method on: it stores a new one, or loads one and a local, and calls {@code init}.
      */
     private static @Nullable AbstractInsnNode previousArgument(AbstractInsnNode insn) {
         AbstractInsnNode previous = previous(insn);
-        while (previous instanceof MethodInsnNode init && init.name.equals("init") && init.owner.contains(LOCAL_REFERENCES)
-            && previous(init) instanceof VarInsnNode local && previous(local) instanceof VarInsnNode reference)
-            previous = previous(reference);
-        return previous;
+        while (true) {
+            if (previous instanceof MethodInsnNode init && init.name.equals("init") && init.owner.contains(LOCAL_REFERENCES)
+                && previous(init) instanceof VarInsnNode local && previous(local) instanceof VarInsnNode reference)
+                previous = previous(reference);
+            else if (previous instanceof VarInsnNode store && store.getOpcode() == Opcodes.ASTORE
+                && previous(store) instanceof MethodInsnNode init && init.name.equals(Constants.CTOR) && init.owner.contains(LOCAL_REFERENCES)
+                && previous(init) instanceof InsnNode dup && previous(dup) instanceof TypeInsnNode reference)
+                previous = previous(reference);
+            else
+                return previous;
+        }
     }
 
     private static @Nullable AbstractInsnNode previous(AbstractInsnNode insn) {
