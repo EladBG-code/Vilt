@@ -43,6 +43,7 @@
     "WorldSliceAccessor",
     "compat.fabric_api.BlockEntityTypeMixin",
     "compat.fabric_api.BlockInitTrackerMixin",
+    "compat.fabric_api.CreativeModeTabsMixin",
     "compat.fabric_api.FuelRegistryImplAccessor",
     "compat.fabric_api.Int2ObjectMapTrackerMixin",
     "compat.fabric_api.PackRepositoryMixin",

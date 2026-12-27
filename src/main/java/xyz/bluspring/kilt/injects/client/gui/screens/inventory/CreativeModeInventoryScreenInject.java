@@ -14,9 +14,9 @@ import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.injections.client.gui.screens.inventory.CreativeModeInventoryScreenInjection;
@@ -39,14 +39,17 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
+
 @Mixin(value = CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenInject extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> implements CreativeModeInventoryScreenInjection {
+    @Shadow @Final private static ResourceLocation SCROLLER_SPRITE;
+    @Shadow @Final private static ResourceLocation SCROLLER_DISABLED_SPRITE;
     @Shadow private static CreativeModeTab selectedTab;
     @Shadow private EditBox searchBox;
 
     // i was hoping to not have to implement this but fuck's sake I guess I do.
-    @Unique private CreativeTabsScreenPage currentPage = new CreativeTabsScreenPage(new ArrayList<>());
-    @Unique private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
+    private CreativeTabsScreenPage currentPage = new CreativeTabsScreenPage(new ArrayList<>());
+    private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
 
     public CreativeModeInventoryScreenInject(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -127,7 +130,7 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
 
     @ModifyExpressionValue(method = "renderLabels", at = @At(value = "CONSTANT", args = "intValue=4210752"))
     private int kilt$useSelectedTabLabelColor(int constant) {
-        if (selectedTab.getLabelColor() == Integer.MIN_VALUE)
+        if (selectedTab.getLabelColor() == CreativeModeTabInjection.kilt$DEFAULT_LABEL_COLOR)
             return constant;
 
         return selectedTab.getLabelColor();
@@ -135,14 +138,19 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
 
     @Inject(method = "selectTab", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V", ordinal = 0))
     private void kilt$selectTabSlotColor(CreativeModeTab tab, CallbackInfo ci) {
-        if (tab.getSlotColor() != Integer.MIN_VALUE)
-            this.kilt$setSlotColor(tab.getSlotColor());
+        this.kilt$setSlotColor(tab.getSlotColor());
     }
 
     @Inject(method = "selectTab", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;refreshSearchResults()V", shift = At.Shift.BEFORE))
     private void kilt$setSearchBoxInfo(CreativeModeTab tab, CallbackInfo ci) {
         this.searchBox.setWidth(selectedTab.getSearchBarWidth());
         this.searchBox.setX(this.leftPos + (82 + 89) - this.searchBox.getWidth());
+    }
+
+    @ModifyArg(method = "renderBg", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"))
+    private ResourceLocation kilt$useScrollerOfTab(ResourceLocation original) {
+        var sprite = selectedTab.getScrollerSprite();
+        return sprite.equals(SCROLLER_SPRITE) || sprite.equals(SCROLLER_DISABLED_SPRITE) ? original : sprite;
     }
 
     @Override
@@ -159,25 +167,6 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     public List<CreativeTabsScreenPage> kilt$pages() {
         return pages;
     }
-
-    //    Creative Tab sorting
-//    @TargetHandler(
-//            mixin = "net.fabricmc.fabric.mixin.itemgroup.client.CreativeInventoryScreenMixin",
-//            name = "fabric_updateSelection"
-//    )
-//    @Redirect(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTabs;allTabs()Ljava/util/List;"))
-//    private List<CreativeModeTab> kilt$allTabs() {
-//        return CreativeModeTabRegistry.getSortedCreativeModeTabs();
-//    }
-//
-//    @TargetHandler(
-//            mixin = "net.fabricmc.fabric.mixin.itemgroup.client.CreativeInventoryScreenMixin",
-//            name = "fabric_hasGroupForPage"
-//    )
-//    @Redirect(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTabs;tabs()Ljava/util/List;"))
-//    private static List<CreativeModeTab> kilt$tabs() {
-//        return CreativeModeTabRegistry.getSortedCreativeModeTabs();
-//    }
 
     @Mixin(targets = "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen$SlotWrapper")
     public static class SlotWrapperInject implements SlotInjection {
@@ -196,7 +185,8 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
 
         @Override
         public Slot setBackground(ResourceLocation atlas, ResourceLocation sprite) {
-            return this.target.setBackground(atlas, sprite);
+            this.target.setBackground(atlas, sprite);
+            return (Slot) (Object) this;
         }
     }
 }

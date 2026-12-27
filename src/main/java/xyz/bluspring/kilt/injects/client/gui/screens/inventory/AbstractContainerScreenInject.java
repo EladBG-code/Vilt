@@ -27,6 +27,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -56,14 +57,33 @@ public abstract class AbstractContainerScreenInject extends Screen implements Ab
 
     // Kilt: Moved ContainerScreenEvent.Render.Background to ScreenInject
 
+    // Kilt: While this is set, the highlight of a slot is only asked for, and not drawn.
+    @Unique private static boolean kilt$askingForHighlight;
+    @Unique @Nullable private static Integer kilt$askedHighlight;
+
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isHighlightable()Z"))
-    private boolean kilt$checkShouldUseRenderHighlightOverride(Slot instance, Operation<Boolean> original, @Local(argsOnly = true) GuiGraphics guiGraphics, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY, @Local(argsOnly = true) float partialTick) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), AbstractContainerScreen.class, "renderSlotHighlight", GuiGraphics.class, Slot.class, int.class, int.class, float.class)) {
+    private boolean kilt$askForHighlight(Slot instance, Operation<Boolean> original, @Local(argsOnly = true) GuiGraphics guiGraphics, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY, @Local(argsOnly = true) float partialTick) {
+        // Kilt: A screen with a highlight of its own draws it here. Any other one is drawn by the game right after this, with the
+        //       colour that comes out of NeoForge's version, so that what Fabric mods do to the game's own call counts as well.
+        kilt$askedHighlight = null;
+        kilt$askingForHighlight = !KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), AbstractContainerScreen.class, "renderSlotHighlight", GuiGraphics.class, Slot.class, int.class, int.class, float.class);
+
+        try {
             this.renderSlotHighlight(guiGraphics, instance, mouseX, mouseY, partialTick);
-            return false;
+        } finally {
+            kilt$askingForHighlight = false;
         }
 
-        return original.call(instance);
+        return kilt$askedHighlight != null;
+    }
+
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderSlotHighlight(Lnet/minecraft/client/gui/GuiGraphics;III)V"))
+    private void kilt$drawAskedHighlight(GuiGraphics guiGraphics, int x, int y, int blitOffset, Operation<Void> original) {
+        if (kilt$askedHighlight != null)
+            AbstractContainerScreenInjection.kilt$slotColor.set(kilt$askedHighlight);
+
+        original.call(guiGraphics, x, y, blitOffset);
+        AbstractContainerScreenInjection.kilt$slotColor.set(defaultSlotColor);
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V", shift = At.Shift.AFTER))
@@ -73,6 +93,11 @@ public abstract class AbstractContainerScreenInject extends Screen implements Ab
 
     @CreateStatic
     private static void renderSlotHighlight(GuiGraphics guiGraphics, int x, int y, int blitOffset, int slotColor) {
+        if (kilt$askingForHighlight) {
+            kilt$askedHighlight = slotColor;
+            return;
+        }
+
         AbstractContainerScreenInjection.kilt$slotColor.set(slotColor);
         // this is called: workarounds.
         AbstractContainerScreenAccessor.invokeRenderSlotHighlight(guiGraphics, x, y, blitOffset);
