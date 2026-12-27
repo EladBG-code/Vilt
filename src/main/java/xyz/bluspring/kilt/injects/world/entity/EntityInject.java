@@ -31,6 +31,7 @@ import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.common.extensions.IEntityExtension;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityEvent;
@@ -145,7 +146,7 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     private SoundType kilt$useSoundTypeWithPrimaryPosIfPossible(BlockState instance, Operation<SoundType> original) {
         var primaryPos = this.kilt$primaryPos.getAndSet(null);
 
-        if (primaryPos != null) {
+        if (primaryPos != null && KiltHelper.INSTANCE.hasMethodOverride(instance.getBlock().getClass(), IBlockExtension.class, "getSoundType", BlockState.class, LevelReader.class, BlockPos.class, Entity.class)) {
             return instance.getSoundType(this.level(), primaryPos, (Entity) (Object) this);
         }
 
@@ -175,7 +176,7 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     private SoundType kilt$useSoundTypeWithStepPosIfPossible(BlockState instance, Operation<SoundType> original) {
         var primaryPos = this.kilt$stepPos.getAndSet(null);
 
-        if (primaryPos != null) {
+        if (primaryPos != null && KiltHelper.INSTANCE.hasMethodOverride(instance.getBlock().getClass(), IBlockExtension.class, "getSoundType", BlockState.class, LevelReader.class, BlockPos.class, Entity.class)) {
             return instance.getSoundType(this.level(), primaryPos, (Entity) (Object) this);
         }
 
