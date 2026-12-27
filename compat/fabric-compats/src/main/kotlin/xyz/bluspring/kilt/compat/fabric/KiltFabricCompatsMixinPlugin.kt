@@ -24,8 +24,9 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
     override fun shouldApplyMixin(targetClassName: String, mixinClassName: String): Boolean {
         val modId = mixinClassName.removePrefix("$mixinPackage.").replaceAfter(".", "").removeSuffix(".")
 
-        if (modId == "sophisticatedcore" || modId == "creativecore")
-            return FabricLoader.getInstance().isModLoaded(modId) && !KiltLoader.instance.hasMod(modId) && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
+        val fabricModId = ONLY_FOR_FABRIC[modId]
+        if (fabricModId != null && (!FabricLoader.getInstance().isModLoaded(fabricModId) || KiltLoader.instance.hasMod(fabricModId)))
+            return false
 
         if (modId == "everycompat")
             return KiltModCompatBridgeManager.isActive("everycomp") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
@@ -41,12 +42,6 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
 
         if (modId == "jade_forge")
             return KiltLoader.instance.hasMod("jade") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
-
-        // Vilt: these make NeoForge's fluids known to JEI for Fabric. JEI for NeoForge knows them itself, and has none of the classes that this needs.
-        if (modId == "jei")
-            return FabricLoader.getInstance().isModLoaded("jei")
-                && !KiltLoader.instance.hasMod("jei")
-                && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
 
         if (modId == "athena_multi")
             return KiltModCompatBridgeManager.isActive("athena") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
@@ -80,5 +75,21 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
         mixinInfo: IMixinInfo?
     ) {
         MixinExtensionHelper.postApply(targetClassName, targetClass, mixinClassName, mixinInfo)
+    }
+
+    private companion object {
+        /**
+         * What the packages here give to the Fabric version of a mod, its NeoForge version has already. That one has classes of the same names with
+         * other members, so these mixins would stop the game. By the package, the mod's ID.
+         */
+        val ONLY_FOR_FABRIC = mapOf(
+            "appleskin" to "appleskin",
+            "creativecore" to "creativecore",
+            "explorers_compass" to "explorerscompass",
+            "jei" to "jei",
+            "natures_compass" to "naturescompass",
+            "pehkui" to "pehkui",
+            "sophisticatedcore" to "sophisticatedcore",
+        )
     }
 }
