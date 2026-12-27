@@ -84,7 +84,7 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
         posRef.set(pos.immutable());
 
         if (this.captureBlockSnapshots && !this.isClientSide) {
-            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get()));
+            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get(), flags));
             this.capturedBlockSnapshots.add(blockSnapshot.get());
         }
 
