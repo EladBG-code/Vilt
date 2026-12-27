@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.chunk;
 
 import net.minecraft.core.BlockPos;
@@ -11,12 +12,14 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
+import net.neoforged.neoforge.attachment.AttachmentHolder;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 @Mixin(ImposterProtoChunk.class)
@@ -30,5 +33,20 @@ public abstract class ImposterProtoChunkInject extends ProtoChunk {
     @Override
     public void findBlocks(Predicate<BlockState> predicate, BiConsumer<BlockPos, BlockState> output) {
         this.wrapped.findBlocks(predicate, output);
+    }
+
+    @Override
+    public void findBlocks(BiPredicate<BlockState, BlockPos> fineFilter, BiConsumer<BlockPos, BlockState> output) {
+        this.wrapped.findBlocks(fineFilter, output);
+    }
+
+    @Override
+    public void findBlocks(Predicate<BlockState> predicate, BiPredicate<BlockState, BlockPos> fineFilter, BiConsumer<BlockPos, BlockState> output) {
+        this.wrapped.findBlocks(predicate, fineFilter, output);
+    }
+
+    @Override
+    public AttachmentHolder.AsField getAttachmentHolder() {
+        return this.wrapped.getAttachmentHolder();
     }
 }
