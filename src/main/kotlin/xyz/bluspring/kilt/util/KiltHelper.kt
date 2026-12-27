@@ -12,6 +12,9 @@ import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
 import java.io.File
+import java.lang.invoke.MethodHandleInfo
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.MethodType
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.nio.file.Path
@@ -60,6 +63,22 @@ object KiltHelper {
     }
 
     /**
+     * Java lists no methods at all of a class when one of them names a class that is not there. On a server that is
+     * every block, item or entity with a method that takes or gives something of the client. This finds the one method
+     * without looking at the others.
+     */
+    private fun findOverridableAlone(type: Class<*>, data: OverrideData): MethodHandleInfo? {
+        val returnType = data.returnType ?: findOverridable(data.superClass, data)?.returnType ?: return null
+        val lookup = MethodHandles.privateLookupIn(type, MethodHandles.lookup())
+
+        return try {
+            lookup.revealDirect(lookup.findVirtual(type, data.methodName, MethodType.methodType(returnType, data.methodArgs)))
+        } catch (_: NoSuchMethodException) {
+            null
+        }
+    }
+
+    /**
      * The answer to a question about a method that does not exist is always "no", and the mod's own method is then
      * never called, without a word about it. So say it, once for each question.
      */
@@ -80,16 +99,20 @@ object KiltHelper {
             object : ClassValue<Boolean>() {
                 override fun computeValue(type: Class<*>): Boolean {
                     try {
-                        val method = findOverridable(type, data) ?: return false
+                        val (declaringClass, modifiers) = try {
+                            findOverridable(type, data)?.let { it.declaringClass to it.modifiers }
+                        } catch (_: Throwable) {
+                            findOverridableAlone(type, data)?.let { it.declaringClass to it.modifiers }
+                        } ?: return false
 
                         // If the method is declared in the superClass itself (e.g., default interface method),
                         // it's not an override - return false
-                        if (method.declaringClass == data.superClass) {
+                        if (declaringClass == data.superClass) {
                             return false
                         }
 
                         // If a Fabric mod has this method signature but is private, it could cause a game crash.
-                        return !Modifier.isPrivate(method.modifiers)
+                        return !Modifier.isPrivate(modifiers)
                     } catch (_: Throwable) {
                         return false
                     }
