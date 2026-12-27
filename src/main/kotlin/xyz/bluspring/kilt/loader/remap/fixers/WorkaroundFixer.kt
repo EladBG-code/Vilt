@@ -24,6 +24,7 @@ object WorkaroundFixer : GenericClassFixer {
     }
 
     private val customSlotMapped = KiltRemapper.remapClass("net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen\$CustomCreativeSlot")
+    private val ingredientMapped = KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient")
 
     override fun fixClass(classNode: ClassNode) {
         val methodReplace = mutableListOf<MethodNode>()
@@ -107,7 +108,7 @@ object WorkaroundFixer : GenericClassFixer {
                     }
 
                     is TypeInsnNode if insnNode.opcode == Opcodes.NEW
-                        && insnNode.desc == KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient")
+                        && insnNode.desc == ingredientMapped
                     -> {
                         var currentInsn = insnNode.next
                         while (currentInsn != null && (currentInsn !is MethodInsnNode || currentInsn.opcode != Opcodes.INVOKESPECIAL || currentInsn.owner != insnNode.desc || currentInsn.desc != "(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V")) {
@@ -119,7 +120,7 @@ object WorkaroundFixer : GenericClassFixer {
                     }
 
                     is MethodInsnNode if insnNode.opcode == Opcodes.INVOKESPECIAL
-                        && insnNode.owner == KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient") && insnNode.name == "<init>"
+                        && insnNode.owner == ingredientMapped && insnNode.name == "<init>"
                         && insnNode.desc == "(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V" -> {
                         newNodeMap[insnNode] = MethodInsnNode(
                             insnNode.opcode,

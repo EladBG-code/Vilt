@@ -124,9 +124,16 @@ object KiltRemapper {
 
     // Some workaround mappings to remap some names to Kilt equivalents.
     // This fixes some compatibility issues.
-    private val kiltWorkaroundTree = TinyMappingFactory.load(
-        this::class.java.getResourceAsStream("/kilt_workaround_mappings.tiny")!!.bufferedReader()
-    )
+    // Kept as a map from the one name to the other, as every class name in every mod is looked up here.
+    private val kiltWorkarounds: Map<String, String> = buildMap {
+        val tree = TinyMappingFactory.load(
+            this@KiltRemapper::class.java.getResourceAsStream("/kilt_workaround_mappings.tiny")!!.bufferedReader()
+        )
+
+        for (classDef in tree.classes) {
+            putIfAbsent(classDef.getRawName("forge"), classDef.getRawName("kilt"))
+        }
+    }
 
     lateinit var enhancedRemapper: KiltEnhancedRemapper
     lateinit var enhancedInverseRemapper: KiltEnhancedRemapper
@@ -749,7 +756,7 @@ object KiltRemapper {
     @JvmOverloads
     fun remapClass(name: String, toIntermediary: Boolean = false, ignoreWorkaround: Boolean = false): String {
         val workaround = if (!ignoreWorkaround)
-            kiltWorkaroundTree.classes.firstOrNull { it.getRawName("forge") == name }?.getRawName("kilt")
+            kiltWorkarounds[name]
         else null
         val intermediary = mojIntermediaryMapping.remapClass(name.replace(".", "/"))
         if (toIntermediary) {
