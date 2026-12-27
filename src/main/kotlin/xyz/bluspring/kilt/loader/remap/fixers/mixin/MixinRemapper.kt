@@ -97,8 +97,12 @@ object MixinRemapper {
                 mixinMapping[value] = mapped.replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
             } else {
-                values["value"] = remapTargetString(value, classTargets, remapper).replaceAfter(":", "").removeSuffix(":")
+                fun nameIn(targets: Collection<String>) = remapTargetString(value, targets, remapper).replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
+
+                // What has one name in Mojang's names can have another in each of the mixin's targets.
+                val names = classTargets.map { target -> nameIn(listOf(target)) }.distinct()
+                values["value"] = if (names.size > 1) "@Vilt:OneOf(${names.joinToString(",")})" else nameIn(classTargets)
                 annotationNode.values = MixinHelpers.mapToAnnotationValues(values)
             }
 
