@@ -38,6 +38,7 @@ import org.spongepowered.asm.util.Constants;
  */
 final class OpenedMethod {
     private static final String OPERATION = "/injector/wrapoperation/Operation";
+    private static final String LOCAL_REFERENCES = "/sugar/impl/ref/";
     private static final String OPERATION_CALL = "([Ljava/lang/Object;)Ljava/lang/Object;";
 
     /** The JIT compiles no method of more than 8000 bytes, and what isn't needed any more is closed again anyway. */
@@ -174,7 +175,7 @@ final class OpenedMethod {
 
     /** Finds out what the operation does that a call hands to a handler, if there is one. */
     private @Nullable Operation findOperation(MethodInsnNode call, Type[] arguments, Map<String, MethodNode> methods) {
-        AbstractInsnNode insn = previous(call);
+        AbstractInsnNode insn = previousArgument(call);
         for (int i = arguments.length - 1; i >= 0 && insn != null; i--) {
             if (isOperation(arguments[i])) {
                 if (insn instanceof InvokeDynamicInsnNode lambda)
@@ -186,7 +187,7 @@ final class OpenedMethod {
             // Mixin and MixinExtras load every argument that comes after the operation from a slot.
             if (!(insn instanceof VarInsnNode load) || load.getOpcode() > Opcodes.ALOAD)
                 return null;
-            insn = previous(insn);
+            insn = previousArgument(insn);
         }
         return null;
     }
@@ -236,6 +237,18 @@ final class OpenedMethod {
                 return true;
         }
         return false;
+    }
+
+    /**
+     * What stands before an argument of a handler's call. In between MixinExtras fills what hands the locals of the
+     * method on to an inner wrap: it loads the reference and the local, and calls {@code init}.
+     */
+    private static @Nullable AbstractInsnNode previousArgument(AbstractInsnNode insn) {
+        AbstractInsnNode previous = previous(insn);
+        while (previous instanceof MethodInsnNode init && init.name.equals("init") && init.owner.contains(LOCAL_REFERENCES)
+            && previous(init) instanceof VarInsnNode local && previous(local) instanceof VarInsnNode reference)
+            previous = previous(reference);
+        return previous;
     }
 
     private static @Nullable AbstractInsnNode previous(AbstractInsnNode insn) {
