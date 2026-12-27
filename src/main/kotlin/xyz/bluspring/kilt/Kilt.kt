@@ -217,10 +217,6 @@ class Kilt : ModInitializer {
             return@register direction
         }
 
-        EntitySleepEvents.ALLOW_SETTING_SPAWN.register { player, pos ->
-            !EventHooks.onPlayerSpawnSet(player, player.level().dimension(), pos, false)
-        }
-
         ServerLifecycleEvents.SERVER_STARTED.register {
             ServerLifecycleHooks.handleServerStarted(it)
         }
