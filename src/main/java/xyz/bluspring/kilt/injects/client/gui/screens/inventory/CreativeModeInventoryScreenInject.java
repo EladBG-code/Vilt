@@ -1,4 +1,5 @@
 // TRACKED HASH: 9169c1a016aa79fe41a22e24efb28b87a97545d4
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui.screens.inventory;
 
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
 
     // i was hoping to not have to implement this but fuck's sake I guess I do.
     @Unique private CreativeTabsScreenPage currentPage = new CreativeTabsScreenPage(new ArrayList<>());
+    @Unique private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
 
     public CreativeModeInventoryScreenInject(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -151,6 +153,11 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     @Override
     public void setCurrentPage(CreativeTabsScreenPage currentPage) {
         this.currentPage = currentPage;
+    }
+
+    @Override
+    public List<CreativeTabsScreenPage> kilt$pages() {
+        return pages;
     }
 
     //    Creative Tab sorting
