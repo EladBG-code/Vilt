@@ -71,7 +71,7 @@ public abstract class HumanoidArmorLayerInject<T extends LivingEntity, M extends
     }
 
     @WrapOperation(method = "renderArmorPiece", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/HumanoidModel;ILnet/minecraft/resources/ResourceLocation;)V"))
-    private void kilt$tryRenderModel(HumanoidArmorLayer<T, M, A> instance, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, A humanoidModel, int dyeColor, ResourceLocation resourceLocation, Operation<Void> original, @Share(value = "model", namespace = Kilt.MOD_ID) LocalRef<Model> modelRef, @Share(value = "extensions", namespace = Kilt.MOD_ID) LocalRef<IClientItemExtensions> extensionsRef, @Local ItemStack stack, @Local(argsOnly = true) LivingEntity entity, @Local ArmorMaterial.Layer layer, @Local ArmorMaterial material, @Local boolean flag, @Local(argsOnly = true) EquipmentSlot slot) {
+    private void kilt$tryRenderModel(HumanoidArmorLayer<T, M, A> instance, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, A humanoidModel, int dyeColor, ResourceLocation resourceLocation, Operation<Void> original, @Share(value = "model", namespace = Kilt.MOD_ID) LocalRef<Model> modelRef, @Share(value = "extensions", namespace = Kilt.MOD_ID) LocalRef<IClientItemExtensions> extensionsRef, @Local ItemStack stack, @Local(argsOnly = true) LivingEntity entity, @Local ArmorMaterial.Layer layer, @Local ArmorMaterial material, @Local boolean flag, @Local(argsOnly = true) EquipmentSlot slot, @Local(ordinal = 1) int fallbackColor) {
         // Kilt: NeoForge asks this for every piece, and mods change the answer. What Minecraft or another mod chose stays
         //       when the answer is only the plain texture of the layer.
         var texture = ClientHooks.getArmorTexture(entity, stack, layer, flag, slot);
@@ -80,7 +80,11 @@ public abstract class HumanoidArmorLayerInject<T extends LivingEntity, M extends
             || KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), HumanoidArmorLayer.class, "getArmorModelHook", LivingEntity.class, ItemStack.class, EquipmentSlot.class, HumanoidModel.class)
             || KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(stack.getItem().getClass(), IItemExtension.class, "getArmorTexture", ResourceLocation.class, ItemStack.class, Entity.class, EquipmentSlot.class, ArmorMaterial.Layer.class, boolean.class)
         ) {
-            int color = extensionsRef.get().getArmorLayerTintColor(stack, entity, layer, material.layers().indexOf(layer), dyeColor);
+            // Kilt: The mod gets the colour of the whole piece for every layer, also for one that Minecraft doesn't dye.
+            //       What Minecraft or another mod chose stays when the answer is only the plain colour of the layer.
+            int color = extensionsRef.get().getArmorLayerTintColor(stack, entity, layer, material.layers().indexOf(layer), fallbackColor);
+            if (color == (layer.dyeable() ? fallbackColor : -1))
+                color = dyeColor;
 
             if (color != 0) {
                 original.call(instance, poseStack, bufferSource, packedLight, this.kilt$wrapModel(modelRef.get()), color, texture);
