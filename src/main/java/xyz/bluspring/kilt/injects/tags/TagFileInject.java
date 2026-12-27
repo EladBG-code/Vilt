@@ -1,10 +1,13 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.tags;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.datafixers.kinds.App;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,17 +22,23 @@ import net.fabricmc.fabric.impl.tag.TagFileHooks;
 
 @Mixin(TagFile.class)
 public abstract class TagFileInject implements TagFileInjection, FabricTagFile, TagFileHooks {
-    @ModifyReturnValue(method = "method_43950", at = @At("RETURN"))
-    private static App<RecordCodecBuilder.Mu<TagFile>, TagFile> kilt$appendRemoveTags(App<RecordCodecBuilder.Mu<TagFile>, TagFile> original, @Local(argsOnly = true) RecordCodecBuilder.Instance<TagFile> instance) {
-        return instance.group(original,
+    // Fabric API has the same as "fabric:remove", and does the removing for both. Its codec sets the list anew, so this one is put around it.
+    @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;create(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;"))
+    private static Codec<TagFile> kilt$readRemove(Codec<TagFile> original) {
+        return RecordCodecBuilder.create(instance -> instance.group(
+            MapCodec.assumeMapUnsafe(original).forGetter(Function.identity()),
             TagEntry.CODEC.listOf()
                 .optionalFieldOf("remove", List.of())
                 .forGetter(TagFileInjection::remove)
-        )
-            .apply(instance, (file, remove) -> {
-                file.kilt$setRemove(remove);
-                return file;
-            });
+        ).apply(instance, (file, remove) -> {
+            if (!remove.isEmpty()) {
+                var all = new ArrayList<>(file.remove());
+                all.addAll(remove);
+                file.kilt$setRemove(all);
+            }
+
+            return file;
+        }));
     }
 
     // implemented by Fabric API
