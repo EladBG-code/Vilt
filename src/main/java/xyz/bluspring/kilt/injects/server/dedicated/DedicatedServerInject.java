@@ -1,7 +1,9 @@
 // TRACKED HASH: ce9de4ebd17cd2e93a7249669656671c642e5307
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.dedicated;
 
 import com.mojang.datafixers.DataFixer;
+import net.minecraft.Util;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
@@ -29,6 +31,12 @@ public abstract class DedicatedServerInject extends MinecraftServer {
     @Inject(method = "initServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/GameProfileCache;setUsesAuthentication(Z)V", shift = At.Shift.AFTER), cancellable = true)
     public void kilt$handleServerAboutToStart(CallbackInfoReturnable<Boolean> cir) {
         ServerLifecycleHooks.handleServerAboutToStart(this);
+    }
+
+    // Kilt: The watchdog starts next. A world that took longer than it allows for one tick must not look like a server that hangs.
+    @Inject(method = "initServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/dedicated/DedicatedServer;loadLevel()V", shift = At.Shift.AFTER))
+    private void kilt$startCountingAfterLoading(CallbackInfoReturnable<Boolean> cir) {
+        this.nextTickTimeNanos = Util.getNanos();
     }
 
     @Inject(method = "initServer", at = @At("TAIL"))
