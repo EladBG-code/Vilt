@@ -92,6 +92,7 @@
     "workarounds.method_remap_workaround.ServerCommonPacketListenerImplMixin",
     "workarounds.method_remap_workaround.ServerConfigurationPacketListenerMixin",
     "workarounds.registry_clear.MappedRegistryMixin",
+    "workarounds.simple_ingredients.ICustomIngredientMixin",
     "workarounds.what_the_fuck.AdvancementTreeMixin",
     "world.inventory.GrindstoneMenuAccessor",
     "world.item.CreativeModeTabBuilderAccessor",
