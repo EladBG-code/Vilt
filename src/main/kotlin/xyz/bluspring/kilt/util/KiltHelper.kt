@@ -225,16 +225,17 @@ object KiltHelper {
 
         if (!FabricLoader.getInstance().isDevelopmentEnvironment) {
             val kiltFile = File(KiltLoader::class.java.protectionDomain.codeSource.location.toURI())
-            val kiltJar = JarFile(kiltFile)
+            JarFile(kiltFile).use { kiltJar ->
+                kiltJar.entries().asIterator().forEach {
+                    if (it.name.endsWith(".class")) {
+                        val classReader = kiltJar.getInputStream(it).use { inputStream -> ClassReader(inputStream) }
+                        val classNode = ClassNode(Opcodes.ASM9)
 
-            kiltJar.entries().asIterator().forEach {
-                if (it.name.endsWith(".class")) {
-                    val inputStream = kiltJar.getInputStream(it)
-                    val classReader = ClassReader(inputStream)
-                    val classNode = ClassNode(Opcodes.ASM9)
-                    classReader.accept(classNode, 0)
+                        // Nobody asks these for the code inside the methods, and there are thousands of them.
+                        classReader.accept(classNode, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
 
-                    list.add(classNode)
+                        list.add(classNode)
+                    }
                 }
             }
         } else {
