@@ -8,11 +8,11 @@ import cpw.mods.modlauncher.Launcher
 import cpw.mods.modlauncher.api.IEnvironment
 import cpw.mods.niofs.union.KiltUnionFileSystemHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.stream.consumeAsFlow
-import kotlinx.coroutines.withContext
 import net.fabricmc.api.EnvType
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -72,7 +72,7 @@ import java.lang.annotation.ElementType
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.util.*
-import java.util.concurrent.ConcurrentHashMap
+import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.Manifest
 import kotlin.io.path.*
@@ -761,63 +761,72 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
         val exception = RuntimeException("Failed to scan NeoForge mod classes in Vilt!")
 
-        runBlocking {
-            launch(Dispatchers.Default) {
-                // Load Forge scan data immediately, then we can assign it when we need to.
-                val forgeScanData = ModFileScanData()
+        runBlocking(Dispatchers.Default) {
+            // Load Forge scan data immediately, then we can assign it when we need to.
+            val forgeScanData = async {
+                ModFileScanData().also { scanData ->
+                    for (classNode in KiltHelper.getForgeClassNodes()) {
+                        val visitor = ModClassVisitor()
+                        classNode.accept(visitor)
 
-                KiltHelper.getForgeClassNodes().asFlow().collect {
-                    val visitor = ModClassVisitor()
-                    it.accept(visitor)
-
-                    visitor.buildData(forgeScanData.classes, forgeScanData.annotations)
-                }
-
-                // TODO: Need to make sure to group mods together so they load in the correct order from each other
-                mods.asFlow().concurrent()
-                    .collect { mod ->
-                        if (!mod.shouldScan) {
-                            return@collect
-                        }
-
-                        if (mod.modFile == null) { // This is usually a Forge built-in, we don't have to worry about scanning this.
-                            // If it is in fact a built-in, let's assign the scan data.
-                            if (mod.definition.isBuiltin) {
-                                forgeScanData.addModFileInfo(ModFileInfo(mod))
-                                mod.scanData.`kilt$copyFrom`(forgeScanData)
-                            }
-
-                            return@collect
-                        }
-
-                        mod.scanData.addModFileInfo(ModFileInfo(mod))
-
-                        val classes = ConcurrentHashMap.newKeySet<ModFileScanData.ClassData>()
-                        val annotations = ConcurrentHashMap.newKeySet<ModFileScanData.AnnotationData>()
-
-                        // basically emulate how Forge loads stuff
-                        mod.jar.stream().consumeAsFlow().concurrent()
-                            .filter { it.name.endsWith(".class") }
-                            .collect { entry ->
-                                val visitor = ModClassVisitor()
-                                val classReader = withContext(Dispatchers.IO) { mod.jar.getInputStream(entry) }.use { ClassReader(it) }
-
-                                classReader.accept(visitor, 0)
-                                visitor.buildData(classes, annotations)
-                            }
-
-                        // This needs to be sorted, otherwise there is a very high possibility of packet desync between client-server,
-                        // because for whatever reason Forge uses int packet IDs and MCreator mods don't register packets in one place.
-                        mod.scanData.classes.addAll(classes.sortedWith { a, b -> a.clazz.className.compareTo(b.clazz.className) })
-                        mod.scanData.annotations.addAll(annotations.sortedWith { a, b -> a.clazz.className.compareTo(b.clazz.className) })
+                        visitor.buildData(scanData.classes, scanData.annotations)
                     }
-            }.join()
+                }
+            }
+
+            // TODO: Need to make sure to group mods together so they load in the correct order from each other
+            for (mod in mods) {
+                if (!mod.shouldScan)
+                    continue
+
+                launch {
+                    if (mod.modFile == null) { // This is usually a Forge built-in, we don't have to worry about scanning this.
+                        // If it is in fact a built-in, let's assign the scan data.
+                        if (mod.definition.isBuiltin) {
+                            forgeScanData.await().addModFileInfo(ModFileInfo(mod))
+                            mod.scanData.`kilt$copyFrom`(forgeScanData.await())
+                        }
+
+                        return@launch
+                    }
+
+                    mod.scanData.addModFileInfo(ModFileInfo(mod))
+
+                    // basically emulate how Forge loads stuff
+                    val classes = mod.jar.stream().filter { it.name.endsWith(".class") }.toList()
+                    val scanned = classes.chunked(CLASSES_SCANNED_TOGETHER).map { entries ->
+                        async { scanClasses(mod.jar, entries) }
+                    }.awaitAll()
+
+                    // This needs to be sorted, otherwise there is a very high possibility of packet desync between client-server,
+                    // because for whatever reason Forge uses int packet IDs and MCreator mods don't register packets in one place.
+                    mod.scanData.classes.addAll(scanned.flatMap { it.classes }.sortedBy { it.clazz.className })
+                    mod.scanData.annotations.addAll(scanned.flatMap { it.annotations }.sortedBy { it.clazz.className })
+                }
+            }
         }
 
         if (exception.suppressed.isNotEmpty()) {
             exception.printStackTrace()
             KnitLoader.instance.displayError("Errors occurred while scanning NeoForge mod classes!", exception)
         }
+    }
+
+    /**
+     * Only the names and the annotations of classes, fields and methods are looked at. The code inside the methods, which is most of a class, is skipped.
+     */
+    private fun scanClasses(jar: JarFile, entries: List<JarEntry>): ModFileScanData {
+        val scanData = ModFileScanData()
+
+        for (entry in entries) {
+            val visitor = ModClassVisitor()
+
+            jar.getInputStream(entry).use { ClassReader(it) }
+                .accept(visitor, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+            visitor.buildData(scanData.classes, scanData.annotations)
+        }
+
+        return scanData
     }
 
     fun loadMods() {
@@ -971,6 +980,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         val MC_VERSION = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().metadata.version
 
         private val MOD_ANNOTATION = Type.getType(Mod::class.java)
+
+        // Small enough that the processor's cores share the classes of one large mod, too.
+        private const val CLASSES_SCANNED_TOGETHER = 128
 
         val kiltCacheDir = (FabricLoader.getInstance().gameDir / ".kilt").apply {
             runCatching { this.createDirectories() }

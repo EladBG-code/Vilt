@@ -86,10 +86,8 @@ class NeoForgeMod(
 
     private lateinit var secureJar: SecureJar
 
-    val jar: JarFile
-        get() {
-            return JarFile(modFile)
-        }
+    // Opened once, as it is asked for again for each file that is read from it.
+    val jar: JarFile by lazy { JarFile(modFile) }
 
     val coreMods = mutableListOf<CoreMod>()
 
