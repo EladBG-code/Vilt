@@ -1,6 +1,7 @@
 {
     "package": "xyz.bluspring.kilt.transform",
     "java": [
+        "fml.ModFileTransform",
         "nightconfig.ConfigParserTransform",
         "mixin.LocalsTransform",
         "mixin.MixinInfoSubTypeTransform",
