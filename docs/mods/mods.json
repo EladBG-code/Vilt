@@ -1,0 +1,254 @@
+{
+  "vilt": {"commit": "3ca1af2", "date": "2026-12-25"},
+  "mods": [
+    {
+      "name": "Applied Energistics 2",
+      "also": ["AE2"],
+      "runs": "partly",
+      "file": "NeoForge",
+      "version": "19.2.20",
+      "on": ["server", "game"],
+      "beside": ["Sodium"],
+      "needs": [{"name": "GuideME", "version": "21.1.22", "link": "https://modrinth.com/mod/guideme"}],
+      "fails": ["A dispenser that uses one of its tools can stop the game."],
+      "text": "Its cables, quartz glass, controller and energy cell were placed, and they look right.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/ae2",
+      "icon": "https://cdn.modrinth.com/data/XxWD5pD3/60b001515abbf6ebf32bc2729b0ddd95d2793feb_96.webp"
+    },
+    {
+      "name": "Async",
+      "runs": "no",
+      "text": "Vilt does not start beside it.",
+      "link": "https://modrinth.com/mod/async",
+      "icon": "https://cdn.modrinth.com/data/vEC2jm6I/2451de0c90ed9aabcc776850d34d149c41a6e557_96.webp"
+    },
+    {
+      "name": "C2ME",
+      "also": ["Concurrent Chunk Management Engine"],
+      "runs": "no",
+      "versions": "before 0.4.0",
+      "text": "Use 0.4.0 or newer. Newer ones were not tried yet.",
+      "link": "https://modrinth.com/mod/c2me-fabric",
+      "icon": "https://cdn.modrinth.com/data/VSNURh3q/3c2ce471054466712a44c8758a03e03bb868f93b_96.webp"
+    },
+    {
+      "name": "Create",
+      "runs": "yes",
+      "file": "NeoForge",
+      "version": "6.0.10",
+      "on": ["server", "game"],
+      "beside": ["Sodium"],
+      "needs": [{"name": "Flywheel for Fabric", "version": "1.0.6", "link": "https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/"}],
+      "text": "Casings, copycats, cogwheels and a blaze burner were used, also by a player who joined a server. The server runs without Flywheel.",
+      "date": "2026-12-27",
+      "link": "https://modrinth.com/mod/create",
+      "icon": "https://cdn.modrinth.com/data/LNytGWDc/61d716699bcf1ec42ed4926a9e1c7311be6087e2_96.webp"
+    },
+    {
+      "name": "CreativeCore",
+      "also": ["Creative Core"],
+      "runs": "no",
+      "versions": "before 2.12.33",
+      "text": "Use 2.12.33 or newer. Newer ones were not tried yet.",
+      "link": "https://modrinth.com/mod/creativecore",
+      "icon": "https://cdn.modrinth.com/data/OsZiaDHq/4953ecd3c0c8b185b2a56d64cdb104b03f3e5038_96.webp"
+    },
+    {
+      "name": "Embeddium",
+      "runs": "no",
+      "text": "Use Sodium in its place.",
+      "link": "https://modrinth.com/mod/embeddium",
+      "icon": "https://cdn.modrinth.com/data/sk9rgfiA/55f9c50284f8abbbe2a485abfd6a16209201e451_96.webp"
+    },
+    {
+      "name": "Fabric API",
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "0.116.14+1.21.1",
+      "on": ["server", "game"],
+      "text": "Vilt needs it, in this version or a newer one.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/fabric-api",
+      "icon": "https://cdn.modrinth.com/data/P7dR8mSH/icon.png"
+    },
+    {
+      "name": "Fabric Language Kotlin",
+      "also": ["Kotlin", "FLK"],
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "1.13.12+kotlin.2.4.0",
+      "on": ["server", "game"],
+      "text": "Vilt needs it, in this version or a newer one.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/fabric-language-kotlin",
+      "icon": "https://cdn.modrinth.com/data/Ha28R6CL/72c3d74aeb665e45aea93a945a01474cbce3b7da_96.webp"
+    },
+    {
+      "name": "Farmer’s Delight",
+      "runs": "yes",
+      "file": "NeoForge",
+      "version": "1.3.4",
+      "on": ["server", "game"],
+      "beside": ["Sodium", "Iris", "Jade"],
+      "text": "Its cooking pot opens, also for a player who joined a server. Knives cut straw from grass, and village chests hold its items.",
+      "date": "2026-12-27",
+      "link": "https://modrinth.com/mod/farmers-delight",
+      "icon": "https://cdn.modrinth.com/data/R2OftAxM/8e7aa38ab94d94bb0a2894a218b69beb49002b34.png"
+    },
+    {
+      "name": "Flywheel for Fabric",
+      "also": ["Flywheel"],
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "1.0.6",
+      "on": ["game"],
+      "beside": ["Create"],
+      "text": "Create needs it in the game. A server does not.",
+      "date": "2026-12-25",
+      "link": "https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/"
+    },
+    {
+      "name": "FramedBlocks",
+      "also": ["Framed Blocks"],
+      "runs": "yes",
+      "file": "NeoForge",
+      "version": "10.6.3",
+      "on": ["server", "game"],
+      "beside": ["Sodium", "Iris", "Jade"],
+      "text": "Frames take other blocks and look right, also for a player who joined a server. Its hoppers and rails work like Minecraft’s own.",
+      "date": "2026-12-27",
+      "link": "https://modrinth.com/mod/framedblocks",
+      "icon": "https://cdn.modrinth.com/data/wbgfS34j/9e1c5293570d9822e51b99a385e25835f2ee6b1d.png"
+    },
+    {
+      "name": "Iris",
+      "also": ["Iris Shaders", "shaders"],
+      "runs": "partly",
+      "file": "Fabric",
+      "version": "1.8.14-beta.1",
+      "on": ["game"],
+      "beside": ["Sodium"],
+      "needs": [{"name": "Sodium", "version": "0.8.12-beta.1", "link": "https://modrinth.com/mod/sodium"}],
+      "fails": ["Some hats of NeoForge mods turn black while a shader pack is on."],
+      "text": "The game starts and draws the blocks of NeoForge mods.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/iris",
+      "icon": "https://cdn.modrinth.com/data/YL57xq9U/18d0e7f076d3d6ed5bedd472b853909aac5da202_96.webp"
+    },
+    {
+      "name": "Iron Furnaces",
+      "runs": "yes",
+      "file": "NeoForge",
+      "version": "4.3.2",
+      "on": ["server", "game"],
+      "beside": ["Sodium", "Iris", "Jade"],
+      "text": "Its furnace smelts, also for a player who joined a server, and Jade reads it.",
+      "date": "2026-12-27",
+      "link": "https://modrinth.com/mod/iron-furnaces",
+      "icon": "https://cdn.modrinth.com/data/yPlaLxD1/8788274b9d09dba7bfc99b29d9d0a708ba5e4e74.png"
+    },
+    {
+      "name": "Jade",
+      "also": ["Waila", "Hwyla"],
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "15.11.1",
+      "on": ["server", "game"],
+      "beside": ["Iron Furnaces", "Farmer’s Delight"],
+      "text": "It names the blocks of NeoForge mods and shows what is in them.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/jade",
+      "icon": "https://cdn.modrinth.com/data/nvQzSEkH/b04217bc2b7dc524c4d12f81ff42cc1cefb9b0fc_96.webp"
+    },
+    {
+      "name": "Just Enough Items",
+      "also": ["JEI"],
+      "runs": "no",
+      "versions": "before 19.52.0.424",
+      "text": "Use 19.52.0.424 or newer. Newer ones were not tried yet.",
+      "link": "https://modrinth.com/mod/jei",
+      "icon": "https://cdn.modrinth.com/data/u6dRKJwZ/4a3f18ac0d096c9f8e9176984c44be4e58f94c89_96.webp"
+    },
+    {
+      "name": "Kilt",
+      "runs": "no",
+      "text": "Vilt takes its place. Keep one of the two.",
+      "link": "https://modrinth.com/mod/kilt",
+      "icon": "https://cdn.modrinth.com/data/t87XZEqv/262d353d7bc7130b0bd68455553651aa02ce309c_96.webp"
+    },
+    {
+      "name": "Mod Menu",
+      "also": ["ModMenu"],
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "11.0.5",
+      "on": ["game"],
+      "text": "Vilt and the libraries inside it are in its list.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/modmenu",
+      "icon": "https://cdn.modrinth.com/data/mOgUt4GM/5a20ed1450a0e1e79a1fe04e61bb4e5878bf1d20.png"
+    },
+    {
+      "name": "Quark",
+      "runs": "yes",
+      "file": "NeoForge",
+      "version": "4.1-490",
+      "on": ["server", "game"],
+      "beside": ["Sodium"],
+      "needs": [{"name": "Zeta", "version": "1.1-41", "link": "https://modrinth.com/mod/zeta"}],
+      "text": "Its blocks were placed, and they look right. Its many features were not gone through one by one.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/quark",
+      "icon": "https://cdn.modrinth.com/data/qnQsVE2z/aef2119751d026421b9e9dc83d4470eec9f91a16_96.webp"
+    },
+    {
+      "name": "Quilt",
+      "also": ["Quilt Loader"],
+      "runs": "no",
+      "text": "Vilt runs on Fabric Loader.",
+      "link": "https://fabricmc.net/use/installer/"
+    },
+    {
+      "name": "Rubidium",
+      "runs": "no",
+      "text": "Use Sodium in its place.",
+      "link": "https://modrinth.com/mod/rubidium",
+      "icon": "https://cdn.modrinth.com/data/4ZqxOvjD/icon.png"
+    },
+    {
+      "name": "Sinytra Connector",
+      "also": ["Connector"],
+      "runs": "no",
+      "text": "It does the opposite job, for Fabric mods on NeoForge. Vilt stops when it finds it.",
+      "link": "https://modrinth.com/mod/connector",
+      "icon": "https://cdn.modrinth.com/data/u58R1TMW/cc0775e1d038b26b7c91144fe4c5ee3b21d3a6a3_96.webp"
+    },
+    {
+      "name": "Sodium",
+      "runs": "yes",
+      "file": "Fabric",
+      "version": "0.8.12-beta.1",
+      "on": ["game"],
+      "beside": ["Create", "Applied Energistics 2", "Quark"],
+      "text": "It draws the blocks of NeoForge mods too.",
+      "date": "2026-12-25",
+      "link": "https://modrinth.com/mod/sodium",
+      "icon": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp"
+    },
+    {
+      "name": "Sporran",
+      "runs": "no",
+      "text": "Vilt does not start beside it."
+    },
+    {
+      "name": "The Aether for Fabric",
+      "also": ["Aether"],
+      "runs": "no",
+      "file": "Fabric",
+      "text": "Use the Aether’s NeoForge file in its place. That one was not tried yet.",
+      "link": "https://modrinth.com/mod/aether",
+      "icon": "https://cdn.modrinth.com/data/YhmgMVyu/f76fada67156fdeab0974f5f791f936be524d5d3_96.webp"
+    }
+  ]
+}

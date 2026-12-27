@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vilt wiki</title>
+<meta name="description" content="How to install Vilt, add NeoForge mods to Fabric, run a server, and what to do when a mod will not load.">
+<meta name="theme-color" content="#0B0418">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vilt wiki">
+<meta property="og:description" content="How to install Vilt, add NeoForge mods to Fabric, run a server, and what to do when a mod will not load.">
+<meta property="og:url" content="https://eladbg-code.github.io/Vilt/wiki/">
+<meta property="og:image" content="https://eladbg-code.github.io/Vilt/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/cube.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<link rel="preload" href="../fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css?v=4">
+</head>
+<body class="wiki">
+<a class="skip" href="#main">Skip to the text</a>
+<div class="thread" aria-hidden="true"><i></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<img class="still" src="../img/logo.svg" alt="" width="256" height="256">
+
+<header class="bar glass">
+  <a class="home" href="../"><img src="../img/cube.svg" alt="" width="28" height="28"><span>Vilt</span></a>
+  <nav aria-label="Site">
+    <a class="far" href="../#how">How it works</a>
+    <a href="../#play">Play</a>
+    <a class="far" href="../#status">Status</a>
+    <a href="../mods/">Mods</a>
+    <a href="../wiki/" aria-current="page">Wiki</a>
+  </nav>
+  <button id="motion" class="icon" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="run" d="M4 1h2v2h2v2h2v2h2v2h-2v2H8v2H6v2H4z"/></svg>
+  </button>
+</header>
+
+<!-- One article is one page of the wiki. To add one, write an <article> with an id and a link to it in the list. data-also is for the search: words that people type and the text does not say. js/wiki.js does the rest. -->
+<main id="main">
+  <div class="intro" id="intro">
+    <h1>Vilt wiki</h1>
+    <p class="lead">How to install Vilt, add NeoForge mods, and what to do when one breaks.</p>
+  </div>
+  <nav class="topics" id="topics" aria-label="Wiki">
+    <form class="field glass" id="ask" role="search">
+      <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h2v1h-2zM2 11h2v1h-2zM9 11h4v1h-4zM4 12h5v1h-5zM11 12h3v1h-3zM12 13h3v1h-3zM13 14h3v1h-3zM14 15h2v1h-2z"/></svg>
+      <label class="hush" for="q">Search the wiki</label>
+      <input id="q" type="search" placeholder="Search the wiki" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+      <button class="icon" id="clear" type="button" aria-label="Clear the search" hidden><svg viewBox="0 0 10 9" width="15" height="14" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM7 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM3 3h4v1h-4zM4 4h2v1h-2zM3 5h4v1h-4zM2 6h2v1h-2zM6 6h2v1h-2zM1 7h2v1h-2zM7 7h2v1h-2zM0 8h2v1h-2zM8 8h2v1h-2z"/></svg></button>
+    </form>
+    <p class="hush" id="count" role="status"></p>
+    <ul class="found card glass" id="found" hidden></ul>
+    <div class="groups" id="groups">
+      <section class="card glass"><h2>Start</h2><ul>
+        <li><a href="#what"><b>What Vilt does</b><span>And when you need it</span></a></li>
+        <li><a href="#install"><b>Install Vilt</b><span>From an empty profile to the title screen</span></a></li>
+        <li><a href="#build"><b>Build the jar</b><span>Until there is a download</span></a></li>
+        <li><a href="#add"><b>Add NeoForge mods</b><span>Which file to take, and what else it needs</span></a></li>
+        <li><a href="#server"><b>Run a server</b><span>The same jar works on a dedicated server</span></a></li>
+      </ul></section>
+      <section class="card glass"><h2>When something breaks</h2><ul>
+        <li><a href="#stops"><b>The game does not start</b><span>What the message means and what to do</span></a></li>
+        <li><a href="#report"><b>Report a problem</b><span>What to send, and where</span></a></li>
+      </ul></section>
+      <section class="card glass"><h2>Look up</h2><ul>
+        <li><a href="#both"><b>Libraries that need two files</b><span>When Fabric’s file and NeoForge’s belong together</span></a></li>
+        <li><a href="#overrides"><b>Switch a mod off or loosen it</b><span>The file kilt_overrides.json</span></a></li>
+        <li><a href="#arguments"><b>Java arguments</b><span>Switches for when the game starts</span></a></li>
+        <li><a href="#files"><b>Where things are kept</b><span>The folders and files you may need</span></a></li>
+        <li><a href="#words"><b>Words you will meet</b><span>Loader, library, mixin and the rest</span></a></li>
+        <li><a href="#questions"><b>Common questions</b><span>Short answers</span></a></li>
+      </ul></section>
+    </div>
+  </nav>
+
+  <article class="card glass" id="what" data-cube="0" data-also="about explain compatible compatibility supported">
+    <h1>What Vilt does</h1>
+<p>Every Minecraft mod is written for a mod loader. The two big ones are Fabric and NeoForge, and a mod made for one does not start on the other. Vilt is a Fabric mod that lets NeoForge mods start too.</p>
+<h2>When you need it</h2>
+<p>You play on Fabric, and a mod you want has a file for NeoForge only. If the mod also has a Fabric file for 1.21.1, use that one. It needs no help from Vilt.</p>
+<h2>What it does</h2>
+<p>When the game starts, Vilt finds the NeoForge mods in your <code>mods</code> folder, rewrites them to fit Fabric, and starts them next to your Fabric mods. The main page <a href="../#how">shows the four steps</a>.</p>
+<h2>What to expect</h2>
+<p>Vilt is experimental and works only with Minecraft 1.21.1. Some mods run, some run with faults, and some stop the game. <a href="../mods/">Look a mod up</a> before you add it.</p>
+<h2>Vilt and Kilt</h2>
+<p>Vilt started from Kilt’s code on <time datetime="2026-12-25">25/12/2026</time>. The two do the same job, so only one of them can be in the folder. If something breaks in Vilt, <a href="#report">tell Vilt</a> and not Kilt’s developers.</p>
+  </article>
+
+  <article class="card glass" id="install" data-cube="6" data-also="setup begin modrinth curseforge prism launcher">
+    <h1>Install Vilt</h1>
+<p class="tip">Copy your world before you open it with Vilt. A world that was saved with new mods can not always go back.</p>
+<ol class="steps">
+  <li><h2>Make a new profile</h2><p>In your launcher, make a profile for Minecraft 1.21.1 with Fabric Loader 0.20.1 or newer. The game you already have stays as it is. The game runs on Java 21, which most launchers bring along.</p></li>
+  <li><h2>Open its <code>mods</code> folder</h2><p>It is inside the profile’s folder, and most launchers have a button that opens it. If there is no <code>mods</code> folder yet, make one.</p></li>
+  <li><h2>Put in three files</h2>
+    <ul class="pairs">
+      <li><span>Vilt</span><span><a href="#build">Build the jar</a>, there is no download yet</span></li>
+      <li><span><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></span><span>0.116.14+1.21.1 or newer</span></li>
+      <li><span><a href="https://modrinth.com/mod/fabric-language-kotlin">Fabric Language Kotlin</a></span><span>1.13.12+kotlin.2.4.0 or newer</span></li>
+    </ul></li>
+  <li><h2>Start the game once like this</h2><p>If you see the title screen, Vilt works. If the game stops instead, <a href="#stops">find out why</a> before you add more.</p></li>
+  <li><h2>Add your mods</h2><p><a href="#add">A few at a time</a> is the quick way to notice one that breaks.</p></li>
+</ol>
+<h2>One Vilt at a time</h2>
+<p>Take the old Vilt jar out when you put a new one in. With two in the folder the game can take the older one without a word. Kilt has to go too, because Vilt takes its place.</p>
+  </article>
+
+  <article class="card glass" id="build" data-cube="3" data-also="download compile gradle release">
+    <h1>Build the jar</h1>
+<p>Vilt has no download yet, so you make the jar from its source code. You need <a href="https://git-scm.com/downloads">Git</a>, <a href="https://adoptium.net/temurin/releases/?version=21">Java 21</a> as a JDK, and an internet connection.</p>
+<h2>The first time</h2>
+<p>Open a terminal in the folder where the code should go, and run these three lines.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>git clone --recurse-submodules https://github.com/EladBG-code/Vilt.git
+cd Vilt
+./gradlew remapJar</code></pre></div>
+<p>In the Windows Command Prompt the last line is <code>gradlew remapJar</code>, without the dot and the slash. The first build took between 9 and 18 minutes on our computers. Later ones take about a minute.</p>
+<p>The jar is in <code>build/libs</code>, and its name begins with <code>Vilt</code>. If there is one that ends in <code>-sources.jar</code>, leave it. Put the other one in your <code>mods</code> folder.</p>
+<h2>When there is something new</h2>
+<p>Run these in the <code>Vilt</code> folder, and then swap the jars.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>git pull
+git submodule update --init
+./gradlew remapJar</code></pre></div>
+  </article>
+
+  <article class="card glass" id="add" data-cube="1" data-also="install use dependency dependencies compatible compatibility supported performance fps lag shaders optimise optimize modpack">
+    <h1>Add NeoForge mods</h1>
+<ol class="steps">
+  <li><h2>Look the mod up</h2><p><a href="../mods/">The list of mods</a> says what was tried and how it went. A mod that is not in it may run or break.</p></li>
+  <li><h2>Take the right file</h2><p>On the mod’s download page choose game version 1.21.1 and the loader NeoForge. A file for Forge is something else, and Vilt passes over it.</p></li>
+  <li><h2>Add what it needs</h2><p>The page also names the libraries the mod asks for. Take their NeoForge files. <a href="#both">A few libraries</a> need their Fabric file as well.</p></li>
+  <li><h2>Start the game</h2><p>The first start with a new mod takes longer, because Vilt prepares it. The result is kept, so the next start is quicker.</p></li>
+</ol>
+<h2>When a mod has files for both</h2>
+<p>Take the Fabric one. If both are in the folder, the game uses the Fabric file and leaves the other alone. Some libraries are different, and <a href="#both">they have a page of their own</a>.</p>
+<h2>Create</h2>
+<p>Create also needs <a href="https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/">Flywheel for Fabric</a> in the <code>mods</code> folder. The file is <code>flywheel-fabric-1.21.1-1.0.6.jar</code>.</p>
+<h2>Sodium and Iris</h2>
+<p>Use their Fabric files. Embeddium and Rubidium have to go, and Sodium takes their place. <a href="../mods/?show=no">These mods do not run beside Vilt at all.</a></p>
+  </article>
+
+  <article class="card glass" id="server" data-cube="4" data-also="multiplayer friends host lan">
+    <h1>Run a server</h1>
+<ol class="steps">
+  <li><h2>Set up a Fabric server</h2><p>Get it from <a href="https://fabricmc.net/use/server/">Fabric’s page for servers</a>, for Minecraft 1.21.1 with Fabric Loader 0.20.1 or newer. It needs Java 21.</p></li>
+  <li><h2>Fill its <code>mods</code> folder</h2><p>Put in Vilt, Fabric API, Fabric Language Kotlin and your mods, just as in the game.</p></li>
+  <li><h2>Leave out what only draws</h2><p>Sodium, Iris and Mod Menu belong in the game and not on the server. Create needs no Flywheel there.</p></li>
+  <li><h2>Start it</h2><p>The first start takes longer here too.</p></li>
+</ol>
+<h2>Who joins</h2>
+<p>Everyone who joins needs Vilt and the same mods in their own game. It was tried with Create, FramedBlocks, Farmer’s Delight and Iron Furnaces, and their blocks worked for the player who joined.</p>
+  </article>
+
+  <article class="card glass" id="stops" data-cube="0" data-also="crash crashed error failed broken freeze frozen stuck black screen exit code open launch load">
+    <h1>The game does not start</h1>
+<p>Most stops say what is wrong. Read the window that opens, or the end of <code>logs/latest.log</code>, and look for one of these.</p>
+<table class="says">
+  <thead><tr><th scope="col">It says</th><th scope="col">Do this</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">The Fabric version of mod ID … also needs to be installed</th><td>Add the Fabric file of that library next to the NeoForge one. <a href="#both">These libraries need two files.</a></td></tr>
+    <tr><th scope="row">Detected Flywheel NeoForge</th><td>Create is in the folder. Add <a href="https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/">Flywheel for Fabric</a>.</td></tr>
+    <tr><th scope="row">Missing mod with ID …</th><td>A library is missing. The line above it names the mod that asks for it, and that mod’s page says where to get it.</td></tr>
+    <tr><th scope="row">Incompatible version of mod ID …</th><td>Get the version it expects. If there is none, <a href="#overrides">loosen what the mod asks for</a>.</td></tr>
+    <tr><th scope="row">does not support FML version</th><td>The file is for another version of Minecraft. Take the one for NeoForge 1.21.1.</td></tr>
+    <tr><th scope="row">You are using Embeddium<br>You are using Rubidium</th><td>Take it out and use Sodium.</td></tr>
+    <tr><th scope="row">Detected Aether Fabric</th><td>Take the Aether’s NeoForge file in its place.</td></tr>
+    <tr><th scope="row">Sinytra Connector was detected</th><td>Take Connector out. It is made for NeoForge and does the opposite job.</td></tr>
+    <tr><th scope="row">Errors occurred while remapping NeoForge mods</th><td>Vilt could not prepare a mod. The lines below name it. Take it out, and <a href="#report">report&nbsp;it</a>.</td></tr>
+    <tr><th scope="row">Mixin apply … failed</th><td>A mod changes Minecraft in a way that does not fit yet. The line names the mod. Take it out, and <a href="#report">report&nbsp;it</a>.</td></tr>
+  </tbody>
+</table>
+<h2>If none of them fits</h2>
+<ol class="steps">
+  <li><h3>Find the mod</h3><p>Take half of your NeoForge mods out and start again. Keep going with the half that stops until one mod is left. Libraries have to stay with the mods that need them.</p></li>
+  <li><h3>Look it up</h3><p><a href="../mods/">The list of mods</a> may already say what is wrong with it.</p></li>
+  <li><h3>Prepare it again</h3><p>Close the game and delete the folder <code>.kilt/remappedMods</code>. Vilt makes it anew at the next start.</p></li>
+  <li><h3>Tell us</h3><p>If it still stops, <a href="#report">report&nbsp;it</a>. Until then you can leave the mod out.</p></li>
+</ol>
+<h2>A line that looks bad and is not</h2>
+<p><code>Could not decode GlobalLootModifier</code> with <code>porting_lib</code> in it is harmless. The extra drops of the mods still come.</p>
+  </article>
+
+  <article class="card glass" id="report" data-cube="3" data-also="bug issue support contact help">
+    <h1>Report a problem</h1>
+<p>Faults go to <a href="https://github.com/EladBG-code/Vilt/issues">Vilt’s page on GitHub</a>. Please leave Kilt’s developers out of it. The mod’s own developer is the right one only if the same thing happens on NeoForge too.</p>
+<h2>What to put in</h2>
+<ul class="dots">
+  <li>What happens, and how to make it happen again.</li>
+  <li>The full name of the Vilt jar in your <code>mods</code> folder.</li>
+  <li>The file <code>logs/latest.log</code>. It also holds the list of your mods.</li>
+  <li>After a crash, the newest file in <code>crash-reports</code>.</li>
+</ul>
+<p class="tip">Read through these files before you send them. They can hold the name of your user on the computer.</p>
+<p>The smaller the example, the faster it is found. A new profile with Vilt and that one mod is best.</p>
+<h2>A mod that runs is worth a word too</h2>
+<p>Tell how it went, and it can go into <a href="../mods/">the list of mods</a>.</p>
+<div class="row"><a class="btn solid" href="https://github.com/EladBG-code/Vilt/issues/new?template=bug_report.yml">Report a fault</a><a class="btn" href="https://github.com/EladBG-code/Vilt/issues/new?template=mod_result.yml">Tell how a mod went</a></div>
+  </article>
+
+  <article class="card glass" id="both" data-cube="2" data-also="dependency dependencies">
+    <h1>Libraries that need two files</h1>
+<p>Some libraries are used by Fabric mods and by NeoForge mods at once, and Vilt joins the two halves. For these you put in the Fabric file, and the NeoForge file next to it when a NeoForge mod asks for the library.</p>
+<table class="says">
+  <thead><tr><th scope="col">Library</th><th scope="col">What goes in the folder</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Architectury, Athena, CC: Tweaked, EMI, Every Compat, GeckoLib, Jade, Veil</th><td>The Fabric file. If a NeoForge mod asks for it, the NeoForge file too.</td></tr>
+    <tr><th scope="row">Flywheel</th><td>The Fabric file. Create brings the NeoForge one along inside its own jar.</td></tr>
+    <tr><th scope="row">Colorwheel, Resourceful Lib, Sable</th><td>Always both files.</td></tr>
+    <tr><th scope="row">Sodium, Iris</th><td>Only the Fabric file.</td></tr>
+  </tbody>
+</table>
+<p>If the Fabric file is missing, Vilt stops and names the library, so nothing goes wrong in silence.</p>
+<h2>On a server</h2>
+<p>Colorwheel, Flywheel, GeckoLib and Veil need their Fabric file only in the game.</p>
+  </article>
+
+  <article class="card glass" id="overrides" data-cube="2" data-also="disable skip ignore config configuration settings">
+    <h1>Switch a mod off or loosen it</h1>
+<p>The file <code>config/kilt_overrides.json</code> tells Vilt to pass over a NeoForge mod, or to ask less of its libraries. It does not exist until you make it.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>{
+  "force_disabled_mods": ["some_mod"],
+  "dependency_overrides": {
+    "another_mod": {
+      "a_library": {
+        "version": "[1.0,)",
+        "type": "optional"
+      }
+    }
+  }
+}</code></pre></div>
+<dl>
+  <dt><code>force_disabled_mods</code></dt><dd>The ids of NeoForge mods that Vilt should not load. Their jars can stay where they are.</dd>
+  <dt><code>dependency_overrides</code></dt><dd>First the id of a mod, then the id of a library it asks for, and under it what should count from now on.</dd>
+  <dt><code>version</code></dt><dd><code>[1.0,)</code> means 1.0 or newer, and <code>[1.0,2.0)</code> means from 1.0 up to 2.0 without 2.0 itself.</dd>
+  <dt><code>type</code></dt><dd><code>required</code>, <code>optional</code>, <code>discouraged</code> or <code>incompatible</code>.</dd>
+</dl>
+<p>The id of a mod is its short name in small letters. The game’s message puts it in quotes, and Mod Menu can show it.</p>
+<p>If the file has a mistake in it, Vilt starts without it and writes <code>An error occurred while trying to load the Vilt loader config</code> in the log.</p>
+<p class="tip">A mod that gets an older library than it asks for can break later, in the middle of the game. Try it in a copy of your world.</p>
+  </article>
+
+  <article class="card glass" id="arguments" data-cube="4" data-also="jvm flags parameters">
+    <h1>Java arguments</h1>
+<p>These go in the settings of your profile, in the field for Java arguments. Some launchers call them JVM arguments. Put a space between two of them.</p>
+<dl>
+  <dt><code>-Dkilt.<wbr>forceRemap=true</code></dt><dd>Prepares every NeoForge mod again at each start. Take it away when you are done, because every start is slow with it.</dd>
+  <dt><code>-Dkilt.<wbr>disableCoreMods=true</code></dt><dd>Leaves out the core mods, small scripts with which some mods change the game’s code. A mod that needs its script will not work then.</dd>
+  <dt><code>-Dkilt.<wbr>disableSystemExit=true</code></dt><dd>Keeps the game open when a mod tries to close it because it found Kilt.</dd>
+</dl>
+<h2>For people who write mods</h2>
+<dl>
+  <dt><code>-Dkilt.<wbr>storeModifiedCoreMods=true</code></dt><dd>Keeps the core mods as Vilt changed them, in <code>.kilt/modifiedCoreMods</code>.</dd>
+  <dt><code>-Dkilt.<wbr>printATDebug=true</code></dt><dd>Writes in the log what the access transformers do.</dd>
+</dl>
+  </article>
+
+  <article class="card glass" id="files" data-cube="1" data-also="path location cache config settings">
+    <h1>Where things are kept</h1>
+<p>All of these are inside the folder of your profile. On a Mac and on Linux, a name that begins with a dot is hidden at first.</p>
+<dl>
+  <dt><code>mods</code></dt><dd>Every jar goes here: Vilt, the Fabric mods and the NeoForge mods.</dd>
+  <dt><code>config/kilt_overrides.json</code></dt><dd><a href="#overrides">Switches a NeoForge mod off</a>, or loosens what it asks for. You make this file yourself.</dd>
+  <dt><code>.kilt/remappedMods</code></dt><dd>The NeoForge mods as Vilt prepared them. You can delete it while the game is closed, and the next start makes it again.</dd>
+  <dt><code>.kilt/extractedMods</code></dt><dd>Libraries that were packed inside those mods.</dd>
+  <dt><code>logs/latest.log</code></dt><dd>What happened from the last start on. A report needs it.</dd>
+  <dt><code>crash-reports</code></dt><dd>One file for each crash. The newest one counts.</dd>
+</dl>
+  </article>
+
+  <article class="card glass" id="words" data-cube="2" data-also="glossary meaning terms">
+    <h1>Words you will meet</h1>
+<dl>
+  <dt>Fabric, NeoForge</dt><dd>Mod loaders. They start the mods together with the game. Each has its own mods.</dd>
+  <dt>Forge</dt><dd>An older loader, from which NeoForge split off. Its files are not NeoForge files, and Vilt passes over them.</dd>
+  <dt>Id</dt><dd>The short name of a mod inside the game, such as <code>create</code>.</dd>
+  <dt>Jar</dt><dd>The file a mod comes in. It stays closed, you only put it in the folder.</dd>
+  <dt>Library</dt><dd>A mod that does nothing alone, and that other mods build on.</dd>
+  <dt>Mixin</dt><dd>A change that a mod makes in Minecraft’s own code. When two changes do not fit together, the game stops.</dd>
+  <dt>Prepare, or remap</dt><dd>What Vilt does with a NeoForge mod before it starts. The names in its code are exchanged for the ones that Fabric uses.</dd>
+  <dt>Profile</dt><dd>One Minecraft with its own version, mods and worlds. Launchers also call it an instance or an installation.</dd>
+</dl>
+  </article>
+
+  <article class="card glass" id="questions" data-cube="6" data-also="faq help uninstall remove ram update upgrade backup lag">
+    <h1>Common questions</h1>
+<h2>Is there a download?</h2>
+<p>Not yet. Until there is one, you <a href="#build">build the jar</a>.</p>
+<h2>Does it work with other versions of Minecraft?</h2>
+<p>No, only with 1.21.1. The mods have to be for 1.21.1 too.</p>
+<h2>Can I use it with Quilt?</h2>
+<p>No. Vilt needs Fabric Loader.</p>
+<h2>Can I keep Kilt next to it?</h2>
+<p>No. Vilt takes Kilt’s place, so keep one of the two.</p>
+<h2>Why do I see the name Kilt in places?</h2>
+<p>Inside the game Vilt still answers to the id <code>kilt</code>, so that mods which know Kilt know Vilt as well. That is why the folder is called <code>.kilt</code> and the settings file <code>kilt_overrides.json</code>.</p>
+<h2>Why is the first start so slow?</h2>
+<p>Vilt prepares every new mod once and keeps the result, so the next start is quicker.</p>
+<h2>How much memory does the game need?</h2>
+<p>Create, FramedBlocks and Farmer’s Delight ran together with 3&nbsp;GB. More mods need more. The setting for it is in your launcher, with the settings of the profile.</p>
+<h2>Will it hurt my world?</h2>
+<p>It should not, but Vilt is experimental, so play on a copy. If you take a mod out later, its blocks and items are gone from the world, as with every mod.</p>
+<h2>How do I take Vilt out again?</h2>
+<p>Take its jar and the NeoForge mods out of the <code>mods</code> folder. The folder <code>.kilt</code> can go too, because only Vilt uses it.</p>
+<h2>A mod is not in the list. What now?</h2>
+<p>Try it in a new profile and see. Then <a href="https://github.com/EladBG-code/Vilt/issues/new?template=mod_result.yml">tell how it went</a>, and the next one who asks will know.</p>
+  </article>
+
+  <p class="note edit">Did you find a mistake? <a href="https://github.com/EladBG-code/Vilt/edit/main/docs/wiki/index.html">Change this page on GitHub.</a></p>
+  <p class="note foot">Vilt is EladBG’s fork of <a href="https://github.com/KiltMC/Kilt">Kilt</a>. It is not an official Minecraft product, and it is not affiliated with Mojang, Microsoft, Kilt, NeoForged, Fabric or the mods named here.</p>
+</main>
+<script type="module" src="../js/wiki.js?v=4"></script>
+</body>
+</html>

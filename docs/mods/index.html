@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mods that run with Vilt</title>
+<meta name="description" content="Look up a mod and see how it went when it was tried with Vilt, on a server and in the game.">
+<meta name="theme-color" content="#0B0418">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mods that run with Vilt">
+<meta property="og:description" content="Look up a mod and see how it went when it was tried with Vilt, on a server and in the game.">
+<meta property="og:url" content="https://eladbg-code.github.io/Vilt/mods/">
+<meta property="og:image" content="https://eladbg-code.github.io/Vilt/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/cube.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<link rel="preload" href="../fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css?v=4">
+</head>
+<body class="lookup">
+<a class="skip" href="#list">Skip to the list</a>
+<div class="thread" aria-hidden="true"><i></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<img class="still" src="../img/logo.svg" alt="" width="256" height="256">
+
+<header class="bar glass">
+  <a class="home" href="../"><img src="../img/cube.svg" alt="" width="28" height="28"><span>Vilt</span></a>
+  <nav aria-label="Site">
+    <a class="far" href="../#how">How it works</a>
+    <a href="../#play">Play</a>
+    <a class="far" href="../#status">Status</a>
+    <a href="../mods/" aria-current="page">Mods</a>
+    <a href="../wiki/">Wiki</a>
+  </nav>
+  <button id="motion" class="icon" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="run" d="M4 1h2v2h2v2h2v2h2v2h-2v2H8v2H6v2H4z"/></svg>
+  </button>
+</header>
+
+<svg class="hush" aria-hidden="true">
+  <symbol id="yes" viewBox="0 0 24 24"><path fill="#D0A6FF" d="M12 2l8.66 5L12 12 3.34 7z"/><path fill="#9146FF" d="M3.34 7L12 12v10l-8.66-5z"/><path fill="#6A22D6" d="M20.66 7L12 12v10l8.66-5z"/></symbol>
+  <symbol id="partly" viewBox="0 0 24 24"><path fill="#D0A6FF" d="M12 2l4.33 2.5L12 7l4.33 2.5L12 12 3.34 7z"/><path fill="#4A1399" d="M12 7l4.33-2.5v5zM16.33 9.5l4.33 2.5-4.33 2.5z"/><path fill="#9146FF" d="M3.34 7L12 12v10l-8.66-5z"/><path fill="#6A22D6" d="M16.33 9.5L12 12v10l8.66-5v-5l-4.33 2.5z"/><path fill="#ECD6FF" d="M19.9.6L23 2.4l-3.1 1.8-3.1-1.8z"/><path fill="#A970FF" d="M16.8 2.4l3.1 1.8v3.6l-3.1-1.8z"/><path fill="#8034F0" d="M23 2.4l-3.1 1.8v3.6L23 6z"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><path fill="none" stroke="#CDBCEB" stroke-width="1.5" stroke-dasharray="2.5 2.5" d="M12 2l8.66 5v10L12 22l-8.66-5V7zM3.34 7L12 12l8.66-5M12 12v10"/></symbol>
+  <symbol id="down" viewBox="0 0 10 5"><path d="M0 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM7 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM3 3h4v1h-4zM4 4h2v1h-2z"/></symbol>
+</svg>
+
+<main id="main">
+  <h1>Does it run with&nbsp;Vilt?</h1>
+  <p class="lead">Look up a mod and see how it went when it was tried.</p>
+  <form class="field glass" id="ask" role="search">
+    <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h2v1h-2zM2 11h2v1h-2zM9 11h4v1h-4zM4 12h5v1h-5zM11 12h3v1h-3zM12 13h3v1h-3zM13 14h3v1h-3zM14 15h2v1h-2z"/></svg>
+    <label class="hush" for="q">Name of the mod</label>
+    <input id="q" name="q" type="search" placeholder="Name of a mod" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <kbd aria-hidden="true">/</kbd>
+    <button class="icon" id="clear" type="button" aria-label="Clear the search" hidden><svg viewBox="0 0 10 9" width="15" height="14" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h-2zM8 0h2v1h-2zM1 1h2v1h-2zM7 1h2v1h-2zM2 2h2v1h-2zM6 2h2v1h-2zM3 3h4v1h-4zM4 4h2v1h-2zM3 5h4v1h-4zM2 6h2v1h-2zM6 6h2v1h-2zM1 7h2v1h-2zM7 7h2v1h-2zM0 8h2v1h-2zM8 8h2v1h-2z"/></svg></button>
+  </form>
+  <div class="chips" id="show" role="group" aria-label="Which mods to show"></div>
+  <p class="hush" id="count" role="status"></p>
+  <ul class="mods glass" id="list"></ul>
+  <section class="card glass" id="none" hidden>
+    <h2>No result for “<span id="asked"></span>” yet</h2>
+    <p>It was not tried with Vilt. It may run, and it may break.</p>
+    <div class="row">
+      <a class="btn solid" id="tell" href="https://github.com/EladBG-code/Vilt/issues/new/choose">Tell how it went</a>
+      <a class="btn" id="seek" href="https://modrinth.com/mods">Look on Modrinth</a>
+    </div>
+  </section>
+  <noscript><p class="card glass">The list needs JavaScript. <a href="mods.json">Here it is as a plain file.</a></p></noscript>
+
+  <section class="card glass" aria-labelledby="key">
+    <h2 id="key">What the marks mean</h2>
+    <dl class="marks">
+      <div><dt><svg aria-hidden="true"><use href="#yes"/></svg>Works</dt><dd>It was started with Vilt and used, and nothing wrong was seen.</dd></div>
+      <div><dt><svg aria-hidden="true"><use href="#partly"/></svg>Partly</dt><dd>It starts, and something in it is known to go wrong. Open it to see what.</dd></div>
+      <div><dt><svg aria-hidden="true"><use href="#no"/></svg>Leave out</dt><dd>Vilt does not start beside it, or not beside an older version of it.</dd></div>
+    </dl>
+    <p>No list like this can show every corner of a mod, so copy your world first. <span id="as-of"></span></p>
+    <div class="row"><a class="btn" href="https://github.com/EladBG-code/Vilt/issues/new?template=mod_result.yml">Send in a result</a><a class="btn" href="../wiki/#add">How to add mods</a></div>
+  </section>
+  <p class="note foot">The icons belong to the mods’ makers and come from Modrinth. Vilt is EladBG’s fork of <a href="https://github.com/KiltMC/Kilt">Kilt</a>. It is not an official Minecraft product, and it is not affiliated with Mojang, Microsoft, Kilt, NeoForged, Fabric or the mods named here.</p>
+</main>
+<p class="verdict" id="verdict" aria-hidden="true"><b></b><span></span></p>
+<script type="module" src="../js/mods.js?v=4"></script>
+</body>
+</html>

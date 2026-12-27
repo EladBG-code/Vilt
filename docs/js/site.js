@@ -1,34 +1,14 @@
-import { startScene, TOP } from './scene.js?v=3';
+import { TOP } from './scene.js?v=4';
+import { $, all, root, scene, moving, start, tall } from './page.js?v=4';
 
-const root = document.documentElement, $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
-root.classList.add('js');
-const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const saved = { get() { try { return localStorage.getItem('vilt-motion'); } catch { return null; } }, set(v) { try { localStorage.setItem('vilt-motion', v); } catch { /* private window */ } } };
-
-const tall = matchMedia('(max-width: 860px), (max-aspect-ratio: 21/20)');   // the same line as in site.css
-let scene = null;
-const noScene = () => { scene = null; root.classList.add('no-scene'); };
-try { scene = startScene($('#scene'), { onLost: noScene, tall: () => tall.matches }); } catch (e) { console.error(e); }
-if (!scene) noScene();
-
-// --- Motion on or off ---
-let moving = true;
-const button = $('#motion');
-function setMotion(on) {
-  moving = on; scene?.move(on); root.classList.toggle('paused', !on);
-  button.setAttribute('aria-pressed', String(!on));
-}
-setMotion(saved.get() ? saved.get() === 'on' : !lessMotion.matches);
-button.addEventListener('click', () => { setMotion(!moving); saved.set(moving ? 'on' : 'off'); });
-lessMotion.addEventListener('change', () => { if (!saved.get()) setMotion(!lessMotion.matches); });
+start();
 
 // --- Scrolling ---
-const stops = all('[data-s]'), steps = all('.step'), links = all('.bar nav a'), targets = links.map(a => $(a.hash));
+const stops = all('[data-s]'), steps = all('.step'), links = all('.bar nav a[href^="#"]'), targets = links.map(a => $(a.hash));
 let due = false;
 function read() {
   due = false;
   const middle = innerHeight / 2, max = root.scrollHeight - innerHeight;
-  root.style.setProperty('--read', max > 0 ? (scrollY / max).toFixed(4) : 0);
   const at = stops.map(el => {                       // a section taller than the window holds its state while it fills it
     const card = el.matches('.step') && el.firstElementChild.getBoundingClientRect();
     if (card) { const c = tall.matches ? card.bottom - innerHeight + 20 : card.top + card.height / 2 - middle; return { s: +el.dataset.s, from: c, to: c }; }
@@ -88,24 +68,5 @@ function run() {
 }
 new ResizeObserver(() => paintCells(filled)).observe(cells);
 const started = [null, rename, null, run];
-
-// --- Pointer: the edge of the glass lights up, the pieces move aside, a press throws them ---
-const fine = matchMedia('(hover: hover) and (pointer: fine)'), lit = all('.glass, .btn');
-const place = e => [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / $('#scene').clientHeight * 2];
-addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  scene?.point(...place(e), !e.target.closest?.('.glass, .btn'));
-  if (fine.matches) lit.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); });
-}, { passive: true });
-root.addEventListener('pointerleave', () => scene?.point(0, 0, false));
-addEventListener('click', e => { if (!e.target.closest('a, button, .glass') && !getSelection()?.toString()) scene?.press(...place(e)); });
-
-// --- Copy ---
-all('.copy').forEach(b => b.addEventListener('click', async () => {
-  const code = b.parentElement.querySelector('code');
-  try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren(code); b.textContent = 'Press Ctrl+C'; }
-  setTimeout(() => { b.textContent = 'Copy'; }, 2000);
-}));
 
 read();

@@ -1,0 +1,60 @@
+name: How a mod went
+description: You tried a NeoForge mod with Vilt, and it works, works partly, or does not start
+title: "Mod: "
+body:
+  - type: markdown
+    attributes:
+      value: Results like this one go into the [list of mods](https://eladbg-code.github.io/Vilt/mods/).
+  - type: input
+    id: mod
+    attributes:
+      label: The mod and its version
+      placeholder: Create 6.0.10
+    validations:
+      required: true
+  - type: dropdown
+    id: runs
+    attributes:
+      label: How did it go?
+      options:
+        - It works
+        - It works partly
+        - The game does not start with it
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you try it?
+      multiple: true
+      options:
+        - In the game
+        - On a server
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do with it?
+      description: What you built, used or opened. If something goes wrong, say what, and how to make it happen again.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Vilt
+      description: The full name of its jar in the mods folder.
+    validations:
+      required: true
+  - type: textarea
+    id: beside
+    attributes:
+      label: Other mods in the folder
+      description: Libraries that the mod needs, and large mods such as Sodium or Create.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >-
+        Only if something goes wrong. Drag logs/latest.log from the game folder into this box, and the newest file from
+        crash-reports if the game crashed. Look through them first: they can hold the name of your user on the computer.

@@ -183,10 +183,11 @@ function makePieces() {
   return list;
 }
 
-// Where the cube stands in each state, as a share of the view, and how big it is
+// Where the cube stands in each state, as a share of the view, and how big it is. A page can bring its own.
 const WIDE = [[.5, .02, .92], [.45, 0, .76], [.45, 0, .78], [.45, 0, 1], [.45, 0, 1.08], [.62, .1, 1.5], [0, .37, .78]];
 const TALL = [[0, .42, .74], [0, .53, .72], [0, .48, .76], [0, .46, .74], [0, .46, .78], [.5, .35, 1.1], [0, .36, .72]];
 
+// options: tall() says which of the two places to use, wide and high replace them, intro: false leaves out the flight at the start
 export function startScene(canvas, options = {}) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
   if (!gl) return null;
@@ -240,7 +241,7 @@ export function startScene(canvas, options = {}) {
   for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
 
   const DIST = 13, FOV = .52;
-  let W = 1, H = 1, dpr = 1, limit = 2, viewW = 1, viewH = 1, unit = 1, places = WIDE, proj;
+  let W = 1, H = 1, dpr = 1, limit = 2, viewW = 1, viewH = 1, unit = 1, tall = false, places, proj;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, limit);
@@ -248,17 +249,20 @@ export function startScene(canvas, options = {}) {
     const f = 1 / Math.tan(FOV / 2), near = 1, far = 60;
     proj = new Float32Array([f / (W / H), 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
     viewH = 2 * DIST * Math.tan(FOV / 2); viewW = viewH * W / H;
-    places = options.tall?.() ? TALL : WIDE;
-    unit = (places === WIDE ? Math.min(viewH, viewW * .72) : Math.min(viewH * .7, viewW * 1.25)) * .168;
+    tall = !!options.tall?.(); places = tall ? options.high ?? TALL : options.wide ?? WIDE;
+    unit = (tall ? Math.min(viewH * .7, viewW * 1.25) : Math.min(viewH, viewW * .72)) * .168;
   }
 
-  let state = 0, goal = 0, time = 0, last = 0, moving = true, running = true, frame = 0, slow = 0, scroll = 0, intro = 0, burst = 0;
+  let state = 0, goal = 0, time = 0, last = 0, moving = true, running = true, frame = 0, slow = 0, scroll = 0, intro = options.intro === false ? 1 : 0, burst = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, here: false };
+  // show() goes straight to a state: "was" is how things looked when it was called, "swap" how far they are from there.
+  // glass 1 turns the whole cube to glass, apart 1 throws its pieces further out
+  let swap = 1, was = null, is = null, glass = 0, apart = 0, want = { glass: 0, apart: 0 }, flash = false;
 
   // Place, turn and size of piece p in state k
   function pose(k, p, t) {
     const [px, py, ps] = places[k], g = unit * ps, cx = px * viewW / 2, cy = py * viewH / 2;
-    const lookX = mouse.sx * .16, lookY = mouse.sy * .12, tall = places === TALL;
+    const lookX = mouse.sx * .16, lookY = mouse.sy * .12;
     const bob = Math.sin(t * .8 + p.phase), base = mulQ(axis(1, 0, 0, .56 - lookY), axis(0, 1, 0, -Math.PI / 4 + lookX));
     if (k === 1 || k === 2) {
       if (p.crumb) { const h = p.home; return { pos: [cx + h[0] * g * 1.5, cy + h[1] * g * 1.2, -3 + h[2]], quat: axis(...p.spin, p.lean + t * .25), size: p.size * g * .7, alpha: .8 }; }
@@ -277,7 +281,7 @@ export function startScene(canvas, options = {}) {
     let h, lean;
     if (p.crumb) { const o = k === 0 ? 1 : k === 6 ? 1.12 : 1.25; h = p.home.map((v, i) => v * o + (i === 1 ? bob * .08 : 0)); lean = axis(...p.spin, p.lean + t * .3); }
     else {
-      const away = 1 + p.push * 2 * open * (k === 0 ? .72 : 1) + breathe * .035;
+      const away = 1 + p.push * 2 * open * (k === 0 ? .72 : 1) * (1 + apart * 1.1) + breathe * .035;
       h = p.home.map((v, i) => v * away + (i === 1 ? bob * .05 * open : 0));
       if (k === 0 && p.size < 1) h = [h[0] + .16, h[1] + .14, h[2] - .16];
       lean = axis(...p.spin, k === 3 ? (.28 + p.lean * .5) * (.8 + .2 * bob) : p.lean * open + bob * .03 * open);
@@ -287,28 +291,35 @@ export function startScene(canvas, options = {}) {
   }
 
   function draw(now) {
-    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    const dt = clamp((now - last) / 1000 || .016, 0, .05); last = now;   // the first frame's time can lie before the wake
     if (moving) time += dt;
     state = moving ? mix(state, goal, 1 - Math.exp(-dt * 7)) : goal;
     if (Math.abs(state - goal) < .0005) state = goal;
     intro = moving ? Math.min(1, intro + dt / 2.1) : 1;
     burst = Math.max(0, burst - dt * 1.4);
+    swap = moving ? Math.min(1, swap + dt / .95) : 1;
+    const closer = moving ? 1 - Math.exp(-dt * 3.2) : 1; glass = mix(glass, want.glass, closer); apart = mix(apart, want.apart, closer);
+    if (flash && swap === 1) { burst = .7; flash = false; }
     mouse.sx = moving ? mix(mouse.sx, mouse.x, 1 - Math.exp(-dt * 4)) : 0; mouse.sy = moving ? mix(mouse.sy, mouse.y, 1 - Math.exp(-dt * 4)) : 0;
 
     const a = clamp(Math.floor(state), 0, 5), part = state - a;
-    const near1 = clamp(1 - Math.abs(state - 1) * 2.2), near3 = clamp(1 - Math.abs(state - 3) * 1.6), whole = smooth(3.5, 4, state);
+    const near1 = clamp(1 - Math.abs(state - 1) * 2.2);
     const ga = places[a], gb = places[a + 1], ease = smooth(.12, .88, part);
-    const cx = mix(ga[0], gb[0], ease), cy = mix(ga[1], gb[1], ease), g = unit * mix(ga[2], gb[2], ease);
-    const core = [cx * viewW / 2, cy * viewH / 2, 0];
-    const isCube = 1 - smooth(.15, .7, state) + smooth(2.3, 2.9, state);   // 1 while the pieces form the cube
+    is = { cx: mix(ga[0], gb[0], ease), cy: mix(ga[1], gb[1], ease), g: unit * mix(ga[2], gb[2], ease), near3: clamp(1 - Math.abs(state - 3) * 1.6), whole: smooth(3.5, 4, state),
+      isCube: 1 - smooth(.15, .7, state) + smooth(2.3, 2.9, state) };       // 1 while the pieces form the cube
+    if (swap < 1) for (const k in is) is[k] = mix(was[k], is[k], smooth(0, 1, swap));
+    const { cx, cy, g, isCube, near3, whole } = is, core = [cx * viewW / 2, cy * viewH / 2, 0];
     const scanAt = ((time * .3) % 1.35) / 1.35 * 2 - 1, scan = core[0] + scanAt * g * 4;
     const px = mouse.x * viewW / 2, py = mouse.y * viewH / 2;
 
     const sorted = pieces.map((p, i) => {
       const t0 = clamp((part - .08 - p.late * .22) / .62), t = t0 * t0 * (3 - 2 * t0);
       const A = pose(a, p, time), B = t > 0 ? pose(a + 1, p, time) : A;
-      const pos = A.pos.map((v, j) => mix(v, B.pos[j], t)); let quat = mixQ(A.quat, B.quat, t);
+      let pos = A.pos.map((v, j) => mix(v, B.pos[j], t)), quat = mixQ(A.quat, B.quat, t), size = mix(A.size, B.size, t);
       const arc = Math.sin(t * Math.PI); pos[2] += arc * (p.late - .3) * 2.2;
+      const u = smooth(0, 1, (swap - p.late * .3) / .7);
+      if (u < 1) { pos = pos.map((v, j) => mix(p.was.pos[j], v, u)); quat = mixQ(p.was.quat, quat, u); size = mix(p.was.size, size, u); pos[2] += Math.sin(u * Math.PI) * (p.late - .2) * 1.6; }
+      p.is = { pos: pos.slice(), quat, size };
       const come = 1 - Math.pow(1 - clamp((intro - p.late * .3) / .7), 4);
       if (come < 1) { pos[0] += p.from[0] * (1 - come); pos[1] += p.from[1] * (1 - come); pos[2] -= Math.abs(p.from[2]) * 2.4 * (1 - come); quat = mulQ(quat, axis(...p.spin, (1 - come) * 7)); }
       if (moving) {                                 // pushed by the pointer, pulled back by a spring
@@ -323,15 +334,15 @@ export function startScene(canvas, options = {}) {
         weave = state < 1.5 ? 1 - smooth(.25 + step * .6, .62 + step * .6, state) : clamp((state - 1.6 - step) / .42);
         const seen = smooth(0, .12, scan - pos[0]) * (1 - smooth(.75, 1, scanAt)); heat = near1 * (.15 + .75 * seen);
       }
-      if (!p.crumb) heat += near3 * (.55 + .35 * Math.sin(time * 3 + p.phase)) + burst * .8;
-      return { p, pos, quat, size: mix(A.size, B.size, t), alpha: mix(A.alpha, B.alpha, t) * clamp(come * 3), weave, heat };
+      if (!p.crumb) { heat += near3 * (.55 + .35 * Math.sin(time * 3 + p.phase)) + burst * .8; weave = Math.min(weave, 1 - clamp(glass * 1.3 - p.late * .3)); }
+      return { p, pos, quat, size, alpha: mix(A.alpha, B.alpha, t) * clamp(come * 3), weave, heat };
     }).sort((m, n) => m.pos[2] - n.pos[2]);
 
     sorted.forEach((s, i) => {
       blockData.set([...s.pos, ...s.quat, ...s.p.home, s.p.size, s.weave, s.heat, s.alpha, s.size], i * STRIDE);
       lightData.set([...s.pos, s.size * (s.p.crumb ? 2.6 : 1.5), (s.p.crumb ? .3 : .13 + s.heat * .16) * s.alpha], i * 5);
     });
-    const pulse = .5 + .5 * Math.sin(time * 1.3), power = isCube * (mix(.95, .62 + pulse * .16, whole) + burst * .8) * smooth(.45, 1, intro);
+    const pulse = .5 + .5 * Math.sin(time * 1.3), power = isCube * (mix(.95, .62 + pulse * .16, whole) + burst * .8) * smooth(.45, 1, intro) * (1 - glass * .55) * (1 - apart * .45);
     lightData.set([...core, g * (2.5 + burst), power], COUNT * 5);
 
     gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -369,7 +380,7 @@ export function startScene(canvas, options = {}) {
     const gap = now - last; draw(now);
     if (moving && gap > 26 && gap < 200) slow++; else slow = Math.max(0, slow - 1);   // fewer pixels on a machine that can't keep up
     if (slow > 40 && limit > 1) { limit = Math.max(1, limit - .5); slow = 0; resize(); }
-    if (moving || state !== goal) frame = requestAnimationFrame(loop);
+    if (moving || state !== goal || swap < 1) frame = requestAnimationFrame(loop);
   }
   const wake = () => { if (!frame && running) { last = performance.now() - 16; frame = requestAnimationFrame(loop); } };
 
@@ -381,6 +392,13 @@ export function startScene(canvas, options = {}) {
 
   return {
     go(s, y) { goal = s; scroll = y; wake(); },
+    // Straight to a state, without passing the ones between. A flash says that something came together
+    show(s, more = {}) {
+      if (s !== goal && moving && is) { was = is; pieces.forEach(p => { p.was = p.is; }); swap = 0; }
+      state = goal = s; want = { glass: more.glass ? 1 : 0, apart: more.apart ? 1 : 0 }; flash = !!more.flash;
+      wake();
+    },
+    scroll(y) { scroll = y; wake(); },
     move(on) { moving = on; if (!on) { intro = 1; pieces.forEach(p => { p.off.fill(0); p.vel.fill(0); p.twist = p.twistV = 0; }); } wake(); },
     point(x, y, here) { mouse.x = x; mouse.y = y; mouse.here = here; },
     // A press on the cube throws its pieces outwards; true when it hit

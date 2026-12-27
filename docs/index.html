@@ -16,8 +16,8 @@
 <link rel="icon" href="img/cube.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<!-- Browsers keep a file for ten minutes. After a change to site.css, site.js or scene.js, raise every "?v=" here and in site.js by one. -->
-<link rel="stylesheet" href="css/site.css?v=3">
+<!-- Browsers keep a file for ten minutes. After a change to site.css, site.js or scene.js, raise every "?v=" in docs by one (docs/README.md says how). -->
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
@@ -27,10 +27,12 @@
 
 <header class="bar glass">
   <a class="home" href="#top"><img src="img/cube.svg" alt="" width="28" height="28"><span>Vilt</span></a>
-  <nav aria-label="Sections">
-    <a href="#how">How it works</a>
+  <nav aria-label="Site">
+    <a class="far" href="#how">How it works</a>
     <a href="#play">Play</a>
-    <a href="#status">Status</a>
+    <a class="far" href="#status">Status</a>
+    <a href="mods/">Mods</a>
+    <a href="wiki/">Wiki</a>
   </nav>
   <button id="motion" class="icon" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="run" d="M4 1h2v2h2v2h2v2h2v2h-2v2H8v2H6v2H4z"/></svg>
@@ -43,9 +45,9 @@
     <p>Vilt is a fork of Kilt for Minecraft 1.21.1. It prepares NeoForge mods while the game loads, so they can run beside your Fabric mods.</p>
     <div class="row">
       <a class="btn solid" href="#how">See how it works</a>
-      <a class="btn" href="#play">What it needs</a>
+      <a class="btn" href="mods/">Find a mod</a>
     </div>
-    <p class="note">Experimental, with no download yet.</p>
+    <p class="note">Experimental, with no download yet. <a href="wiki/#install">The wiki shows how to set it up.</a></p>
   </section>
 
   <section class="how" id="how" aria-labelledby="how-title">
@@ -109,7 +111,7 @@
       <div class="card glass folder">
         <h3>In the <code>mods</code> folder</h3>
         <ul>
-          <li><img src="img/cube.svg" alt="" width="36" height="36"><div><a href="https://github.com/EladBG-code/Vilt#build">Vilt</a><span>No download yet, build it from the source</span></div></li>
+          <li><img src="img/cube.svg" alt="" width="36" height="36"><div><a href="wiki/#build">Vilt</a><span>No download yet, build it from the source</span></div></li>
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-api">Fabric API</a><span>0.116.14+1.21.1 or newer</span></div></li>
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-language-kotlin">Fabric Language Kotlin</a><span>1.13.12+kotlin.2.4.0 or newer</span></div></li>
           <li><i class="slot clear"></i><div><strong>Your NeoForge mods</strong><span>Their files for NeoForge 1.21.1</span></div></li>
@@ -129,47 +131,29 @@
           <li><span>JEI</span><span>19.52.0.424</span></li>
         </ul>
       </div>
-      <div class="card glass wide">
-        <h3>Tried so far</h3>
-        <p>NeoForge mods that were tried with Vilt on <time datetime="2026-12-25">25/12/2026</time>. A mod that is not in the list may run or break.</p>
-        <table class="tried">
-          <thead><tr><th scope="col">Mod</th><th scope="col">On a server</th><th scope="col">In the game</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Iron Furnaces <span>4.3.2</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium, Iris and Jade</td></tr>
-            <tr><th scope="row">Farmer’s Delight <span>1.3.4</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium, Iris and Jade</td></tr>
-            <tr><th scope="row">FramedBlocks <span>10.6.3</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium, Iris and Jade</td></tr>
-            <tr><th scope="row">Applied Energistics 2 <span>19.2.20</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium</td></tr>
-            <tr><th scope="row">Create <span>6.0.10</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium and Flywheel</td></tr>
-            <tr><th scope="row">Quark <span>4.1-490</span></th><td data-on="Server" class="ran">Ran</td><td data-on="Game" class="ran">Ran beside Sodium</td></tr>
-          </tbody>
-        </table>
+      <div class="card glass wide seek">
+        <h3>Does your mod run?</h3>
+        <p>Look up how it went when it was tried with Vilt.</p>
+        <form class="field" action="mods/" role="search">
+          <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h2v1h-2zM2 11h2v1h-2zM9 11h4v1h-4zM4 12h5v1h-5zM11 12h3v1h-3zM12 13h3v1h-3zM13 14h3v1h-3zM14 15h2v1h-2z"/></svg>
+          <label class="hush" for="q">Name of the mod</label>
+          <input id="q" name="q" type="search" placeholder="Name of a mod" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <button class="btn solid">Look it up</button>
+        </form>
+        <ul class="tags">
+          <li><a href="mods/?q=Create">Create</a></li><li><a href="mods/?q=Applied+Energistics+2">Applied Energistics 2</a></li><li><a href="mods/?q=Quark">Quark</a></li><li><a href="mods/?q=Sodium">Sodium</a></li><li><a href="mods/?q=Iris">Iris</a></li><li class="every"><a href="mods/">Every mod that was tried</a></li>
+        </ul>
       </div>
-      <div class="card glass wide">
-        <h3>When a mod will not load</h3>
-        <div class="split">
-          <div>
-            <p><code>config/kilt_overrides.json</code> switches a NeoForge mod off, or loosens what it asks for.</p>
-            <div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>{
-  "force_disabled_mods": ["some_mod"],
-  "dependency_overrides": {
-    "another_mod": {
-      "a_library": {
-        "version": "[1.0,)",
-        "type": "optional"
-      }
-    }
-  }
-}</code></pre></div>
-          </div>
-          <div>
-            <p>Java arguments go in the launcher’s profile.</p>
-            <dl>
-              <dt><code>-Dkilt.forceRemap=true</code></dt><dd>Prepares every NeoForge mod again at each start.</dd>
-              <dt><code>-Dkilt.disableCoreMods=true</code></dt><dd>Leaves out the mods’ core mods.</dd>
-              <dt><code>-Dkilt.disableSystemExit=true</code></dt><dd>Keeps the game open when a mod tries to close it because it found Kilt.</dd>
-            </dl>
-          </div>
-        </div>
+      <div class="card glass wide guide">
+        <h3>Step by step, in the wiki</h3>
+        <ul>
+          <li><a href="wiki/#install"><b>Install Vilt</b><span>From an empty profile to the title screen</span></a></li>
+          <li><a href="wiki/#add"><b>Add NeoForge mods</b><span>Which file to take, and what else it needs</span></a></li>
+          <li><a href="wiki/#server"><b>Run a server</b><span>The same jar works on a dedicated server</span></a></li>
+          <li><a href="wiki/#stops"><b>The game does not start</b><span>What the message means and what to do</span></a></li>
+          <li><a href="wiki/#overrides"><b>Switch a mod off or loosen it</b><span>The file kilt_overrides.json</span></a></li>
+          <li><a href="wiki/#arguments"><b>Java arguments</b><span>Switches for when the game starts</span></a></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -199,6 +183,6 @@
     <p>Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft.</p>
   </div>
 </footer>
-<script type="module" src="js/site.js?v=3"></script>
+<script type="module" src="js/site.js?v=4"></script>
 </body>
 </html>
