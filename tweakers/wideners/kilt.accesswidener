@@ -68,7 +68,7 @@ accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEnti
 accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity litDuration I
 
 accessible method net/minecraft/world/item/BrushItem$DustParticlesDelta <init> (DDD)V
-accessible method net/minecraft/data/HashCache$ProviderCacheBuilder <init> (Ljava/lang/String;)V
+accessible method net/minecraft/data/HashCache$ProviderCacheBuilder <init> (Ljava/lang/String;Ljava/util/concurrent/ConcurrentMap;)V
 accessible method net/minecraft/client/renderer/texture/Stitcher$Holder <init> (Lnet/minecraft/client/renderer/texture/Stitcher$Entry;II)V
 accessible method net/minecraft/server/MinecraftServer doRunTask (Lnet/minecraft/server/TickTask;)V
 accessible method net/minecraft/server/level/ServerChunkCache$MainThreadExecutor pollTask ()Z

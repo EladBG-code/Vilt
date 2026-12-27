@@ -1,5 +1,6 @@
 package xyz.bluspring.kilt.injections.client.gui;
 
+import com.mojang.datafixers.util.Either;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -28,6 +29,10 @@ public interface GuiGraphicsInjection {
 
     default void renderComponentTooltip(Font font, List<? extends FormattedText> tooltips, int mouseX, int mouseY, ItemStack stack) {
         throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "renderComponentTooltip");
+    }
+
+    default void renderComponentTooltipFromElements(Font font, List<Either<FormattedText, TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack) {
+        throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "renderComponentTooltipFromElements");
     }
 
     default void renderTooltip(Font font, List<Component> textComponents, Optional<TooltipComponent> tooltipComponent, ItemStack stack, int mouseX, int mouseY) {

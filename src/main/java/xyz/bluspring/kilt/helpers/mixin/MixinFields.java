@@ -30,6 +30,7 @@ final class MixinFields {
     private static final Field END = field(Target.class, "end");
     private static final Field METHODS = field(ClassInfo.class, "methods");
     private static final Field INITIALISERS = field(ClassInfo.class, "initialisers");
+    private static final Field MIXINS = field(ClassInfo.class, "mixins");
     private static final Field LOCALS = field(Locals.class, "calculatedLocalVariables");
 
     private MixinFields() {
@@ -38,6 +39,11 @@ final class MixinFields {
     /** The mixins that change a class, in the order in which they are applied. */
     static SortedSet<IMixinInfo> mixins(ITargetClassContext context) {
         return get(field(context.getClass(), "mixins"), context);
+    }
+
+    /** The mixins that have a class for their target, before any of them is applied. */
+    static Set<IMixinInfo> mixins(ClassInfo info) {
+        return get(MIXINS, info);
     }
 
     /** A mixin has to be out of every sorted set while this changes. */

@@ -61,6 +61,7 @@
     "compat.forge.zerocore.ClientProxyMixin",
     "compat.modmenu.FabricIconHandlerMixin",
     "compat.modmenu.ModMenuMixin",
+    "compat.porting_lib.AbstractMinecartMixin",
     "compat.porting_lib.BlockEntityMixin",
     "compat.porting_lib.EntityMixin",
     "compat.porting_lib.FluidTypeMixin",
@@ -119,9 +120,12 @@
     "ScreenAccessor",
     "ScreenEffectRendererAccessor",
     "SheetsAccessor",
+    "client.color.BlockColorsAccessor",
+    "client.color.ItemColorsAccessor",
     "client.gui.components.ButtonBuilderAccessor",
     "client.gui.components.DebugScreenOverlayMixin",
     "client.gui.screens.inventory.AbstractContainerScreenAccessor",
+    "client.particle.ParticleEngineAccessor",
     "client.renderer.block.model.ItemOverridesAccessor",
     "client.renderer.item.ItemPropertiesAccessor",
     "client.sounds.ChannelAccessHandleMixin",
@@ -145,8 +149,12 @@
     "debug.PoseStackMixin",
     "workarounds.fix_bundle_noop.ClientPacketListenerMixin",
     "workarounds.method_remap_workaround.ClientCommonPacketListenerImplMixin",
+    "workarounds.models_after_client_setup.ClientModLoaderMixin",
+    "workarounds.models_after_client_setup.ModelManagerMixin",
     "workarounds.named_draw_layers.LayeredDrawMixin",
-    "workarounds.opengl_bump.WindowMixin"
+    "workarounds.opengl_bump.WindowMixin",
+    "workarounds.own_name.BrandingControlMixin",
+    "workarounds.own_name.ClientModLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

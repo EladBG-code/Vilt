@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mixin
 
 import com.bawnorton.mixinsquared.adjuster.tools.AdjustableAnnotationNode
@@ -68,11 +69,6 @@ class KiltAnnotationAdjuster : MixinAnnotationAdjuster {
                 }.withRemap { true }
                 at
             }
-        }
-
-        // LittleTiles is exploding because of Fabric mixin stuff
-        if (mixinClassName == "team.creative.littletiles.mixin.common.entity.EntityMixin") {
-            return null
         }
 
         return annotationNode

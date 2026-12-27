@@ -11,6 +11,7 @@
     "architectury.FluidStackHooksForgeMixin",
     "architectury.FluidStackMixin",
     "architectury.PlatformMixin",
+    "architectury.RegistrarBuilderWrapperMixin",
     "architectury.RegistrarManagerImplMixin",
     "architectury.RegistryProviderImplMixin",
     "architectury.SpawnPlacementsRegistryImplMixin",
@@ -20,6 +21,7 @@
     "cctweaked.ComputerCraftMixin",
     "cctweaked.PlatformHelperImplMixin",
     "emi.EmiAgnosFabricMixin",
+    "emi.EmiAgnosMixin",
     "everycompat.EveryCompatForgeMixin",
     "explorers_compass.ExplorersCompassMixin",
     "geckolib.GeckoLibClientMixin",
@@ -64,6 +66,7 @@
     "wthit.WailaMixin"
   ],
   "client": [
+    "accessories_stencil.PostEffectBufferMixin",
     "amecs_key_modifiers.AmecsKeyModifiersApiMixin",
     "amecs_key_modifiers.KeyMappingMixin",
     "amecsapi.KeyBindingUtilsMixin",

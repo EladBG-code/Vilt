@@ -20,6 +20,10 @@ import java.util.*
 
 // Remaps all mixins and their associated refmaps
 object MixinRemapper {
+    /** An argument of an `@At` that names a class: what `NEW` or `CONSTANT` looks for. */
+    private val CLASS_ARGUMENT = Regex("(class|classValue)=(.+)")
+
+    private const val DEFINITION = "Lcom/llamalad7/mixinextras/expression/Definition;"
     private val targetClassNodeCache = Collections.synchronizedMap<String, ClassNode>(mutableMapOf())
 
     fun remapMixinAnnotation(
@@ -93,8 +97,12 @@ object MixinRemapper {
                 mixinMapping[value] = mapped.replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
             } else {
-                values["value"] = remapTargetString(value, classTargets, remapper).replaceAfter(":", "").removeSuffix(":")
+                fun nameIn(targets: Collection<String>) = remapTargetString(value, targets, remapper).replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
+
+                // What has one name in Mojang's names can have another in each of the mixin's targets.
+                val names = classTargets.map { target -> nameIn(listOf(target)) }.distinct()
+                values["value"] = if (names.size > 1) "@Vilt:OneOf(${names.joinToString(",")})" else nameIn(classTargets)
                 annotationNode.values = MixinHelpers.mapToAnnotationValues(values)
             }
 
@@ -130,13 +138,25 @@ object MixinRemapper {
             }
         }
 
+        // What a name in an expression of MixinExtras stands for. That is anything the code uses, as in an `@At`, and not the method to change.
+        if (annotationNode.desc == DEFINITION) {
+            for (key in listOf("method", "field")) {
+                val members = values[key] as? List<*> ?: continue
+                values[key] = members.map { tryRemapMixinRefmap(it as String) }
+            }
+
+            annotationNode.values = MixinHelpers.mapToAnnotationValues(values)
+            return annotationNode
+        }
+
         // We cannot search for mixin annotations specifically, because there's a chance
         // we might miss custom annotations.
         // Usually this can be a good indicator of a mixin annotation.
         if (values.containsKey("method")) {
             val methodValue = values["method"]!!
 
-            fun remapMethodTarget(methodValue: String): Collection<String> {
+            fun remapMethodTarget(selector: String): Collection<String> {
+                val methodValue = findLambda(selector, classTargets, remapper)
                 val severalMethods = SEVERAL_METHODS.matchEntire(methodValue.replace(" ", ""))
                 if (severalMethods != null) {
                     val (owner, name, count, descriptor) = severalMethods.destructured
@@ -182,26 +202,16 @@ object MixinRemapper {
                 }
             }
 
-            if (atValues.contains("args")) {
-                val argsList = atValues["args"]!!
-                val argPairs = when (argsList) {
-                    is Array<*> if argsList.isArrayOf<String>() -> {
-                        argsList.map { (it as String).split("=") }
-                    }
-
-                    is List<*> -> {
-                        argsList.map { (it as String).split("=") }.toMutableList()
-                    }
-
-                    else -> null
-                }?.associate { it.first() to it[1] }?.toMutableMap()
-
-                if (argPairs != null) {
-                    if (argPairs.contains("classValue")) {
-                        argPairs["classValue"] = tryRemapMixinRefmap(argPairs["classValue"]!!)
-                    }
-
-                    atValues["args"] = argPairs.map { "${it.key}=${it.value}" }
+            val args = when (val args = atValues["args"]) {
+                is Array<*> -> args.asList()
+                is List<*> -> args
+                else -> emptyList()
+            }
+            if (args.isNotEmpty()) {
+                atValues["args"] = args.map { arg ->
+                    val (key, value) = CLASS_ARGUMENT.matchEntire(arg as String)?.destructured ?: return@map arg
+                    // Mixin takes these as they are, and doesn't always look them up in the mod's refmap.
+                    "$key=${remapTargetString(value.replace('.', '/'), classTargets, remapper)}"
                 }
             }
 
@@ -457,6 +467,10 @@ object MixinRemapper {
 
         val owners = if (className.isBlank()) classTargets else listOf(className)
 
+        // The mixin's own target can have a member of that name too, and it may have a new name in the running game. If it is said whose member is meant,
+        // and that is one of Java's classes or RenderSystem, whose names stay, it is something else.
+        val otherOwners = if (className.isBlank() || lacksMember(className, member, descriptor, isField, remapper)) classTargets else emptyList()
+
         // Vilt has a few of NeoForge's methods under a name of its own.
         if (!isField) {
             for (owner in owners) {
@@ -475,7 +489,7 @@ object MixinRemapper {
                     return "$mappedClassDescriptor$mapped:$mappedDescriptor".breakpoint()
             }
 
-            for (target in classTargets) {
+            for (target in otherOwners) {
                 val mapped = remapper.mapFieldName(target, member, descriptor)
                 // If we found a target that actually remaps, we can safely assume it works correctly.
                 if (mapped != member)
@@ -502,7 +516,7 @@ object MixinRemapper {
                     return "$mappedClassDescriptor$mapped$mappedDescriptor".breakpoint()
             }
 
-            for (target in classTargets) {
+            for (target in otherOwners) {
                 val mapped = remapper.mapMethodName(target, member, descriptor)
                 // If we found a target that actually remaps, we can safely assume it works correctly.
                 if (mapped != member)
@@ -632,9 +646,41 @@ object MixinRemapper {
         }.distinct().ifEmpty { everything }
     }
 
+    /** A lambda, the way the compiler names it: `lambda$` with the method it stands in and its number in the class. */
+    private val LAMBDA = Regex("(lambda\\$[^(]+\\$)\\d+")
+
+    /**
+     * Vilt builds NeoForge's own classes itself, and some of them with a change, so a lambda can have another number there than in NeoForge's jar.
+     * If the method it stands in has only one, that is the one a mixin means.
+     */
+    private fun findLambda(selector: String, classTargets: Collection<String>, remapper: KiltEnhancedRemapper): String {
+        val lambda = LAMBDA.find(selector) ?: return selector
+        if (classTargets.none { it.startsWith("net/neoforged/") })
+            return selector
+
+        val lambdas = getAllTargetClassNodes(remapper, classTargets).flatMap { it.methods }.map { it.name }
+        if (lambda.value in lambdas)
+            return selector
+
+        val base = lambda.groupValues[1]
+        val sameBase = lambdas.filter { it.startsWith(base) && LAMBDA.matches(it) }
+        return if (sameBase.size == 1) selector.replace(lambda.value, sameBase.single()) else selector
+    }
+
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
     fun findMethods(className: String, name: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
         return getAllTargetClassNodes(remapper, listOf(className)).flatMap { it.methods }.filter { it.name == name }
+    }
+
+    /** Whether a class is known, and neither it nor what it extends has such a member. */
+    private fun lacksMember(className: String, member: String, descriptor: String, isField: Boolean, remapper: KiltEnhancedRemapper): Boolean {
+        val owners = remapper.getClassHierarchy(className)
+        return owners.isNotEmpty() && owners.none { owner ->
+            if (isField)
+                owner.fields.any { it.name == member && it.descriptor == descriptor }
+            else
+                owner.methods.any { it.name == member && it.descriptor == descriptor }
+        }
     }
 
     /**

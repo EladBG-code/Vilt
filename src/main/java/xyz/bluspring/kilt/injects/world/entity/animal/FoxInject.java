@@ -1,11 +1,15 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.animal;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -13,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
@@ -30,7 +35,22 @@ public abstract class FoxInject extends Animal {
         super(entityType, level);
     }
 
-    // TODO: How do we go about the dropEquipment patch?
+    // What a fox holds in its mouth is part of its equipment, so that LivingDropsEvent knows of it.
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+
+        var item = this.getItemBySlot(EquipmentSlot.MAINHAND);
+        if (!item.isEmpty()) {
+            this.spawnAtLocation(item);
+            this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        }
+    }
+
+    @WrapOperation(method = "dropAllDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/animal/Fox;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack kilt$dropWithEquipment(Fox instance, EquipmentSlot slot, Operation<ItemStack> original) {
+        return ItemStack.EMPTY;
+    }
 
     @Mixin(targets = "net.minecraft.world.entity.animal.Fox$FoxBreedGoal")
     public abstract static class FoxBreedGoalInject extends BreedGoal {
