@@ -58,9 +58,11 @@ public final class RecompiledLocals {
 
     /**
      * The classes NeoForge recompiles, and by method (its name and descriptor) the types whose locals stand in another
-     * order there. All in Mojang's names.
+     * order there, or with a minus before them the types that have no locals there. All in Mojang's names.
      */
     private static final Map<String, Map<String, Set<String>>> CLASSES = readClasses();
+
+    private static final String REMOVED = "-";
 
     private RecompiledLocals() {
     }
@@ -101,12 +103,15 @@ public final class RecompiledLocals {
             return plain;
 
         try {
+            Set<String> types = changedTypes(methods, owner, method);
+            hideRemovedLocals(plain, method, types);
             LocalVariableNode[] recompiled = findRecompiled(owner, method, node);
             if (recompiled == null)
                 return plain;
             LateInjectors.hideNewLocals(owner, method, recompiled);
+            hideRemovedLocals(recompiled, method, types);
 
-            LocalVariableNode[] merged = merge(plain, recompiled, method, reorderedTypes(methods, owner, method));
+            LocalVariableNode[] merged = merge(plain, recompiled, method, types);
             if (LOGGER.isDebugEnabled() && !describe(plain).equals(describe(merged)))
                 LOGGER.debug("{}.{}{} at instruction {}: {} instead of {}", owner.name, method.name, method.desc,
                     method.instructions.indexOf(node), describe(merged), describe(plain));
@@ -118,16 +123,26 @@ public final class RecompiledLocals {
         }
     }
 
-    /** The types whose locals {@link #merge} has to leave alone, in the names the game runs with. */
-    private static Set<String> reorderedTypes(Map<String, Set<String>> methods, ClassNode owner, MethodNode method) {
+    /** The types that the table has for a method, in the names the game runs with. */
+    private static Set<String> changedTypes(Map<String, Set<String>> methods, ClassNode owner, MethodNode method) {
         if (methods.isEmpty())
             return Set.of();
 
         String descriptor = KiltRemapper.INSTANCE.remapDescriptor(method.desc, true);
         Set<String> types = new HashSet<>();
-        for (String type : methods.getOrDefault(mojangName(owner, method) + descriptor, Set.of()))
-            types.add(KiltRemapper.INSTANCE.remapDescriptor(type));
+        for (String type : methods.getOrDefault(mojangName(owner, method) + descriptor, Set.of())) {
+            boolean isRemoved = type.startsWith(REMOVED);
+            types.add((isRemoved ? REMOVED : "") + KiltRemapper.INSTANCE.remapDescriptor(isRemoved ? type.substring(1) : type));
+        }
         return types;
+    }
+
+    /** Takes out the locals that NeoForge's patch removed. A mixin that takes the locals in a row would get them for others. */
+    private static void hideRemovedLocals(LocalVariableNode[] locals, MethodNode method, Set<String> types) {
+        for (int slot = Bytecode.getFirstNonArgLocalIndex(method); slot < locals.length; slot++) {
+            if (locals[slot] != null && types.contains(REMOVED + locals[slot].desc) && method.localVariables.contains(locals[slot]))
+                locals[slot] = null;
+        }
     }
 
     /** The name that Mojang gave a method of the game. */
