@@ -901,6 +901,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
                 if (major > glMajor) {
                     glMajor = major
+                    glMinor = minor
                 } else if (major == glMajor && minor > glMinor) {
                     glMinor = minor
                 }
