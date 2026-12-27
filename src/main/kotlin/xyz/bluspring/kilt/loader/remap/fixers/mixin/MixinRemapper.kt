@@ -136,44 +136,25 @@ object MixinRemapper {
             val methodValue = values["method"]!!
 
             fun remapMethodTarget(methodValue: String): Collection<String> {
-                if (methodValue.contains("*")) { // Need to remap wildcards
-                    if (methodValue == "*")
-                        return listOf("*")
-
-                    val split = methodValue.split("*")
-                    if (split.size == 1 && methodValue.startsWith("*")) {
-                        return listOf(tryRemapMixinRefmap(split[0], false))
-                    } else {
-                        val targets = mutableSetOf<String>()
-
-                        for (classTarget in classTargets) {
-                            val possible = KiltRemapper.mojMappedMethods.filter { it.value.contains(classTarget) && it.key.startsWith(split[0]) }
-                                .mapValues { it.value.getValue(classTarget) }
-                                .values
-                                .flatten()
-
-                            for ((methodName, methodDesc) in possible) {
-                                targets.add("$methodName$methodDesc")
-                            }
-                        }
-
-                        return targets.toList()
-                    }
-                } else {
-                    if (classTargets.size > 1 && !methodValue.startsWith("@") && !mixinMapping.contains(methodValue)) {
-                        // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
-                        // passes over those that a target doesn't have.
-                        val names = classTargets
-                            .filter { target -> findMethods(target, MixinHelpers.findMemberData(methodValue).member, remapper).isNotEmpty() }
-                            .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
-                            .distinct()
-
-                        if (names.size > 1)
-                            return names
-                    }
-
-                    return listOf(tryRemapMixinRefmap(methodValue, false))
+                val severalMethods = SEVERAL_METHODS.matchEntire(methodValue.replace(" ", ""))
+                if (severalMethods != null) {
+                    val (owner, name, count, descriptor) = severalMethods.destructured
+                    return remapSeveralMethods(owner, name, count, descriptor, classTargets, remapper)
                 }
+
+                if (classTargets.size > 1 && !methodValue.startsWith("@") && !mixinMapping.contains(methodValue)) {
+                    // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
+                    // passes over those that a target doesn't have.
+                    val names = classTargets
+                        .filter { target -> findMethods(target, MixinHelpers.findMemberData(methodValue).member, remapper).isNotEmpty() }
+                        .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
+                        .distinct()
+
+                    if (names.size > 1)
+                        return names
+                }
+
+                return listOf(tryRemapMixinRefmap(methodValue, false))
             }
 
             if (methodValue is String) {
@@ -682,6 +663,32 @@ object MixinRemapper {
 
     private fun String.breakpoint(): String {
         return this
+    }
+
+    /** A name with a count, the way Mixin reads it: `tick*`, `tick+` or `tick{2}`, with or without the class before it and the descriptor after. */
+    private val SEVERAL_METHODS = Regex("(L[^;]+;)?([^*+{(;.]*)(\\*|\\+|\\{[^}]*})(\\(.*)?")
+
+    /**
+     * With a count, a name stands for all the methods of a class that are called exactly that. In the running game each of them can have a name of
+     * its own, so they are written out one by one.
+     */
+    private fun remapSeveralMethods(
+        owner: String, name: String, count: String, descriptor: String,
+        classTargets: Collection<String>, remapper: KiltEnhancedRemapper
+    ): List<String> {
+        val mappedOwner = KiltRemapper.remapDescriptor(owner)
+        val everything = listOf("$mappedOwner$name$count${KiltRemapper.remapDescriptor(descriptor)}")
+
+        // `*` alone is every method, and constructors have the same name everywhere.
+        if (name.isEmpty() || name.startsWith("<"))
+            return everything
+
+        // Each keeps a `*`, because with a count Mixin leaves out the static methods if the handler isn't one.
+        return classTargets.flatMap { target ->
+            findMethods(target, name, remapper)
+                .filter { descriptor.isEmpty() || it.desc == descriptor }
+                .map { "$mappedOwner${remapper.mapMethodName(target, name, it.desc)}*${remapper.mapMethodDesc(it.desc)}" }
+        }.distinct().ifEmpty { everything }
     }
 
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
