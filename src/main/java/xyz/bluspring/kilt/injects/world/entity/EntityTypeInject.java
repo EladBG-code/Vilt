@@ -1,11 +1,17 @@
 // TRACKED HASH: 285b05db3877c1ccdd76c7704e1de0c69adff005
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
+import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Intrinsic;
@@ -15,6 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.world.entity.EntityTypeInjection;
 
 import java.util.function.Predicate;
@@ -32,6 +39,16 @@ public abstract class EntityTypeInject<T extends Entity> implements EntityTypeIn
     @Unique private Predicate<EntityType<?>> trackDeltasSupplier;
     @Unique private ToIntFunction<EntityType<?>> trackingRangeSupplier;
     @Unique private ToIntFunction<EntityType<?>> updateIntervalSupplier;
+
+    public EntityTypeInject(EntityType.EntityFactory<T> factory, MobCategory category, boolean serialize, boolean summon, boolean fireImmune, boolean canSpawnFarFromPlayer, ImmutableSet<Block> immuneTo, EntityDimensions dimensions, float spawnDimensionsScale, int clientTrackingRange, int updateInterval, FeatureFlagSet requiredFeatures) {}
+
+    @CreateInitializer
+    public EntityTypeInject(EntityType.EntityFactory<T> factory, MobCategory category, boolean serialize, boolean summon, boolean fireImmune, boolean canSpawnFarFromPlayer, ImmutableSet<Block> immuneTo, EntityDimensions dimensions, float spawnDimensionsScale, int clientTrackingRange, int updateInterval, FeatureFlagSet requiredFeatures, Predicate<EntityType<?>> trackDeltasSupplier, ToIntFunction<EntityType<?>> trackingRangeSupplier, ToIntFunction<EntityType<?>> updateIntervalSupplier) {
+        this(factory, category, serialize, summon, fireImmune, canSpawnFarFromPlayer, immuneTo, dimensions, spawnDimensionsScale, clientTrackingRange, updateInterval, requiredFeatures);
+        this.trackDeltasSupplier = trackDeltasSupplier;
+        this.trackingRangeSupplier = trackingRangeSupplier;
+        this.updateIntervalSupplier = updateIntervalSupplier;
+    }
 
     @Override
     public void kilt$setVelocityUpdateSupplier(Predicate<EntityType<?>> supplier) {
@@ -80,7 +97,7 @@ public abstract class EntityTypeInject<T extends Entity> implements EntityTypeIn
         return this.updateInterval;
     }
 
-    private boolean defaultVelocitySupplier() {
+    private boolean defaultTrackDeltasSupplier() {
         var self = (EntityType<?>) (Object) this;
         return self != EntityType.PLAYER && self != EntityType.LLAMA_SPIT && self != EntityType.WITHER && self != EntityType.BAT && self != EntityType.ITEM_FRAME && self != EntityType.GLOW_ITEM_FRAME && self != EntityType.LEASH_KNOT && self != EntityType.PAINTING && self != EntityType.END_CRYSTAL && self != EntityType.EVOKER_FANGS;
     }
