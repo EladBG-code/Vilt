@@ -186,50 +186,37 @@ object KiltRemapper {
 
         // Magical field references that are required because otherwise the remapper will deadlock
         val mojIntermediaryMapping = devMojIntermediaryMapping
-        val forceProductionRemap = forceProductionRemap
         val mappingResolver = mappingResolver
+        val isNamedOtherwise = !forceProductionRemap && mappingResolver.currentRuntimeNamespace != "intermediary"
         val mojMappedFields = mojMappedFields
         val mojMappedMethods = mojMappedMethods
 
-        runBlocking {
-            launch(Dispatchers.IO) {
-                mojIntermediaryMapping.classes.asFlow().concurrent().collect {
-                    it.fields.asFlow().concurrent().collect { f ->
-                        val map = mojMappedFields.getOrPut(f.original) {
-                            Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
-                        }
-                        val mapped = if (!forceProductionRemap)
-                            mappingResolver.mapFieldName(
-                                "intermediary",
-                                it.mapped.replace("/", "."),
-                                f.mapped,
-                                f.mappedDescriptor
-                            )
-                        else
-                            f.mapped
+        // One after another, because two methods of a class that have the same name go into one set, and the set can lose one of them if both are put in
+        // at the same moment.
+        for (type in mojIntermediaryMapping.classes) {
+            val owner = type.mapped.replace("/", ".")
 
-                        map[f.parent.original] = mapped
-                    }
+            for (field in type.fields) {
+                val mapped = if (isNamedOtherwise)
+                    mappingResolver.mapFieldName("intermediary", owner, field.mapped, field.mappedDescriptor)
+                else
+                    field.mapped
 
-                    it.methods.asFlow().concurrent().collect { f ->
-                        val map = mojMappedMethods.getOrPut(f.original) {
-                            Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
-                        }
-                        val mapped = if (!forceProductionRemap)
-                            mappingResolver.mapMethodName(
-                                "intermediary",
-                                it.mapped.replace("/", "."),
-                                f.mapped,
-                                f.mappedDescriptor
-                            )
-                        else
-                            f.mapped
+                mojMappedFields.getOrPut(field.original) {
+                    Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
+                }[type.original] = mapped
+            }
 
-                        map.computeIfAbsent(f.parent.original) { mutableSetOf() }
-                            .add(mapped to f.mappedDescriptor)
-                    }
-                }
-            }.join()
+            for (method in type.methods) {
+                val mapped = if (isNamedOtherwise)
+                    mappingResolver.mapMethodName("intermediary", owner, method.mapped, method.mappedDescriptor)
+                else
+                    method.mapped
+
+                mojMappedMethods.getOrPut(method.original) {
+                    Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
+                }.getOrPut(type.original) { mutableSetOf() }.add(mapped to method.mappedDescriptor)
+            }
         }
     }
 
