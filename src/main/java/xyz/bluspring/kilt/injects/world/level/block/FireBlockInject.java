@@ -4,7 +4,6 @@ package xyz.bluspring.kilt.injects.world.level.block;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import it.unimi.dsi.fastutil.objects.Reference2BooleanLinkedOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,8 +37,6 @@ public abstract class FireBlockInject extends BaseFireBlock implements FireBlock
     @Shadow protected abstract int getBurnOdds(BlockState state);
 
     private final ThreadLocal<Direction> kilt$face = new ThreadLocal<>();
-    @Unique private static final Reference2BooleanLinkedOpenHashMap<Class<? extends Block>> kilt$cachedFlammabilityOverride = new Reference2BooleanLinkedOpenHashMap<>();
-    @Unique private static final Reference2BooleanLinkedOpenHashMap<Class<? extends Block>> kilt$cachedFireEventOverride = new Reference2BooleanLinkedOpenHashMap<>();
 
     public FireBlockInject(Properties properties, float fireDamage) {
         super(properties, fireDamage);
@@ -46,22 +44,31 @@ public abstract class FireBlockInject extends BaseFireBlock implements FireBlock
 
     @WrapOperation(method = "getStateForPlacement(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;canBurn(Lnet/minecraft/world/level/block/state/BlockState;)Z", ordinal = 0))
     private boolean kilt$checkCanCatchFire(FireBlock instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos) {
-        return original.call(instance, state) || instance.canCatchFire(level, pos, Direction.UP);
+        return kilt$asksBlock(instance, state) ? instance.canCatchFire(level, pos.below(), Direction.UP) : original.call(instance, state);
     }
 
     @WrapOperation(method = "getStateForPlacement(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;canBurn(Lnet/minecraft/world/level/block/state/BlockState;)Z", ordinal = 1))
     private boolean kilt$checkCanCatchFire(FireBlock instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos, @Local Direction direction) {
-        return original.call(instance, state) || instance.canCatchFire(level, pos.relative(direction), direction.getOpposite());
+        return kilt$asksBlock(instance, state) ? instance.canCatchFire(level, pos.relative(direction), direction.getOpposite()) : original.call(instance, state);
+    }
+
+    @WrapOperation(method = "isValidFireLocation", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;canBurn(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
+    private boolean kilt$checkCanCatchFireNearby(FireBlock instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true) BlockPos pos, @Local Direction direction) {
+        return kilt$asksBlock(instance, state) ? instance.canCatchFire(level, pos.relative(direction), direction.getOpposite()) : original.call(instance, state);
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))
     private boolean kilt$checkIsFireSource(BlockState instance, TagKey<Block> tagKey, Operation<Boolean> original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos) {
-        return original.call(instance, tagKey) || instance.isFireSource(level, pos, Direction.UP);
+        if (KiltHelper.INSTANCE.hasMethodOverride(instance.getBlock().getClass(), IBlockExtension.class, "isFireSource", BlockState.class, LevelReader.class, BlockPos.class, Direction.class)) {
+            return instance.isFireSource(level, pos.below(), Direction.UP);
+        }
+
+        return original.call(instance, tagKey);
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;canBurn(Lnet/minecraft/world/level/block/state/BlockState;)Z", ordinal = 0))
     private boolean kilt$checkCanCatchFireTick(FireBlock instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos) {
-        return original.call(instance, state) || instance.canCatchFire(level, pos.below(), Direction.UP);
+        return kilt$asksBlock(instance, state) ? instance.canCatchFire(level, pos.below(), Direction.UP) : original.call(instance, state);
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;checkBurnOut(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;ILnet/minecraft/util/RandomSource;I)V"))
@@ -118,7 +125,15 @@ public abstract class FireBlockInject extends BaseFireBlock implements FireBlock
 
     @Unique
     private static boolean kilt$hasOwnFlammability(Block block) {
-        return kilt$cachedFlammabilityOverride.computeIfAbsent(block.getClass(), type -> KiltHelper.INSTANCE.hasMethodOverride((Class<?>) type, Block.class, "getFlammability", BlockState.class, BlockGetter.class, BlockPos.class, Direction.class));
+        return KiltHelper.INSTANCE.hasMethodOverride(block.getClass(), IBlockExtension.class, "getFlammability", BlockState.class, BlockGetter.class, BlockPos.class, Direction.class);
+    }
+
+    /** NeoForge always asks the block. Minecraft goes by the list of the fire itself, which is right for every block without a word of its own. */
+    @Unique
+    private static boolean kilt$asksBlock(FireBlock fire, BlockState state) {
+        return kilt$hasOwnFlammability(state.getBlock())
+            || KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "isFlammable", BlockState.class, BlockGetter.class, BlockPos.class, Direction.class)
+            || KiltHelper.INSTANCE.hasMethodOverride(fire.getClass(), FireBlock.class, "canCatchFire", BlockGetter.class, BlockPos.class, Direction.class);
     }
 
     @WrapOperation(method = "checkBurnOut", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;"))
@@ -128,7 +143,7 @@ public abstract class FireBlockInject extends BaseFireBlock implements FireBlock
         if (block == null)
             return null;
 
-        if (kilt$cachedFireEventOverride.computeIfAbsent(block.getClass(), $ -> KiltHelper.INSTANCE.hasMethodOverride(block.getClass(), Block.class, "onCaughtFire", BlockState.class, Level.class, BlockPos.class, Direction.class, LivingEntity.class))) {
+        if (KiltHelper.INSTANCE.hasMethodOverride(block.getClass(), IBlockExtension.class, "onCaughtFire", BlockState.class, Level.class, BlockPos.class, Direction.class, LivingEntity.class)) {
             instance.onCaughtFire(level, pos, kilt$face.get(), null);
             return null;
         }
@@ -138,7 +153,7 @@ public abstract class FireBlockInject extends BaseFireBlock implements FireBlock
 
     @WrapOperation(method = "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;getIgniteOdds(Lnet/minecraft/world/level/block/state/BlockState;)I"))
     private int kilt$tryCheckFireSpreadSpeed(FireBlock instance, BlockState state, Operation<Integer> original, @Local(argsOnly = true) LevelReader level, @Local(argsOnly = true) BlockPos pos, @Local Direction direction) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), Block.class, "getFireSpreadSpeed", BlockState.class, BlockGetter.class, BlockPos.class, Direction.class)) {
+        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getFireSpreadSpeed", BlockState.class, BlockGetter.class, BlockPos.class, Direction.class)) {
             return state.getFireSpreadSpeed(level, pos.relative(direction), direction.getOpposite());
         }
 
