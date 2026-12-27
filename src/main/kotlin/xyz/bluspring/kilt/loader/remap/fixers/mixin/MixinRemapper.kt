@@ -9,6 +9,8 @@ import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodNode
+import org.spongepowered.asm.mixin.injection.selectors.ElementNode
+import org.spongepowered.asm.mixin.injection.selectors.MemberMatcher
 import xyz.bluspring.kilt.loader.remap.KiltEnhancedRemapper
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.loader.remap.MixinRefmap
@@ -156,6 +158,9 @@ object MixinRemapper {
             val methodValue = values["method"]!!
 
             fun remapMethodTarget(selector: String): Collection<String> {
+                if (isPattern(selector))
+                    return remapPattern(selector, classTargets, remapper)
+
                 val methodValue = findLambda(selector, classTargets, remapper)
                 val severalMethods = SEVERAL_METHODS.matchEntire(methodValue.replace(" ", ""))
                 if (severalMethods != null) {
@@ -443,6 +448,9 @@ object MixinRemapper {
         isTarget: Boolean = true,
         descriptorHint: String? = null // if this is an @Inject, the descriptor of the injector method itself
     ): String {
+        if (isPattern(value))
+            return value
+
         val value = value.replace(" ", "") // apparently some have spaces.
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment && !KiltRemapper.forceProductionRemap && !value.startsWith("lambda$"))
@@ -644,6 +652,27 @@ object MixinRemapper {
                 .filter { descriptor.isEmpty() || it.desc == descriptor }
                 .map { "$mappedOwner${remapper.mapMethodName(target, name, it.desc)}*${remapper.mapMethodDesc(it.desc)}" }
         }.distinct().ifEmpty { everything }
+    }
+
+    /** Whether Mixin reads it as a pattern: `/^render(Item|Block)$/`, or `name=/^render/ desc=/^\(F/`. */
+    private fun isPattern(value: String): Boolean = value.trimEnd().endsWith("/")
+
+    /**
+     * Mixin compares a pattern with the names in the running game. So the methods that it fits by their names in NeoForge are written out, again with
+     * a `*`. The pattern itself stays if it fits a constructor, which has one name everywhere, or if it fits nothing at all.
+     */
+    private fun remapPattern(pattern: String, classTargets: Collection<String>, remapper: KiltEnhancedRemapper): List<String> {
+        val selector = MemberMatcher.parse(pattern, null)
+        val methods = getAllTargetClassNodes(remapper, classTargets).flatMap { target ->
+            target.methods.filter { selector.match(ElementNode.of(target, it)).isMatch }.map { target.name to it }
+        }
+
+        val (constructors, others) = methods.partition { (_, method) -> method.name.startsWith("<") }
+        val names = others.map { (owner, method) ->
+            "${remapper.mapMethodName(owner, method.name, method.desc)}*${remapper.mapMethodDesc(method.desc)}"
+        }.distinct()
+
+        return if (names.isEmpty() || constructors.isNotEmpty()) names + pattern else names
     }
 
     /** A lambda, the way the compiler names it: `lambda$` with the method it stands in and its number in the class. */
