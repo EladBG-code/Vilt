@@ -1,7 +1,8 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.workarounds
 
-import net.fabricmc.loader.api.FabricLoader
 import net.neoforged.fml.config.ModConfig
+import xyz.bluspring.kilt.api.compatibility.ModBridgeStrategy
 
 // Little workaround since I don't want the Forge Config API Port code in this main codebase.
 interface ForgeConfigApiPortCompat {
@@ -11,7 +12,7 @@ interface ForgeConfigApiPortCompat {
 
     companion object : ForgeConfigApiPortCompat {
         val instance: ForgeConfigApiPortCompat? by lazy {
-            if (FabricLoader.getInstance().isModLoaded("forgeconfigapiport")) {
+            if (ModBridgeStrategy.checkFabricExists("forgeconfigapiport")) {
                 try {
                     Class.forName("xyz.bluspring.kilt.compat.neoconfig.KiltForgeConfigApiPortCompat").getDeclaredConstructor().newInstance() as? ForgeConfigApiPortCompat
                 } catch (_: Throwable) { null }
