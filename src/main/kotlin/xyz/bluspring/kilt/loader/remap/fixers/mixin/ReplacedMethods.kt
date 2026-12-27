@@ -34,7 +34,7 @@ object ReplacedMethods {
         Method(
             "net/minecraft/world/item/AxeItem", "evaluateNewBlockState",
             "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/context/UseOnContext;)Ljava/util/Optional;",
-            isWhole = false
+            isWhole = true
         ),
         Method(
             "net/minecraft/world/level/block/ConcretePowderBlock", "touchesLiquid",
