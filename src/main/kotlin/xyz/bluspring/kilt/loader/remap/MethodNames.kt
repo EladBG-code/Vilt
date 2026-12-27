@@ -47,6 +47,7 @@ class MethodNames(
         val isStatic get() = access and Opcodes.ACC_STATIC != 0
         val isPrivate get() = access and Opcodes.ACC_PRIVATE != 0
         val isAbstract get() = access and Opcodes.ACC_ABSTRACT != 0
+        val isBridge get() = access and Opcodes.ACC_BRIDGE != 0
     }
 
     private class ClassType(
@@ -75,6 +76,18 @@ class MethodNames(
     /** The method's name in the running game, or null if neither the class nor anything above it has such a method. */
     fun find(owner: String, name: String, descriptor: String): String? {
         return nameIn(typeOf(owner) ?: return null, Signature(name, unmapDescriptor(descriptor)))
+    }
+
+    /** The descriptor of the method that takes these arguments, in the class or above it, for who doesn't know what it returns. */
+    fun findDescriptor(owner: String, name: String, arguments: String): String? {
+        val type = typeOf(owner) ?: return null
+        val start = unmapDescriptor("$arguments${Type.VOID_TYPE}").removeSuffix("${Type.VOID_TYPE}")
+
+        return (generateSequence(type) { typeOf(it.superName) } + interfacesOf(type))
+            .flatMap { it.methods.entries }
+            .filter { (signature, _) -> signature.name == name && signature.descriptor.startsWith(start) }
+            .minByOrNull { (_, method) -> method.isBridge }
+            ?.key?.descriptor
     }
 
     /** The methods that the interfaces of a mod's class ask for by a name that the class doesn't have them under. */
