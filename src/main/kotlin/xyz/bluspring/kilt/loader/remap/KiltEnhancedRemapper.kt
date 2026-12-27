@@ -77,6 +77,10 @@ class KiltEnhancedRemapper(
 
                 if (mapped != intermediary)
                     return mapped
+
+                // A field of its own is not the one that a class above has under the same name.
+                if (info.getField(name).isPresent)
+                    return name
             }
         }
 
