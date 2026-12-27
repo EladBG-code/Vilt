@@ -6,7 +6,6 @@ import dev.architectury.event.EventResult
 import dev.architectury.event.events.client.ClientLifecycleEvent
 import dev.architectury.event.events.common.EntityEvent
 import dev.architectury.event.events.common.LifecycleEvent
-import dev.architectury.utils.OptionalSupplier
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.core.Registry
@@ -24,13 +23,13 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.event.EventHooks
 import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper
+import net.neoforged.neoforge.internal.CommonModLoader
 import net.neoforged.neoforge.registries.RegisterEvent
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.api.event.UnhandledLivingDeathCallback
 import xyz.bluspring.kilt.loader.mod.NeoForgeMod
 import xyz.bluspring.kilt.loader.mod.fabric.WrappedFabricModContainer
 import java.util.function.Consumer
-import java.util.function.Supplier
 
 object KiltArchitecturyApiCompat {
     fun initCommon() {
@@ -120,28 +119,13 @@ object KiltArchitecturyApiCompat {
     }
 
     /**
-     * Runs an action that needs the given things. While a NeoForge mod is being loaded they may not be registered yet, and then the action is run in
-     * the given event of that mod, which is where Architectury runs it on NeoForge.
+     * Runs an action that needs things which are registered. While the registries wait for those of the NeoForge mods, it is run in the given event
+     * of the mod that asks, which is where Architectury runs it on NeoForge.
      */
     @JvmStatic
-    fun <T> whenRegistered(event: Class<T>, action: Runnable, vararg things: Supplier<*>) where T : Event, T : IModBusEvent {
-        val mod = activeMod
-
-        if (mod == null || things.all(::isRegistered)) {
+    fun <T> whenRegistered(event: Class<T>, action: Runnable) where T : Event, T : IModBusEvent {
+        if (CommonModLoader.areRegistriesLoaded() || !inEventOfNeoForgeMod(event) { action.run() }) {
             action.run()
-        } else {
-            mod.eventBus.addListener(event) { action.run() }
-        }
-    }
-
-    private fun isRegistered(thing: Supplier<*>): Boolean {
-        if (thing is OptionalSupplier<*>)
-            return thing.isPresent
-
-        return try {
-            thing.get() != null
-        } catch (_: NullPointerException) { // This is what the holders of NeoForge and of Architectury throw before that.
-            false
         }
     }
 

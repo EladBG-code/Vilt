@@ -48,6 +48,12 @@ object AccessTransformerLoader {
                 // class name
                 val mojClassName = split[1].replace(".", "/")
 
+                // Java's own classes can't be changed. NeoForge has no error for such a line either, it only has no effect.
+                if (ClassLoader.getPlatformClassLoader().getResource("$mojClassName.class") != null) {
+                    logger.warn("Left out the access transformer \"$line\", because it is for a class of Java itself")
+                    continue
+                }
+
                 val isVanillaClass = mojClassName.startsWith("net/minecraft/") || mojClassName.startsWith("com/mojang/")
                 val handledViaAccessWidener =
                     isVanillaClass && widenAccessForVanillaClasses(split, mojClassName, accessWidener) // Handle access widening over Fabric
