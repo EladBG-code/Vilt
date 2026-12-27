@@ -480,6 +480,10 @@ object MixinRemapper {
                     return "$mappedClassDescriptor$mapped:$mappedDescriptor".breakpoint()
             }
 
+            findIgnoringCase(className, classTargets, member, descriptor, true, remapper)?.let {
+                return remapTargetString("$classDescriptor$it:$descriptor", classTargets, remapper)
+            }
+
             // If not, let's return the member but with remapped descriptors
             return "$mappedClassDescriptor$member:$mappedDescriptor".breakpoint()
         } else if (isMethod) {
@@ -501,6 +505,12 @@ object MixinRemapper {
                 // If we found a target that actually remaps, we can safely assume it works correctly.
                 if (mapped != member)
                     return "$mappedClassDescriptor$mapped$mappedDescriptor".breakpoint()
+            }
+
+            if (isTarget) {
+                findIgnoringCase(className, classTargets, member, descriptor, false, remapper)?.let {
+                    return remapTargetString("$classDescriptor$it$descriptor", classTargets, remapper)
+                }
             }
         }
 
@@ -659,6 +669,26 @@ object MixinRemapper {
 
     private fun String.breakpoint(): String {
         return this
+    }
+
+    /**
+     * Mixin doesn't mind upper and lower case in what an accessor, an invoker or an `@At` points at, so a mod can say `addTrustedUuid` where
+     * Minecraft has `addTrustedUUID`. Finds the name as the class writes it, or null if it is written no other way.
+     */
+    private fun findIgnoringCase(
+        className: String, classTargets: Collection<String>,
+        member: String, descriptor: String, isField: Boolean,
+        remapper: KiltEnhancedRemapper
+    ): String? {
+        val owners = if (className.isBlank()) classTargets else listOf(className)
+        val names = owners.flatMap { remapper.getClassHierarchy(it) }.flatMap { owner ->
+            if (isField)
+                owner.fields.filter { it.descriptor == descriptor }.map { it.name }
+            else
+                owner.methods.filter { it.descriptor == descriptor }.map { it.name }
+        }
+
+        return if (member in names) null else names.firstOrNull { it.equals(member, ignoreCase = true) }
     }
 
     fun getMixinClassTargets(
