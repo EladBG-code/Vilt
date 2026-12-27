@@ -1449,6 +1449,10 @@ accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$Ren
 accessible method net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection updateGlobalBlockEntities (Ljava/util/Collection;)V
 accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$SectionTaskResult
 
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride <init> ([Lnet/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher;Lnet/minecraft/client/resources/model/BakedModel;)V
+accessible class net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher <init> (IF)V
+
 # Workarounds needed for certain complex systems, such as ModifiedCloneWorkaroundLoader
 accessible class net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal$CrossbowState
 
@@ -1718,3 +1722,4 @@ transitive-inject-interface net/minecraft/world/level/storage/PlayerDataStorage 
 transitive-inject-interface net/minecraft/world/level/storage/PrimaryLevelData xyz/bluspring/kilt/injections/world/level/storage/PrimaryLevelDataInjection
 transitive-inject-interface net/minecraft/world/level/storage/ServerLevelData xyz/bluspring/kilt/injections/world/level/storage/ServerLevelDataInjection
 transitive-inject-interface net/minecraft/world/phys/AABB xyz/bluspring/kilt/injections/world/phys/AABBInjection
+transitive-inject-interface net/minecraft/client/renderer/block/model/ItemOverrides xyz/bluspring/kilt/injections/client/renderer/block/model/ItemOverridesInjection
