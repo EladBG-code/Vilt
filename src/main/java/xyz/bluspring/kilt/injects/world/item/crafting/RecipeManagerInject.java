@@ -7,6 +7,7 @@ import java.util.function.Function;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.gson.Gson;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -18,6 +19,7 @@ import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.workarounds.ContextAwareReloadListenerWorkaround;
 
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.world.item.crafting.Recipe;
@@ -29,6 +31,12 @@ import net.minecraft.world.item.crafting.RecipeType;
 public abstract class RecipeManagerInject extends SimpleJsonResourceReloadListener implements ContextAwareReloadListenerWorkaround {
     public RecipeManagerInject(Gson gson, String directory) {
         super(gson, directory);
+    }
+
+    // Neo: parts of a recipe may have conditions of their own. Fabric API has only judged those of the whole recipe.
+    @ModifyExpressionValue(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/HolderLookup$Provider;createSerializationContext(Lcom/mojang/serialization/DynamicOps;)Lnet/minecraft/resources/RegistryOps;"))
+    private <T> RegistryOps<T> kilt$addConditionContext(RegistryOps<T> original) {
+        return this.kilt$makeConditionalOps(original);
     }
 
     // Neo: a recipe comes together with its conditions. Here Fabric API has judged those before, and left out the recipes
