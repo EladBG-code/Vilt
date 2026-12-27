@@ -433,10 +433,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 ?.map { ModDefinition.MixinConfig(it) }
                 ?: emptyList()).toMutableSet()
 
+            // The mods that a mixin config is made for, if there are any.
+            val mixinRequiredMods = mutableMapOf<String, List<String>>()
+
             for (mixinConfig in mainConfig.getConfigList("mixins")) {
-                mixinConfigs.add(ModDefinition.MixinConfig(
-                    mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
-                ))
+                val name = mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
+
+                mixinConfigs.add(ModDefinition.MixinConfig(name))
+                mixinRequiredMods[name] = mixinConfig.getConfigElement<List<String>>("requiredMods").orElse(emptyList())
             }
 
             val dependencyOverrides = config.dependencyOverrides[modId]
@@ -483,7 +487,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 license = toml.get("license"),
 
                 dependencies = dependencies,
-                mixinConfigs = mixinConfigs.toList(),
+                mixinConfigs = mixinConfigs.toMutableList(), // See removeUnneededMixins
                 path = path,
 
                 // Sets the parent ID of the mod definition
@@ -502,6 +506,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                     "config" to mainConfig,
                     "loader" to modLoader,
                     "accessTransformers" to accessTransformerFiles.toList(),
+                    "mixinRequiredMods" to mixinRequiredMods,
                 ),
 
                 loaderCustomData = mapOf(
@@ -592,6 +597,8 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         modsRef.clear()
         modsRef.addAll(sorted)
 
+        removeUnneededMixins()
+
         if (this.hasMod("embeddium")) {
             KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
         } else if (this.hasMod("rubidium")) {
@@ -610,6 +617,19 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
 
         EnumExtensionLoader.applyEnumExtensions()
+    }
+
+    /**
+     * A mod may have mixins that are only for the case that some other mod is there. Without that mod they have nothing to change.
+     */
+    private fun removeUnneededMixins() {
+        for (mod in this.mods) {
+            val requiredMods = mod.definition.additionalData["mixinRequiredMods"] as? Map<String, List<String>> ?: continue
+
+            (mod.definition.mixinConfigs as MutableList<ModDefinition.MixinConfig>).removeIf { mixinConfig ->
+                requiredMods[mixinConfig.config]?.any { !hasMod(it) && !modExistsNatively(getNativeModId(it, KnitLoader.instance.nativeModLoaderName)) } == true
+            }
+        }
     }
 
     override suspend fun createModContainers(definitions: Collection<ModDefinition>): Collection<NeoForgeMod> {
