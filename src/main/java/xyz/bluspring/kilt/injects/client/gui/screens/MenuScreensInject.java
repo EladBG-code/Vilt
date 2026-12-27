@@ -1,9 +1,8 @@
 // TRACKED HASH: 1c741d46a32ea4ff7443ab42f7ce23558940dd93
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui.screens;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,5 +16,10 @@ public class MenuScreensInject implements MenuScreensInjection {
     @CreateStatic
     private static <T extends AbstractContainerMenu> Optional<MenuScreens.ScreenConstructor<T, ?>> getScreenFactory(MenuType<T> menuType) {
         return MenuScreensInjection.getScreenFactory(menuType);
+    }
+
+    @CreateStatic
+    private static void init() {
+        MenuScreensInjection.init();
     }
 }

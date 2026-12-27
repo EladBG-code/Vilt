@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.neoforged.neoforge.client.textures.SpriteContentsConstructor;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,7 +30,15 @@ import net.minecraft.server.packs.resources.ResourceMetadata;
 
 @Mixin(SpriteResourceLoader.class)
 public interface SpriteResourceLoaderInject extends SpriteResourceLoaderInjection {
-    @Shadow @Nullable SpriteContents loadSprite(ResourceLocation resourceLocation, Resource resource);
+    /**
+     * @author NeoForge
+     * @reason The loader of a NeoForge mod has only the method with three parameters, so this one needs a body.
+     */
+    @Nullable
+    @Overwrite
+    default SpriteContents loadSprite(ResourceLocation id, Resource resource) {
+        return this.loadSprite(id, resource, SpriteContents::new);
+    }
 
     // The lambda in create. NeoForge's has the constructor as another parameter.
     @Shadow
