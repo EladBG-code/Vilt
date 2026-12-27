@@ -34,9 +34,11 @@ final class LateInjector {
     final MixinTargetContext mixin;
     final MethodNode handler;
 
-    private final AnnotationNode annotation;
+    /** The annotations in the mod's code. Mixin gets copies: it changes some values while it reads them, and can't read those again. */
     private final List<AnnotationNode> annotations;
+    private final int index;
     private final String desc;
+    private AnnotationNode annotation;
 
     /** What Mixin made of it, or null when it failed. Then there is a {@link #problem}. */
     @Nullable InjectionInfo info;
@@ -52,9 +54,10 @@ final class LateInjector {
     LateInjector(MixinTargetContext mixin, MethodNode handler, AnnotationNode annotation) {
         this.mixin = mixin;
         this.handler = handler;
-        this.annotation = annotation;
         this.annotations = List.copyOf(handler.visibleAnnotations);
+        this.index = this.annotations.indexOf(annotation);
         this.desc = handler.desc;
+        this.annotation = annotation;
     }
 
     /** Has Mixin look for the places in the class as it is now. */
@@ -83,7 +86,14 @@ final class LateInjector {
         this.mixin.getTargetClassNode().methods.removeAll(this.addedMethods);
         this.addedMethods = List.of();
         this.handler.desc = this.desc;
-        this.handler.visibleAnnotations = new ArrayList<>(this.annotations);
+        this.handler.visibleAnnotations = new ArrayList<>(this.annotations.stream().map(LateInjector::copy).toList());
+        this.annotation = this.handler.visibleAnnotations.get(this.index);
+    }
+
+    private static AnnotationNode copy(AnnotationNode annotation) {
+        AnnotationNode copy = new AnnotationNode(annotation.desc);
+        annotation.accept(copy);
+        return copy;
     }
 
     /** Leaves the handler as a plain method, as Mixin does with every handler. */
