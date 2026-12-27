@@ -3,8 +3,10 @@ package xyz.bluspring.kilt.helpers.mixin;
 
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -40,14 +42,19 @@ public final class OpenHandler {
     }
 
     /** Whether the code asks here if it should go NeoForge's way. */
-    static boolean isQuestion(MethodInsnNode call) {
-        return call.owner.equals(OWNER) && call.name.equals("isOpen") || call.owner.equals(HELPER) && call.name.startsWith("hasMethodOverride");
+    static boolean isQuestion(AbstractInsnNode insn) {
+        if (insn instanceof MethodInsnNode call)
+            return call.owner.equals(OWNER) && call.name.equals("isOpen") || call.owner.equals(HELPER) && call.name.startsWith("hasMethodOverride");
+
+        // Most of the calls to hasMethodOverride, once the build has bound them.
+        return insn instanceof InvokeDynamicInsnNode call && call.bsm.getOwner().equals(HELPER) && call.bsm.getName().startsWith("bindMethodOverride");
     }
 
-    /** The answer yes, in the place of the call. */
-    static InsnList answer(MethodInsnNode call) {
+    /** The answer yes, in the place of the question. */
+    static InsnList answer(AbstractInsnNode question) {
         InsnList code = new InsnList();
-        int values = Type.getArgumentTypes(call.desc).length + (call.getOpcode() == Opcodes.INVOKESTATIC ? 0 : 1);
+        String desc = question instanceof MethodInsnNode call ? call.desc : ((InvokeDynamicInsnNode) question).desc;
+        int values = Type.getArgumentTypes(desc).length + (question.getOpcode() == Opcodes.INVOKEVIRTUAL ? 1 : 0);
         for (int i = 0; i < values; i++)
             code.add(new InsnNode(Opcodes.POP));
         code.add(new InsnNode(Opcodes.ICONST_1));

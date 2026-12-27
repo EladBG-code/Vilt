@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.daemon.common.toHexString
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import xyz.bluspring.kilt.gradle.ClassTweakerUpdater
 import xyz.bluspring.kilt.gradle.LocalVarMappingBuilder
+import xyz.bluspring.kilt.gradle.OverrideQuestions
 import xyz.bluspring.kilt.gradle.loom.KiltLoomPlugin
 import xyz.bluspring.kilt.gradle.strictMaven
 import java.net.HttpURLConnection
@@ -102,6 +103,12 @@ allprojects {
     val prodRuntimeDep by configurations.creating
 
     tasks {
+        withType<JavaCompile>().configureEach {
+            doLast {
+                logger.info("Bound {} override questions", OverrideQuestions.bindAll(destinationDirectory.get().asFile))
+            }
+        }
+
         create("printConfigurations") {
             doLast {
                 println("Project Name: ${project.name} configurations:")

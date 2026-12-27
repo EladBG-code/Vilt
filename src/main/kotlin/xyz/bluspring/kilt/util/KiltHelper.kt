@@ -14,6 +14,8 @@ import xyz.bluspring.kilt.helpers.mixin.ChangedMethods
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
 import java.io.File
+import java.lang.invoke.CallSite
+import java.lang.invoke.ConstantCallSite
 import java.lang.invoke.MethodHandleInfo
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
@@ -97,8 +99,9 @@ object KiltHelper {
         }
     }
 
-    private fun hasOverride(topClass: Class<*>, data: OverrideData): Boolean {
-        return this.cachedClassValues.computeIfAbsent(data) {
+    /** The answers to one question, each worked out when it is first asked about a class. */
+    private fun answersTo(data: OverrideData): ClassValue<Boolean> {
+        return this.cachedClassValues[data] ?: this.cachedClassValues.computeIfAbsent(data) {
             warnIfUnknown(data)
 
             object : ClassValue<Boolean>() {
@@ -123,15 +126,38 @@ object KiltHelper {
                     }
                 }
             }
-        }.get(topClass)
+        }
     }
 
     fun hasMethodOverride(topClass: Class<*>, superClass: Class<*>, methodName: String, vararg methodArgs: Class<*>): Boolean {
-        return hasOverride(topClass, OverrideData(superClass, methodName, methodArgs))
+        return answersTo(OverrideData(superClass, methodName, methodArgs)).get(topClass)
     }
 
     fun hasMethodOverrideWithReturnType(topClass: Class<*>, superClass: Class<*>, methodName: String, returnType: Class<*>, vararg methodArgs: Class<*>): Boolean {
-        return hasOverride(topClass, OverrideData(superClass, methodName, methodArgs, returnType))
+        return answersTo(OverrideData(superClass, methodName, methodArgs, returnType)).get(topClass)
+    }
+
+    /**
+     * Stands behind the calls to [hasMethodOverride] in the finished classes: the build makes each of them an
+     * `invokedynamic`, and Java comes here once for each. See `OverrideQuestions` in `build-logic`.
+     */
+    @JvmStatic
+    fun bindMethodOverride(lookup: MethodHandles.Lookup, methodName: String, type: MethodType, superClass: Class<*>, signature: MethodType): CallSite {
+        return bind(type, OverrideData(superClass, methodName, signature.parameterArray()))
+    }
+
+    /** The same for [hasMethodOverrideWithReturnType]. */
+    @JvmStatic
+    fun bindMethodOverrideWithReturnType(lookup: MethodHandles.Lookup, methodName: String, type: MethodType, superClass: Class<*>, signature: MethodType): CallSite {
+        return bind(type, OverrideData(superClass, methodName, signature.parameterArray(), signature.returnType()))
+    }
+
+    private fun bind(type: MethodType, question: OverrideData): CallSite {
+        val getAnswer = MethodHandles.publicLookup().findVirtual(ClassValue::class.java, "get", MethodType.methodType(Any::class.java, Class::class.java))
+            .bindTo(answersTo(question))
+
+        // The first argument is this object, on which the call was made.
+        return ConstantCallSite(MethodHandles.dropArguments(getAnswer, 0, type.parameterType(0)).asType(type))
     }
 
     fun getForgeClassNodes(): List<ClassNode> {
