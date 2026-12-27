@@ -11,6 +11,7 @@
     "architectury.FluidStackHooksForgeMixin",
     "architectury.FluidStackMixin",
     "architectury.PlatformMixin",
+    "architectury.RegistrarBuilderWrapperMixin",
     "architectury.RegistrarManagerImplMixin",
     "architectury.RegistryProviderImplMixin",
     "architectury.SpawnPlacementsRegistryImplMixin",

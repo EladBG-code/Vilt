@@ -24,6 +24,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public abstract class SpawnPlacementsRegistryImplMixin {
     @WrapMethod(method = "register")
     private static <T extends Mob> void kilt$waitForEntityType(Supplier<? extends EntityType<T>> type, SpawnPlacementType spawnPlacement, Heightmap.Types heightmapType, SpawnPlacements.SpawnPredicate<T> spawnPredicate, Operation<Void> original) {
-        KiltArchitecturyApiCompat.whenRegistered(RegisterSpawnPlacementsEvent.class, () -> original.call(type, spawnPlacement, heightmapType, spawnPredicate), type);
+        KiltArchitecturyApiCompat.whenRegistered(RegisterSpawnPlacementsEvent.class, () -> original.call(type, spawnPlacement, heightmapType, spawnPredicate));
     }
 }

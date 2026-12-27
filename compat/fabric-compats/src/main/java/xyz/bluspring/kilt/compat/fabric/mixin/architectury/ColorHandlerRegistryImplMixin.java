@@ -23,11 +23,11 @@ import net.minecraft.world.level.block.Block;
 public abstract class ColorHandlerRegistryImplMixin {
     @WrapMethod(method = "registerItemColors")
     private static void kilt$waitForItems(ItemColor itemColor, Supplier<? extends ItemLike>[] items, Operation<Void> original) {
-        KiltArchitecturyApiCompat.whenRegistered(RegisterColorHandlersEvent.Item.class, () -> original.call(itemColor, items), items);
+        KiltArchitecturyApiCompat.whenRegistered(RegisterColorHandlersEvent.Item.class, () -> original.call(itemColor, items));
     }
 
     @WrapMethod(method = "registerBlockColors")
     private static void kilt$waitForBlocks(BlockColor blockColor, Supplier<? extends Block>[] blocks, Operation<Void> original) {
-        KiltArchitecturyApiCompat.whenRegistered(RegisterColorHandlersEvent.Block.class, () -> original.call(blockColor, blocks), blocks);
+        KiltArchitecturyApiCompat.whenRegistered(RegisterColorHandlersEvent.Block.class, () -> original.call(blockColor, blocks));
     }
 }
