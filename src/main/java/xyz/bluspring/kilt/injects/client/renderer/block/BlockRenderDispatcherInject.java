@@ -1,9 +1,11 @@
 // TRACKED HASH: 888fe9a96f9d5a8c2d781b57f5dd842300de67c8
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.block;
 
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.neoforged.neoforge.client.RenderTypeHelper;
@@ -24,7 +26,6 @@ import xyz.bluspring.kilt.util.client.KiltClientHelper;
 
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -112,24 +113,20 @@ public abstract class BlockRenderDispatcherInject implements BlockRenderDispatch
     }
 
     @WrapOperation(method = "renderSingleBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/resources/model/BakedModel;FFFII)V"))
-    private void kilt$tryUseForgeRenderModel(ModelBlockRenderer instance, PoseStack.Pose pose, VertexConsumer vertexConsumer, BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j, Operation<Void> original) {
+    private void kilt$tryUseForgeRenderModel(ModelBlockRenderer instance, PoseStack.Pose pose, VertexConsumer vertexConsumer, BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j, Operation<Void> original, @Local(argsOnly = true) MultiBufferSource bufferSource) {
         var modelData = kilt$modelData.get();
         var mainRenderType = kilt$renderType.get();
-        var singleRenderType = ItemBlockRenderTypes.getRenderType(blockState, false);
-        var existingRenderTypes = bakedModel.getRenderTypes(blockState, RandomSource.create(42), modelData);
-        var existingRenderTypesList = existingRenderTypes.asList();
+        var renderTypes = bakedModel.getRenderTypes(blockState, RandomSource.create(42), modelData);
 
-        if (!KiltClientHelper.shouldFallbackToVanilla(modelData, blockState, existingRenderTypes, bakedModel)) {
-            for (RenderType renderType : existingRenderTypes) {
-                if (modelData == ModelData.EMPTY)
-                    original.call(instance, pose, vertexConsumer, blockState, bakedModel, f, g, h, i, j);
-                else
-                    instance.renderModel(pose, vertexConsumer, blockState, bakedModel, f, g, h, i, j, modelData, mainRenderType != null ? mainRenderType : RenderTypeHelper.getEntityRenderType(renderType, false));
-            }
-        } else if (existingRenderTypes.kilt$size() == 1 && existingRenderTypesList.getFirst() != singleRenderType) {
-            instance.renderModel(pose, vertexConsumer, blockState, bakedModel, f, g, h, i, j, modelData, mainRenderType != null ? mainRenderType : RenderTypeHelper.getEntityRenderType(existingRenderTypesList.getFirst(), false));
-        } else {
+        if (mainRenderType == null && KiltClientHelper.shouldFallbackToVanilla(modelData, blockState, renderTypes, bakedModel)) {
             original.call(instance, pose, vertexConsumer, blockState, bakedModel, f, g, h, i, j);
+            return;
+        }
+
+        // The model is asked for the quads of the render type that they have in a chunk, but here they are drawn like an entity.
+        for (RenderType renderType : renderTypes) {
+            var consumer = bufferSource.getBuffer(mainRenderType != null ? mainRenderType : RenderTypeHelper.getEntityRenderType(renderType, false));
+            instance.renderModel(pose, consumer, blockState, bakedModel, f, g, h, i, j, modelData, renderType);
         }
     }
 
