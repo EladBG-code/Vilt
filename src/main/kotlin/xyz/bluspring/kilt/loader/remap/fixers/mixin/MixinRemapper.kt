@@ -733,6 +733,39 @@ object MixinRemapper {
         return getAllTargetClassNodes(remapper, listOf(className)).flatMap { it.methods }.filter { it.name == name }
     }
 
+    /** The count that can follow a name: `tick*`, `tick+` or `tick{2}`. */
+    private val COUNT = Regex("([*+]|\\{[^}]*})$")
+
+    /** The methods of a class that an injector goes into. */
+    fun findTargetMethods(annotation: AnnotationNode, handler: MethodNode, className: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
+        if (annotation.desc == DEFINITION)
+            return emptyList()
+
+        val selectors = when (val method = MixinHelpers.annotationValuesToMap(annotation.values)["method"]) {
+            is String -> listOf(method)
+            is List<*> -> method.filterIsInstance<String>()
+            else -> return emptyList()
+        }
+
+        return selectors.filterNot { it.startsWith("@") }.flatMap { selector -> // MixinSquared goes into other mixins
+            val target = findMemberData(selector.replace(" ", ""))
+            val name = target.member.replace(COUNT, "")
+            val methods = findMethods(className, name, remapper).filter { target.descriptor.isEmpty() || it.desc == target.descriptor }
+
+            if (name == target.member) listOfNotNull(chooseMethod(methods, annotation, handler)) else methods
+        }
+    }
+
+    /** The one that is meant by a name without a descriptor. */
+    private fun chooseMethod(methods: List<MethodNode>, annotation: AnnotationNode, handler: MethodNode): MethodNode? {
+        val candidates = methods.filter { (it.access and Opcodes.ACC_BRIDGE) == 0 }
+        if (annotation.desc != MixinTypes.INJECT.descriptor)
+            return candidates.firstOrNull()
+
+        val parameters = handler.desc.substringBefore("Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo")
+        return candidates.firstOrNull { it.desc.startsWith(parameters) } ?: candidates.firstOrNull()
+    }
+
     /** Whether a class is known, and neither it nor what it extends has such a member. */
     private fun lacksMember(className: String, member: String, descriptor: String, isField: Boolean, remapper: KiltEnhancedRemapper): Boolean {
         val owners = remapper.getClassHierarchy(className)
