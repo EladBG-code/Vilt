@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.client.renderer.chunk.SectionCompilerInjection;
 import xyz.bluspring.kilt.util.client.KiltClientHelper;
 
@@ -77,7 +78,9 @@ public abstract class SectionCompilerInject implements SectionCompilerInjection 
 
             ChunkRenderTypeSet renderTypes = model.getRenderTypes(state, randomSource, modelData);
             // Kilt: Fallback to Vanilla
-            if (KiltClientHelper.shouldFallbackToVanilla(modelData, state, renderTypes, model)) {
+            // Not where a mixin of a NeoForge mod changes the call below. Only Minecraft's own call can draw the models of Fabric's renderer.
+            boolean isOpen = OpenHandler.isOpen() && model.isVanillaAdapter();
+            if (!isOpen && KiltClientHelper.shouldFallbackToVanilla(modelData, state, renderTypes, model)) {
                 return true;
             }
 

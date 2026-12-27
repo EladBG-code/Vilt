@@ -444,11 +444,11 @@ final class ChangedClass {
         return Annotations.getValue(Annotations.getVisible(method, MixinMerged.class), "mixin");
     }
 
-    /** Takes the locals of opened handlers out of an answer about the locals of the method they stand in. */
-    void hideNewLocals(MethodNode method, LocalVariableNode[] locals) {
+    /** Takes the locals of opened handlers out of an answer about the locals at a place in the method they stand in. */
+    void hideNewLocals(MethodNode method, AbstractInsnNode place, LocalVariableNode[] locals) {
         OpenedMethod opened = this.opened.get(method);
         if (opened != null)
-            opened.hideNewLocals(locals);
+            opened.hideNewLocals(locals, place);
     }
 
     /** Everything about a method and its class that an injector can change, to go back to. */
