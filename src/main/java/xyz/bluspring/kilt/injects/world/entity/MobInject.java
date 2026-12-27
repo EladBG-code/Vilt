@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.world.entity.MobInjection;
@@ -52,6 +53,8 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
     @Shadow
     protected abstract void jumpInLiquid(TagKey<Fluid> fluidTag);
 
+    @Shadow @Nullable private LivingEntity target;
+
     @Unique @Nullable private MobSpawnType spawnType;
     @Unique private boolean spawnCancelled = false;
 
@@ -67,7 +70,7 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
             return event.getNewAboutToBeSetTarget();
         }
 
-        return null;
+        return this.target;
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
@@ -105,7 +108,7 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
     @Expression("this.level().getGameRules().getBoolean(RULE_MOBGRIEFING)")
     @ModifyExpressionValue(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanEntityGrief(boolean original) {
-        return original || EventHooks.canEntityGrief(this.level(), this);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(this.level(), this), this.level());
     }
 
     @ModifyReceiver(method = "getApproximateAttackDamageWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ItemAttributeModifiers;compute(DLnet/minecraft/world/entity/EquipmentSlot;)D"))

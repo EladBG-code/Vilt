@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.projectile;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -8,11 +9,12 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(Projectile.class)
 public abstract class ProjectileInject {
     @ModifyExpressionValue(method = "mayInteract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkCanInvokeMobGriefing(boolean original, @Local(argsOnly = true) Level level, @Local Entity entity) {
-        return original || EventHooks.canEntityGrief(level, entity);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(level, entity), level);
     }
 }

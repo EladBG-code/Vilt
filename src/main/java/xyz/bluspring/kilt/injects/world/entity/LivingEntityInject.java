@@ -57,6 +57,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.injections.world.entity.LivingEntityInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -500,7 +501,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapOperation(method = "createWitherRose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkCanMobGrief(GameRules instance, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original, @Local(argsOnly = true) LivingEntity entity) {
-        return original.call(instance, key) || EventHooks.canEntityGrief(this.level(), entity);
+        return MobGriefing.decide(original.call(instance, key), EventHooks.canEntityGrief(this.level(), entity), this.level());
     }
 
     @WrapOperation(method = "createWitherRose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))
