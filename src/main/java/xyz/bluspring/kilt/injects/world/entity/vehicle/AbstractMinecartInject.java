@@ -4,6 +4,7 @@ package xyz.bluspring.kilt.injects.world.entity.vehicle;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -38,6 +39,12 @@ public abstract class AbstractMinecartInject extends Entity implements AbstractM
     @Shadow protected abstract double getMaxSpeed();
 
     private static IMinecartCollisionHandler COLLISIONS = null;
+    private boolean canBePushed = true;
+
+    @ModifyReturnValue(method = "isPushable", at = @At("RETURN"))
+    private boolean kilt$checkCanBePushed(boolean original) {
+        return original && this.canBePushed;
+    }
 
     public IMinecartCollisionHandler getCollisionHandler() {
         return COLLISIONS;
