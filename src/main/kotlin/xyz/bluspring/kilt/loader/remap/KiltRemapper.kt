@@ -138,6 +138,7 @@ object KiltRemapper {
 
     private val classFixers by lazy {
         listOf(
+            SecondNameFixer,
             ConditionalInterfaceInjectionFixer,
             EventClassVisibilityFixer,
             InjectedInterfaceVisibilityFixer,
@@ -371,11 +372,17 @@ object KiltRemapper {
             remapMinecraft("intermediary", fabricMappings.getMap("named", "intermediary").rename(DevMojClassMappingRenamer(FabricLoader.getInstance().mappingResolver)))
         else null
 
+        val methodNames = MethodNames(devMojIntermediaryMapping, ::unmapClass) { name ->
+            classProvider.getClassBytes(name).orElse(null)
+                // The libraries of the game and of Java itself
+                ?: Kilt::class.java.classLoader.getResourceAsStream("$name.class")?.use { it.readBytes() }
+        }
+
         // Initialize a global remapper state
-        enhancedRemapper = KiltEnhancedRemapper(classProvider, devMojIntermediaryMapping, logConsumer) {
+        enhancedRemapper = KiltEnhancedRemapper(classProvider, devMojIntermediaryMapping, logConsumer, methodNames) {
             initEnhancedRemapper(intermediaryMap, modLoadingQueue)
         }
-        enhancedInverseRemapper = KiltEnhancedRemapper(classProvider, devIntermediaryMojMapping, logConsumer) {
+        enhancedInverseRemapper = KiltEnhancedRemapper(classProvider, devIntermediaryMojMapping, logConsumer, null) {
             initEnhancedRemapper(intermediaryMap, modLoadingQueue)
         }
 
@@ -680,6 +687,7 @@ object KiltRemapper {
 
         // Clear any caches stored in the fixers
         MixinRemapper.clearCache()
+        methodNames.clearCache()
 
         logger.info("Finished remapping mods!")
 
