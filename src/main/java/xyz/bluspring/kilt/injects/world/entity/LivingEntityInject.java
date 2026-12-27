@@ -79,6 +79,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -92,6 +93,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityInject extends Entity implements ILivingEntityExtension, LivingEntityInjection {
@@ -116,6 +118,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @Shadow protected int fallFlyTicks;
     @Shadow protected abstract int increaseAirSupply(int currentAir);
     @Shadow protected abstract int decreaseAirSupply(int currentAir);
+    @Shadow public abstract void calculateEntityAnimation(boolean includeHeight);
 
     @Nullable
     protected Stack<DamageContainer> damageContainers = new Stack<>();
@@ -678,6 +681,16 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z", ordinal = 0))
     private boolean kilt$checkIsInNeoFluidType(LivingEntity instance, Operation<Boolean> original, @Local FluidState fluidState) {
         return original.call(instance) || (instance.isInFluidType(fluidState) && fluidState.neo$getFluidType() != NeoForgeMod.LAVA_TYPE.value());
+    }
+
+    @Inject(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getY()D", ordinal = 0), cancellable = true)
+    private void kilt$moveInFluidType(Vec3 travelVector, CallbackInfo ci, @Local FluidState fluidState, @Local(ordinal = 0) double gravity) {
+        if (this.isInWater() || this.isInFluidType(fluidState) && !this.moveInFluid(fluidState, travelVector, gravity))
+            return;
+
+        // The fluid has moved the entity in its own way. This is all that is left to do after it.
+        this.calculateEntityAnimation(this instanceof FlyingAnimal);
+        ci.cancel();
     }
 
     @ModifyVariable(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V", ordinal = 0), ordinal = 1)
