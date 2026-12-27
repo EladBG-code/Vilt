@@ -30,7 +30,7 @@ public abstract class CreativeModeInventoryScreenMixin implements CreativeModeIn
     @TargetHandler(mixin = "net.fabricmc.fabric.mixin.itemgroup.client.CreativeInventoryScreenMixin", name = "updateSelection")
     @Inject(method = "@MixinSquared:Handler", at = @At("TAIL"))
     private void kilt$fabric_api$updateCurrentPage(CallbackInfo ci) {
-        this.kilt$fabric_api$updatePages();
+        this.kilt$fabric_api$showPage();
     }
 
     @SuppressWarnings({"MixinAnnotationTarget", "InvalidMemberReference"})
@@ -58,6 +58,15 @@ public abstract class CreativeModeInventoryScreenMixin implements CreativeModeIn
         for (int page = 0; page < screen.getPageCount(); page++) {
             pages.add(kilt$fabric_api$createPage(screen, page));
         }
+
+        this.kilt$fabric_api$showPage();
+    }
+
+    /** The pages themselves stay the same ones until the screen is opened again, so a mod can compare them. */
+    @Unique
+    private void kilt$fabric_api$showPage() {
+        FabricCreativeInventoryScreen screen = (FabricCreativeInventoryScreen) this;
+        List<CreativeTabsScreenPage> pages = this.kilt$pages();
 
         this.kilt$isUpdatingPages = true;
         int page = screen.getCurrentPage();
