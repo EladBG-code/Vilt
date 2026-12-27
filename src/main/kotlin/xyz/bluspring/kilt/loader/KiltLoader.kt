@@ -606,6 +606,11 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
         } else if (this.hasMod("rubidium")) {
             KnitLoader.instance.displayError("Vilt: You are using Rubidium, which is not supported under Vilt!", IllegalStateException())
+        } else if (this.hasMod("sodium") && FabricLoader.getInstance().environmentType == EnvType.CLIENT) {
+            // With both versions installed, the one for Fabric is loaded, and Vilt gives it what NeoForge mods need.
+            KnitLoader.instance.displayError("Vilt: Sodium for NeoForge is not supported!", IllegalStateException("Please install Sodium for Fabric instead. NeoForge mods work with it.").apply {
+                stackTrace = arrayOf() // It would only hide the message.
+            })
         }
 
         // Scan all mod classes. This needs to be run early, because some Forge mods rely on scan data as early as mixin containers.
