@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.chunk;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.renderer.chunk.SectionCompilerInjection;
 import xyz.bluspring.kilt.util.client.KiltClientHelper;
 
@@ -54,6 +56,11 @@ public abstract class SectionCompilerInject implements SectionCompilerInjection 
         } finally {
             this.kilt$additionalRenderers.set(List.of());
         }
+    }
+
+    @Forwarder
+    private SectionCompiler.Results kilt$forwardCompile(SectionPos pos, RenderChunkRegion region, VertexSorting sorting, SectionBufferBuilderPack bufferBuilderPack) {
+        return this.compile(pos, region, sorting, bufferBuilderPack, this.kilt$additionalRenderers.get());
     }
 
     @Definition(id = "blockState", local = @Local(type = BlockState.class))

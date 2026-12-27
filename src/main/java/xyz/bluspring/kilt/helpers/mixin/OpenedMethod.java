@@ -27,6 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.spongepowered.asm.util.Bytecode;
+import org.spongepowered.asm.util.Constants;
 
 /**
  * A method of the game in which the handlers of other mixins stand open: their code is in the method itself, where it
@@ -46,6 +47,8 @@ final class OpenedMethod {
     final ClassNode owner;
     final MethodNode method;
 
+    private final List<MovedMethod> movedMethods;
+
     private final List<InlinedCall> calls = new ArrayList<>();
     private final Map<LabelNode, InlinedCall> starts = new HashMap<>();
     /** Where the operation in a slot comes from. */
@@ -55,9 +58,10 @@ final class OpenedMethod {
     private record Operation(MethodNode method, List<VarInsnNode> bound) {
     }
 
-    OpenedMethod(ClassNode owner, MethodNode method) {
+    OpenedMethod(ClassNode owner, MethodNode method, List<MovedMethod> movedMethods) {
         this.owner = owner;
         this.method = method;
+        this.movedMethods = movedMethods;
     }
 
     /** Opens the calls of the wanted methods of this class, and those in their code, and so on. */
@@ -92,8 +96,10 @@ final class OpenedMethod {
         if (isOperationCall(call))
             return around.isEmpty() ? null : this.openOperation(call, around.peek());
 
-        MethodNode callee = call.owner.equals(this.owner.name) ? methods.get(call.name + call.desc) : null;
-        if (callee == null || callee == this.method || !wanted.test(callee) || around.stream().anyMatch(open -> open.callee == callee))
+        MethodNode called = call.owner.equals(this.owner.name) ? methods.get(call.name + call.desc) : null;
+        MethodNode forwarder = called == null ? null : this.findForwarder(called);
+        MethodNode callee = forwarder == null ? called : forwarder;
+        if (callee == null || callee == this.method || forwarder == null && !wanted.test(callee) || around.stream().anyMatch(open -> open.callee == callee))
             return null;
 
         Type[] arguments = Type.getArgumentTypes(callee.desc);
@@ -109,6 +115,15 @@ final class OpenedMethod {
             }
         }
         return opened;
+    }
+
+    /** Where Minecraft's version of a method is called, NeoForge calls its own version, and that call is looked for. */
+    private @Nullable MethodNode findForwarder(MethodNode called) {
+        for (MovedMethod moved : this.movedMethods) {
+            if (moved.plain == called && !called.name.equals(Constants.CTOR) && this.method != called && this.method != moved.extended)
+                return moved.forwarder;
+        }
+        return null;
     }
 
     /**
