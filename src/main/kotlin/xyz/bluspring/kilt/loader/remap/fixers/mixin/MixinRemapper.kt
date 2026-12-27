@@ -9,6 +9,8 @@ import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodNode
+import org.spongepowered.asm.mixin.injection.selectors.ElementNode
+import org.spongepowered.asm.mixin.injection.selectors.MemberMatcher
 import xyz.bluspring.kilt.loader.remap.KiltEnhancedRemapper
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.loader.remap.MixinRefmap
@@ -156,6 +158,9 @@ object MixinRemapper {
             val methodValue = values["method"]!!
 
             fun remapMethodTarget(selector: String): Collection<String> {
+                if (isPattern(selector))
+                    return remapPattern(selector, classTargets, remapper)
+
                 val methodValue = findLambda(selector, classTargets, remapper)
                 val severalMethods = SEVERAL_METHODS.matchEntire(methodValue.replace(" ", ""))
                 if (severalMethods != null) {
@@ -443,6 +448,9 @@ object MixinRemapper {
         isTarget: Boolean = true,
         descriptorHint: String? = null // if this is an @Inject, the descriptor of the injector method itself
     ): String {
+        if (isPattern(value))
+            return value
+
         val value = value.replace(" ", "") // apparently some have spaces.
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment && !KiltRemapper.forceProductionRemap && !value.startsWith("lambda$"))
@@ -477,6 +485,12 @@ object MixinRemapper {
                 val renamed = WorkaroundFixer.remapMethod(owner, member, descriptor)
                 if (renamed != member)
                     return "$mappedClassDescriptor$renamed$mappedDescriptor".breakpoint()
+            }
+        }
+
+        if (!isField) {
+            owners.firstNotNullOfOrNull { remapLambda(it, member, descriptor, remapper) }?.let { (lambda, lambdaDescriptor) ->
+                return "$mappedClassDescriptor$lambda$lambdaDescriptor".breakpoint()
             }
         }
 
@@ -640,10 +654,35 @@ object MixinRemapper {
 
         // Each keeps a `*`, because with a count Mixin leaves out the static methods if the handler isn't one.
         return classTargets.flatMap { target ->
+            remapLambda(target, name, descriptor, remapper)?.let { (lambda, lambdaDescriptor) ->
+                return@flatMap listOf("$mappedOwner$lambda*$lambdaDescriptor")
+            }
+
             findMethods(target, name, remapper)
                 .filter { descriptor.isEmpty() || it.desc == descriptor }
                 .map { "$mappedOwner${remapper.mapMethodName(target, name, it.desc)}*${remapper.mapMethodDesc(it.desc)}" }
         }.distinct().ifEmpty { everything }
+    }
+
+    /** Whether Mixin reads it as a pattern: `/^render(Item|Block)$/`, or `name=/^render/ desc=/^\(F/`. */
+    private fun isPattern(value: String): Boolean = value.trimEnd().endsWith("/")
+
+    /**
+     * Mixin compares a pattern with the names in the running game. So the methods that it fits by their names in NeoForge are written out, again with
+     * a `*`. The pattern itself stays if it fits a constructor, which has one name everywhere, or if it fits nothing at all.
+     */
+    private fun remapPattern(pattern: String, classTargets: Collection<String>, remapper: KiltEnhancedRemapper): List<String> {
+        val selector = MemberMatcher.parse(pattern, null)
+        val methods = getAllTargetClassNodes(remapper, classTargets).flatMap { target ->
+            target.methods.filter { selector.match(ElementNode.of(target, it)).isMatch }.map { target.name to it }
+        }
+
+        val (constructors, others) = methods.partition { (_, method) -> method.name.startsWith("<") }
+        val names = others.map { (owner, method) ->
+            "${remapper.mapMethodName(owner, method.name, method.desc)}*${remapper.mapMethodDesc(method.desc)}"
+        }.distinct()
+
+        return if (names.isEmpty() || constructors.isNotEmpty()) names + pattern else names
     }
 
     /** A lambda, the way the compiler names it: `lambda$` with the method it stands in and its number in the class. */
@@ -665,6 +704,18 @@ object MixinRemapper {
         val base = lambda.groupValues[1]
         val sameBase = lambdas.filter { it.startsWith(base) && LAMBDA.matches(it) }
         return if (sameBase.size == 1) selector.replace(lambda.value, sameBase.single()) else selector
+    }
+
+    /**
+     * What a lambda of NeoForge's Minecraft is called in the running game, with its descriptor there if one is given. Null for a lambda that has the
+     * same name in Mojang's, and for any other method.
+     */
+    private fun remapLambda(owner: String, name: String, descriptor: String, remapper: KiltEnhancedRemapper): Pair<String, String>? {
+        val lambda = RecompiledLambdas.find(owner, name, descriptor) ?: return null
+        // One that NeoForge added keeps its name, although Mojang's can have another one that is called so.
+        val original = lambda.original ?: return name to KiltRemapper.remapDescriptor(descriptor)
+
+        return remapper.mapMethodName(owner, original.name, original.descriptor) to if (descriptor.isEmpty()) "" else KiltRemapper.remapDescriptor(original.descriptor)
     }
 
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
