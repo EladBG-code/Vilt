@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.item.crafting;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public interface IngredientInjection extends FabricIngredient {
     }
 
     default boolean isSimple() {
-        return this.requiresTesting();
+        return !this.requiresTesting();
     }
 
     @Override
