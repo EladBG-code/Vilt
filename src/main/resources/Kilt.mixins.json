@@ -121,6 +121,7 @@
     "ScreenAccessor",
     "ScreenEffectRendererAccessor",
     "SheetsAccessor",
+    "client.TooltipFlagDefaultMixin",
     "client.color.BlockColorsAccessor",
     "client.color.ItemColorsAccessor",
     "client.gui.components.ButtonBuilderAccessor",
