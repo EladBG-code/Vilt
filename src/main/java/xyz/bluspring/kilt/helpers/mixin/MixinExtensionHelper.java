@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.injection.selectors.TargetSelector;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import org.spongepowered.asm.util.Annotations;
 import org.spongepowered.asm.util.asm.MethodNodeEx;
@@ -36,6 +37,7 @@ public final class MixinExtensionHelper {
     public static void install() {
         BiPredicate<Object, String> hasSuperClass = (target, superClass) -> hasSuperClass((ClassInfo) target, superClass);
         FabricLoader.getInstance().getObjectShare().put(HAS_SUPER_CLASS_KEY, hasSuperClass);
+        TargetSelector.register(OneOf.class, null);
     }
 
     /** Whether a class, or one that it extends, gets this super class from a mixin with {@link Extends}. */
