@@ -3,6 +3,7 @@ package xyz.bluspring.kilt.compat.fabric.mixin.jade_forge;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import snownee.jade.api.fluid.JadeFluidObject;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 
@@ -13,6 +14,7 @@ import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 @Pseudo
 @Mixin(value = JadeFluidObject.class, remap = false)
 public abstract class JadeFluidObjectMixin {
+    @Unique
     @CreateStatic
     private static boolean isSameFluidSameComponents(JadeFluidObject one, JadeFluidObject other) {
         boolean nothingInEither = one.isEmpty() && other.isEmpty();
