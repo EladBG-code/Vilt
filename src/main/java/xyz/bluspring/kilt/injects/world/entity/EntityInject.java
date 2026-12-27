@@ -2,7 +2,6 @@
 // Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
-import java.util.Comparator;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -23,6 +22,7 @@ import fr.catcore.cursedmixinextensions.annotations.ChangeSuperClass;
 import fr.catcore.cursedmixinextensions.annotations.ShadowSuper;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import it.unimi.dsi.fastutil.objects.Object2DoubleMaps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import net.neoforged.neoforge.attachment.AttachmentHolder;
@@ -48,7 +48,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import xyz.bluspring.kilt.Kilt;
 import xyz.bluspring.kilt.injections.world.entity.EntityInjection;
 import xyz.bluspring.kilt.loader.remap.KiltRemapper;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -93,6 +92,7 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Shadow protected abstract void playCombinationStepSounds(BlockState blockState, BlockState blockState2);
     @Shadow @Nullable public abstract Entity getVehicle();
     @Shadow public float fallDistance;
+    @Shadow protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
     @Shadow public abstract void clearFire();
     @Shadow public abstract RegistryAccess registryAccess();
     @Shadow public abstract float getBbWidth();
@@ -208,22 +208,63 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         return true;
     }
 
+    // Kilt: The blocks around an entity are looked through for water, then for the fluids of mods and then for lava, on every
+    //       tick of every entity. Most of them are on dry land, where the first look is enough. It may also not have been
+    //       made to its end, or not at all in a boat, and then nothing is known.
+    @Unique private static final byte KILT$FLUIDS_UNKNOWN = 0;
+    @Unique private static final byte KILT$FLUIDS_NONE = 1;
+    @Unique private static final byte KILT$FLUIDS_FOUND = 2;
+    @Unique private byte kilt$fluidsAround;
+
+    // Kilt: What the handlers in that loop tell each other. Shared locals would be made at the start of it, for every entity on
+    //       every tick, and there is something to tell only in a fluid.
+    /** The type of the fluid in the block that is looked at. Null for no fluid, and for one that goes by its tag. */
+    @Unique private @Nullable FluidType kilt$fluidType;
+    /** What is found out about each fluid around the entity, when the fluids of mods are looked for. */
+    @Unique private @Nullable Object2ObjectMap<FluidType, InterimCalculation> kilt$interimCalcs;
+    /** The one of these for the block that is looked at. */
+    @Unique private @Nullable InterimCalculation kilt$interim;
+
     @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("HEAD"))
     private void kilt$clearFluidTypeHeights(CallbackInfoReturnable<Boolean> cir) {
         this.forgeFluidTypeHeight.clear();
+        this.kilt$fluidsAround = KILT$FLUIDS_UNKNOWN;
+        this.kilt$interimCalcs = null;
+        this.kilt$interim = null;
+    }
+
+    @WrapOperation(method = "updateInWaterStateAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z"))
+    private boolean kilt$skipLavaOnDryLand(Entity instance, TagKey<Fluid> fluidTag, double motionScale, Operation<Boolean> original) {
+        if (this.kilt$fluidsAround == KILT$FLUIDS_NONE) {
+            this.fluidHeight.put(fluidTag, 0.0);
+            return false;
+        }
+
+        return original.call(instance, fluidTag, motionScale);
     }
 
     @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z"))
     private void kilt$handleCustomFluidTypes(CallbackInfoReturnable<Boolean> cir) {
         if (this.isInFluidType() && !(this.getVehicle() instanceof Boat)) {
             var entity = (Entity) (Object) this;
-            this.fallDistance *= this.forgeFluidTypeHeight.object2DoubleEntrySet().stream()
-                .filter(e -> !e.getKey().isAir() && !e.getKey().isVanilla())
-                .map(e -> entity.getFluidFallDistanceModifier(e.getKey()))
-                .min(Float::compare)
-                .orElse(1f);
+            boolean inModdedFluid = false;
+            boolean extinguishes = false;
+            float fallDistanceModifier = 1f;
 
-            if (this.isInFluidType((fluidType, height) -> !fluidType.isAir() && !fluidType.isVanilla() && entity.canFluidExtinguish(fluidType))) {
+            for (var entry : Object2DoubleMaps.fastIterable(this.forgeFluidTypeHeight)) {
+                FluidType fluidType = entry.getKey();
+                if (fluidType.isAir() || fluidType.isVanilla())
+                    continue;
+
+                float modifier = entity.getFluidFallDistanceModifier(fluidType);
+                fallDistanceModifier = inModdedFluid ? Math.min(fallDistanceModifier, modifier) : modifier;
+                extinguishes |= entity.canFluidExtinguish(fluidType);
+                inModdedFluid = true;
+            }
+
+            this.fallDistance *= fallDistanceModifier;
+
+            if (extinguishes) {
                 this.clearFire();
             }
         }
@@ -395,7 +436,9 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Unique private boolean kilt$arePushingVanillaFluids;
 
     public void updateFluidHeightAndDoFluidPushing() {
-        this.updateFluidHeightAndDoFluidPushing(this.kilt$arePushingVanillaFluids ? KiltFluidTags.EMPTY_NONVANILLA : KiltFluidTags.EMPTY, 1.0);
+        if (!this.kilt$arePushingVanillaFluids || this.kilt$fluidsAround != KILT$FLUIDS_NONE) {
+            this.updateFluidHeightAndDoFluidPushing(this.kilt$arePushingVanillaFluids ? KiltFluidTags.EMPTY_NONVANILLA : KiltFluidTags.EMPTY, 1.0);
+        }
     }
 
     /**
@@ -417,29 +460,31 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         return state.is(FluidTags.LAVA) ? NeoForgeMod.LAVA_TYPE.value() : NeoForgeMod.EMPTY_TYPE.value();
     }
 
-    @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
-    private boolean kilt$checkIsFluidTypeAir(FluidState instance, TagKey<Fluid> tagKey, Operation<Boolean> original, @Share(value = "fluidType", namespace = Kilt.MOD_ID) LocalRef<FluidType> fluidTypeRef) {
+    // Kilt: This is asked for every block around every entity, and in nearly all of them there is no fluid.
+    @ModifyExpressionValue(method = "updateFluidHeightAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
+    private boolean kilt$checkIsFluidTypeAir(boolean isTagged, @Local FluidState fluidState, @Local(argsOnly = true) TagKey<Fluid> tagKey) {
+        this.kilt$fluidType = null;
+        if (fluidState.isEmpty())
+            return isTagged && !KiltFluidTags.isTagForFluidTypePushing(tagKey);
+
+        this.kilt$fluidsAround = KILT$FLUIDS_FOUND;
+
         if (KiltFluidTags.isTagForFluidTypePushing(tagKey)) {
-            FluidType fluidType = kilt$getTypeForEntities(instance);
-            fluidTypeRef.set(fluidType);
-
-            return !fluidType.isAir();
+            this.kilt$fluidType = kilt$getTypeForEntities(fluidState);
+            return !this.kilt$fluidType.isAir();
         }
 
-        boolean isTagged = original.call(instance, tagKey);
-        FluidType fluidType = instance.isEmpty() ? null : instance.neo$getFluidType();
-        if (fluidType == null || fluidType.kilt$isWrapped) {
-            fluidTypeRef.set(null);
+        FluidType fluidType = fluidState.neo$getFluidType();
+        if (fluidType.kilt$isWrapped)
             return isTagged;
-        }
 
-        fluidTypeRef.set(fluidType);
+        this.kilt$fluidType = fluidType;
         FluidType tagType = tagKey == FluidTags.WATER ? NeoForgeMod.WATER_TYPE.value() : tagKey == FluidTags.LAVA ? NeoForgeMod.LAVA_TYPE.value() : null;
         if (tagType == null)
             return isTagged;
 
         // A tag that is there and not found is another mod's doing, so its answer stays.
-        return fluidType == tagType && (isTagged || !instance.is(tagKey));
+        return fluidType == tagType && (isTagged || !fluidState.is(tagKey));
     }
 
     @Definition(id = "bl2", local = @Local(type = boolean.class, ordinal = 1))
@@ -460,22 +505,19 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Expression("max(e - aABB.minY, ?)")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
     private double kilt$trySetFluidHeightOfInterim(double a, double b, Operation<Double> original,
-                                                   @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs,
-                                                   @Share(value = "fluidType", namespace = Kilt.MOD_ID) LocalRef<FluidType> fluidTypeRef,
                                                    @Local FluidState fluidState,
-                                                   @Local(argsOnly = true) TagKey<Fluid> fluidTag,
-                                                   @Share("interim") LocalRef<InterimCalculation> interimRef) {
+                                                   @Local(argsOnly = true) TagKey<Fluid> fluidTag) {
         if (!KiltFluidTags.isTagForFluidTypePushing(fluidTag)) { // Kilt: Used as a marker for us to actually apply fluid type stuff.
             return original.call(a, b);
         }
 
-        if (interimCalcs.get() == null) {
-            interimCalcs.set(new Object2ObjectArrayMap<>());
+        if (this.kilt$interimCalcs == null) {
+            this.kilt$interimCalcs = new Object2ObjectArrayMap<>();
         }
 
-        InterimCalculation interim = interimCalcs.get().computeIfAbsent(fluidTypeRef.get(), t -> new InterimCalculation());
+        InterimCalculation interim = this.kilt$interimCalcs.computeIfAbsent(this.kilt$fluidType, t -> new InterimCalculation());
         interim.setFluidHeight(original.call(a, interim.getFluidHeight()));
-        interimRef.set(interim);
+        this.kilt$interim = interim;
 
         if (fluidState.is(fluidTag))
             return original.call(a, b);
@@ -486,17 +528,16 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "bl", local = @Local(type = boolean.class, ordinal = 0))
     @Expression("bl")
     @ModifyExpressionValue(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean kilt$checkIsPushedByFluid(boolean original, @Share(value = "fluidType", namespace = Kilt.MOD_ID) LocalRef<FluidType> fluidTypeRef) {
-        FluidType fluidType = fluidTypeRef.get();
-        return fluidType != null ? this.isPushedByFluid(fluidType) : original;
+    private boolean kilt$checkIsPushedByFluid(boolean original) {
+        return this.kilt$fluidType != null ? this.isPushedByFluid(this.kilt$fluidType) : original;
     }
 
     @Definition(id = "d", local = @Local(type = double.class, ordinal = 1))
     @Expression("d < 0.4")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean kilt$tryCheckFluidHeight(double left, double right, Operation<Boolean> original, @Share("interim") LocalRef<InterimCalculation> interimRef) {
-        if (interimRef.get() != null) {
-            return original.call(interimRef.get().getFluidHeight(), right);
+    private boolean kilt$tryCheckFluidHeight(double left, double right, Operation<Boolean> original) {
+        if (this.kilt$interim != null) {
+            return original.call(this.kilt$interim.getFluidHeight(), right);
         }
 
         return original.call(left, right);
@@ -507,9 +548,9 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "d", local = @Local(type = double.class, ordinal = 1))
     @Expression("vec32 = @(vec32.scale(d))")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private Vec3 kilt$tryScaleWithFluidHeight(Vec3 instance, double d, Operation<Vec3> original, @Share("interim") LocalRef<InterimCalculation> interimRef) {
-        if (interimRef.get() != null) {
-            return original.call(instance, interimRef.get().getFluidHeight());
+    private Vec3 kilt$tryScaleWithFluidHeight(Vec3 instance, double d, Operation<Vec3> original) {
+        if (this.kilt$interim != null) {
+            return original.call(instance, this.kilt$interim.getFluidHeight());
         }
 
         return original.call(instance, d);
@@ -520,11 +561,11 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "vec32", local = @Local(type = Vec3.class, ordinal = 1))
     @Expression("vec3 = @(vec3.add(vec32))")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private Vec3 kilt$adjustFlowVectorWithInterim(Vec3 instance, Vec3 vec3, Operation<Vec3> original, @Share("interim") LocalRef<InterimCalculation> interimRef, @Local FluidState fluidState, @Local(argsOnly = true) TagKey<Fluid> fluidTag, @Local(ordinal = 6) LocalIntRef o) {
-        if (interimRef.get() != null) {
-            interimRef.get().setFlowVector(original.call(interimRef.get().getFlowVector(), vec3));
-            interimRef.get().setBlockCount(interimRef.get().getBlockCount() + 1);
-            interimRef.set(null);
+    private Vec3 kilt$adjustFlowVectorWithInterim(Vec3 instance, Vec3 vec3, Operation<Vec3> original, @Local FluidState fluidState, @Local(argsOnly = true) TagKey<Fluid> fluidTag, @Local(ordinal = 6) LocalIntRef o) {
+        if (this.kilt$interim != null) {
+            this.kilt$interim.setFlowVector(original.call(this.kilt$interim.getFlowVector(), vec3));
+            this.kilt$interim.setBlockCount(this.kilt$interim.getBlockCount() + 1);
+            this.kilt$interim = null;
 
             o.set(o.get() - 1); // It's going to get increased, so avoid doing so.
             return instance;
@@ -536,27 +577,25 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "vec3", local = @Local(type = Vec3.class, ordinal = 0))
     @Definition(id = "length", method = "Lnet/minecraft/world/phys/Vec3;length()D")
     @Expression("vec3.length() > 0.0")
-    @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean kilt$checkAnyFlowVectorsMatch(double left, double right, Operation<Boolean> original, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs) {
-        var originalResult = original.call(left, right);
-
-        if (interimCalcs.get() != null) {
-            for (InterimCalculation interim : interimCalcs.get().values()) {
-                if (original.call(interim.getFlowVector().length(), right)) {
+    @ModifyExpressionValue(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$checkAnyFlowVectorsMatch(boolean original) {
+        if (!original && this.kilt$interimCalcs != null) {
+            for (InterimCalculation interim : this.kilt$interimCalcs.values()) {
+                if (interim.getFlowVector().length() > 0.0) {
                     return true;
                 }
             }
         }
 
-        return originalResult;
+        return original;
     }
 
     @Definition(id = "Player", type = Player.class)
     @Expression("this instanceof Player")
     @Inject(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private void kilt$handleInterimVectorScale(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs) {
-        if (interimCalcs.get() != null) {
-            for (InterimCalculation interim : interimCalcs.get().values()) {
+    private void kilt$handleInterimVectorScale(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir) {
+        if (this.kilt$interimCalcs != null) {
+            for (InterimCalculation interim : this.kilt$interimCalcs.values()) {
                 if (interim.getBlockCount() > 0) {
                     interim.setFlowVector(interim.getFlowVector().scale(1.0 / (double) interim.getBlockCount()));
                 }
@@ -576,9 +615,9 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         from = @At(value = "MIXINEXTRAS:EXPRESSION", id = "scale"),
         to = @At(value = "MIXINEXTRAS:EXPRESSION", id = "deltaMovement")
     ))
-    private Vec3 kilt$handleNormalizeInterims(Vec3 instance, Operation<Vec3> original, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs) {
-        if (interimCalcs.get() != null) {
-            for (InterimCalculation interim : interimCalcs.get().values()) {
+    private Vec3 kilt$handleNormalizeInterims(Vec3 instance, Operation<Vec3> original) {
+        if (this.kilt$interimCalcs != null) {
+            for (InterimCalculation interim : this.kilt$interimCalcs.values()) {
                 interim.setFlowVector(original.call(interim.getFlowVector()));
             }
         }
@@ -591,11 +630,11 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "motionScale", local = @Local(type = double.class, ordinal = 0, argsOnly = true))
     @Expression("vec3.scale(motionScale)")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private Vec3 kilt$handleInterimScaleBasedOnMotion(Vec3 instance, double d, Operation<Vec3> original, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs) {
-        if (interimCalcs.get() != null) {
+    private Vec3 kilt$handleInterimScaleBasedOnMotion(Vec3 instance, double d, Operation<Vec3> original) {
+        if (this.kilt$interimCalcs != null) {
             var entity = (Entity) (Object) this;
 
-            interimCalcs.get().forEach((fluidType, interim) -> {
+            this.kilt$interimCalcs.forEach((fluidType, interim) -> {
                 interim.setFlowVector(original.call(interim.getFlowVector(), entity.getFluidMotionScale(fluidType)));
             });
         }
@@ -607,14 +646,14 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     @Definition(id = "add", method = "Lnet/minecraft/world/phys/Vec3;add(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;")
     @Expression("this.getDeltaMovement().add(?)")
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private Vec3 kilt$addVectorFromInterim(Vec3 instance, Vec3 vec, Operation<Vec3> original, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs, @Local(argsOnly = true) TagKey<Fluid> fluidTag) {
+    private Vec3 kilt$addVectorFromInterim(Vec3 instance, Vec3 vec, Operation<Vec3> original, @Local(argsOnly = true) TagKey<Fluid> fluidTag) {
         Vec3 current = original.call(instance, vec);
         double scaleFactor = 0.0045000000000000005;
 
-        if (interimCalcs.get() != null) {
-            for (FluidType fluidType : interimCalcs.get().keySet()) {
+        if (this.kilt$interimCalcs != null) {
+            for (FluidType fluidType : this.kilt$interimCalcs.keySet()) {
                 if (fluidTag != KiltFluidTags.EMPTY_NONVANILLA || !fluidType.isVanilla()) {
-                    var interim = interimCalcs.get().get(fluidType);
+                    var interim = this.kilt$interimCalcs.get(fluidType);
                     var interimVec = interim.getFlowVector();
 
                     if (Math.abs(current.x) < 0.003 && Math.abs(current.z) < 0.003 && interimVec.length() < scaleFactor) {
@@ -630,11 +669,20 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
     }
 
     @Inject(method = "updateFluidHeightAndDoFluidPushing", at = @At("TAIL"))
-    private void kilt$trySetFluidTypeHeights(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir, @Share("interimCalcs") LocalRef<Object2ObjectMap<FluidType, InterimCalculation>> interimCalcs) {
-        if (interimCalcs.get() != null) {
-            for (Map.Entry<FluidType, InterimCalculation> entry : interimCalcs.get().entrySet()) {
+    private void kilt$trySetFluidTypeHeights(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir) {
+        if (this.kilt$interimCalcs != null) {
+            for (Map.Entry<FluidType, InterimCalculation> entry : this.kilt$interimCalcs.entrySet()) {
                 this.setFluidTypeHeight(entry.getKey(), entry.getValue().getFluidHeight());
             }
+        }
+
+        this.kilt$interimCalcs = null;
+        this.kilt$interim = null;
+        this.kilt$fluidType = null;
+
+        // Kilt: Every block was looked at, and none of them had a fluid in it.
+        if (this.kilt$fluidsAround == KILT$FLUIDS_UNKNOWN) {
+            this.kilt$fluidsAround = KILT$FLUIDS_NONE;
         }
     }
 
@@ -696,8 +744,12 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         if (this.forgeFluidTypeHeight.isEmpty())
             return false;
 
-        return forAllTypes ? this.forgeFluidTypeHeight.object2DoubleEntrySet().stream().allMatch(e -> predicate.test(e.getKey(), e.getDoubleValue()))
-            : this.forgeFluidTypeHeight.object2DoubleEntrySet().stream().anyMatch(e -> predicate.test(e.getKey(), e.getDoubleValue()));
+        for (var entry : Object2DoubleMaps.fastIterable(this.forgeFluidTypeHeight)) {
+            if (predicate.test(entry.getKey(), entry.getDoubleValue()) != forAllTypes)
+                return !forAllTypes;
+        }
+
+        return forAllTypes;
     }
 
     @Override
@@ -715,9 +767,17 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         if (this.forgeFluidTypeHeight.isEmpty())
             return NeoForgeMod.EMPTY_TYPE.value();
 
-        return this.forgeFluidTypeHeight.object2DoubleEntrySet().stream().max(Comparator.comparingDouble(Object2DoubleMap.Entry::getDoubleValue))
-            .map(Object2DoubleMap.Entry::getKey)
-            .orElseGet(NeoForgeMod.EMPTY_TYPE::value);
+        FluidType highest = null;
+        double height = 0.0;
+
+        for (var entry : Object2DoubleMaps.fastIterable(this.forgeFluidTypeHeight)) {
+            if (highest == null || entry.getDoubleValue() > height) {
+                highest = entry.getKey();
+                height = entry.getDoubleValue();
+            }
+        }
+
+        return highest;
     }
 
     // Kilt: the answer was yes. thanks Expanded Combat.

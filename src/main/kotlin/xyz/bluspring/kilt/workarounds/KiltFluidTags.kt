@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.workarounds
 
 import net.minecraft.core.registries.Registries
@@ -15,7 +16,8 @@ object KiltFluidTags {
 
     @JvmStatic
     fun isTagForFluidTypePushing(tag: TagKey<Fluid>): Boolean {
-        return tag == EMPTY || tag == EMPTY_NONVANILLA
+        // There is only one of each tag key, and this is asked for every block around every entity.
+        return tag === EMPTY || tag === EMPTY_NONVANILLA
     }
 
     @JvmStatic
