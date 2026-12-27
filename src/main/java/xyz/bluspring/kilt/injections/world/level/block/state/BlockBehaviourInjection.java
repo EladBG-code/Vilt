@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.level.block.state;
 
 import java.util.function.Supplier;
@@ -20,6 +21,12 @@ public interface BlockBehaviourInjection {
             throw new IllegalStateException();
         }
         default BlockBehaviour.Properties lootFrom(Supplier<? extends Block> blockIn) {
+            throw new IllegalStateException();
+        }
+        default boolean kilt$hasCopiedDrops() {
+            throw new IllegalStateException();
+        }
+        default void kilt$setHasCopiedDrops(boolean hasCopiedDrops) {
             throw new IllegalStateException();
         }
     }
