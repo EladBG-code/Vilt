@@ -3,7 +3,8 @@
     "java": [
         "nightconfig.ConfigParserTransform",
         "mixin.LocalsTransform",
-        "mixin.MixinInfoTransform"
+        "mixin.MixinInfoTransform",
+        "mixin.MixinTargetContextTransform"
     ],
     "mixins": []
 }
