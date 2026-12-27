@@ -83,6 +83,7 @@
     "workarounds.avoid_creative_tab_duplicates.CreativeModeTabItemDisplayBuilderMixin",
     "workarounds.avoid_feature_cycles.BiomeGenerationSettings$PlainBuilderMixin",
     "workarounds.chunk_loading.ForcedChunkManagerMixin",
+    "workarounds.closing_worlds.ChunkMapMixin",
     "workarounds.data_generation.ConditionalRecipeOutputMixin",
     "workarounds.data_generation.DatapackBuiltinEntriesProviderMixin",
     "workarounds.datamap_fallbacks.BaseMappedRegistryMixin",
