@@ -5,12 +5,14 @@ package xyz.bluspring.kilt.injects.server.packs.repository;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import kotlin.collections.CollectionsKt;
+import net.neoforged.neoforge.resource.ResourcePackLoader;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,6 +20,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.Kilt;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.server.packs.OverlayMetadataSectionInjection;
@@ -28,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
@@ -96,6 +100,23 @@ public abstract class PackInject implements PackInjection {
     private void kilt$setHidden(PackLocationInfo location, Pack.ResourcesSupplier resources, Pack.Metadata metadata, PackSelectionConfig selectionConfig, CallbackInfo ci) {
         this.children = List.of();
         this.hidden = metadata.hidden();
+    }
+
+    // Minecraft leaves out a pack that doesn't say which version it is for. NeoForge takes a mod's own pack whatever it says.
+    @WrapOperation(method = "readPackMetadata", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/PackResources;getMetadataSection(Lnet/minecraft/server/packs/metadata/MetadataSectionSerializer;)Ljava/lang/Object;", ordinal = 0))
+    private static Object kilt$readMetadataOfMod(PackResources resources, MetadataSectionSerializer<PackMetadataSection> serializer, Operation<PackMetadataSection> original, @Local(argsOnly = true) PackLocationInfo location, @Local(argsOnly = true) int version) {
+        if (Kilt.Companion.getLoader().getMod(location.id()) == null)
+            return original.call(resources, serializer);
+
+        var section = original.call(resources, ResourcePackLoader.OPTIONAL_FORMAT);
+
+        if (section == null)
+            return new PackMetadataSection(location.title(), version, Optional.empty());
+
+        if (section.packFormat() == -1 && section.supportedFormats().isEmpty())
+            return new PackMetadataSection(section.description(), version, Optional.empty());
+
+        return section;
     }
 
     @WrapOperation(method = "readPackMetadata", at = @At(value = "NEW", target = "(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)Lnet/minecraft/server/packs/repository/Pack$Metadata;"))
