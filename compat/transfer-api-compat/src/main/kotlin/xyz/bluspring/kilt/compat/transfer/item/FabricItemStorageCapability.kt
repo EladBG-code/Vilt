@@ -1,9 +1,9 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.transfer.item
 
 import io.github.fabricators_of_create.porting_lib.transfer.TransferUtil
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil
 import net.minecraft.world.item.ItemStack
 import net.neoforged.neoforge.items.IItemHandler
 
@@ -14,46 +14,69 @@ class FabricItemStorageCapability(val storage: SlottedStorage<ItemVariant>) : II
 
     override fun getStackInSlot(slot: Int): ItemStack {
         val item = storage.getSlot(slot)
-        return item.resource.toStack(item.amount.toInt())
+
+        if (item.isResourceBlank)
+            return ItemStack.EMPTY
+
+        return item.resource.toStack(TransferUtil.truncateLong(item.amount))
     }
 
     override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
-        if (simulate) {
-            val insertedCount = StorageUtil.simulateInsert(storage.getSlot(slot), ItemVariant.of(stack), stack.count.toLong(), null)
-            return stack.copyWithCount(stack.count - insertedCount.toInt())
+        // Fabric throws when it is asked to move nothing, NeoForge does it all the time.
+        if (stack.isEmpty)
+            return ItemStack.EMPTY
+
+        val item = storage.getSlot(slot)
+        val variant = ItemVariant.of(stack)
+        var left = stack.count.toLong()
+
+        TransferUtil.getTransaction().use { transaction ->
+            // Not every slot takes all that fits at once. An empty one of a shulker box item, in Fabric's own storage for
+            // those, thinks at first that it has room for a single item.
+            while (left > 0L) {
+                val inserted = item.insert(variant, left, transaction)
+
+                if (inserted <= 0L)
+                    break
+
+                left -= inserted
+            }
+
+            if (!simulate)
+                transaction.commit()
         }
 
-        TransferUtil.getTransaction().use {
-            val insertedCount = StorageUtil.tryInsertStacking(storage.getSlot(slot), ItemVariant.of(stack), stack.count.toLong(), it)
-            val inserted = stack.copyWithCount(stack.count - insertedCount.toInt())
-            it.commit()
-
-            return inserted
-        }
+        return stack.copyWithCount(left.toInt())
     }
 
     override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
-        val slotStorage = storage.getSlot(slot)
+        val item = storage.getSlot(slot)
+        // This has to be known beforehand, the slot may be empty afterwards.
+        val variant = item.resource
 
-        if (simulate) {
-            val extractedCount = StorageUtil.simulateExtract(slotStorage, slotStorage.resource, amount.toLong(), null)
-            return slotStorage.resource.toStack(extractedCount.toInt())
-        }
+        if (variant.isBlank || amount <= 0)
+            return ItemStack.EMPTY
 
-        TransferUtil.getTransaction().use {
-            val extractedCount = slotStorage.extract(slotStorage.resource, amount.toLong(), it)
-            val extracted =  slotStorage.resource.toStack(extractedCount.toInt())
-            it.commit()
+        TransferUtil.getTransaction().use { transaction ->
+            val extracted = item.extract(variant, amount.coerceAtMost(variant.toStack().maxStackSize).toLong(), transaction)
 
-            return extracted
+            if (!simulate)
+                transaction.commit()
+
+            return variant.toStack(extracted.toInt())
         }
     }
 
     override fun getSlotLimit(slot: Int): Int {
-        return storage.getSlot(slot).capacity.toInt()
+        return TransferUtil.truncateLong(storage.getSlot(slot).capacity)
     }
 
     override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-        return StorageUtil.simulateInsert(storage.getSlot(slot), ItemVariant.of(stack), stack.count.toLong(), null) > 0
+        if (stack.isEmpty || !storage.supportsInsertion())
+            return false
+
+        // What is in the slot right now must not count, and there is no telling what an occupied one would take otherwise.
+        val item = storage.getSlot(slot)
+        return !item.isResourceBlank || !ItemStack.matches(insertItem(slot, stack, true), stack)
     }
 }
