@@ -1,4 +1,5 @@
 // TRACKED HASH: fd1859323d2b7b647915a5c458b0159a1f4e13b1
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui;
 
 import java.util.Iterator;
@@ -308,7 +309,7 @@ public abstract class GuiInject implements GuiInjection {
     public void renderSelectedItemName(GuiGraphics graphics, int yShift) {
         this.kilt$yShift = yShift;
         this.renderSelectedItemName(graphics);
-        this.kilt$yShift = 0;
+        this.kilt$yShift = Integer.MIN_VALUE;
     }
 
     @WrapOperation(method = "renderSelectedItemName", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;", ordinal = 0))
