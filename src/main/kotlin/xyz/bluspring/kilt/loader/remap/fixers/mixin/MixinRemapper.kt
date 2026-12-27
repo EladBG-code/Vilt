@@ -769,11 +769,14 @@ object MixinRemapper {
     /** Whether a class is known, and neither it nor what it extends has such a member. */
     private fun lacksMember(className: String, member: String, descriptor: String, isField: Boolean, remapper: KiltEnhancedRemapper): Boolean {
         val owners = remapper.getClassHierarchy(className)
+        // NeoForge's own classes are here with the names of the running game.
+        val descriptors = setOf(descriptor, KiltRemapper.remapDescriptor(descriptor))
+
         return owners.isNotEmpty() && owners.none { owner ->
             if (isField)
-                owner.fields.any { it.name == member && it.descriptor == descriptor }
+                owner.fields.any { it.name == member && it.descriptor in descriptors }
             else
-                owner.methods.any { it.name == member && it.descriptor == descriptor }
+                owner.methods.any { it.name == member && it.descriptor in descriptors }
         }
     }
 
