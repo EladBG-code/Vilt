@@ -22,7 +22,7 @@ data class WrappedNeoCondition<C : ICondition>(val wrapped: C) : ResourceConditi
 
     override fun test(registryLookup: HolderLookup.Provider?): Boolean {
         return this.wrapped.test(
-            if (registryLookup == null)
+            listenerContext.get() ?: if (registryLookup == null)
                 IContext.EMPTY
             else
                 object : IContext {
@@ -42,6 +42,23 @@ data class WrappedNeoCondition<C : ICondition>(val wrapped: C) : ResourceConditi
     }
 
     companion object {
+        private val listenerContext = ThreadLocal<IContext>()
+
+        /**
+         * Lets the conditions that are tested in the meantime see what a reload listener knows. That is mainly the tags:
+         * the registries, which is all that Fabric gives to a condition, only get them once everything has been loaded.
+         */
+        @JvmStatic
+        fun withContext(context: IContext, action: Runnable) {
+            listenerContext.set(context)
+
+            try {
+                action.run()
+            } finally {
+                listenerContext.remove()
+            }
+        }
+
         @JvmField val CODEC_TO_TYPE_REGISTRY: MutableMap<MapCodec<out ICondition>, ResourceConditionType<*>> = mutableMapOf()
 
         // Loot tables, predicates and item modifiers are read at the same time, and more than one of them may be the first to ask for a condition.
