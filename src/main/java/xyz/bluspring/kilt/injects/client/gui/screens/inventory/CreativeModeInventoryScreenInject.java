@@ -11,9 +11,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -50,6 +52,7 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     // i was hoping to not have to implement this but fuck's sake I guess I do.
     private CreativeTabsScreenPage currentPage = new CreativeTabsScreenPage(new ArrayList<>());
     private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
+    @Unique private List<CreativeModeTab> kilt$listedTabs = List.of();
 
     public CreativeModeInventoryScreenInject(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -151,6 +154,17 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     private ResourceLocation kilt$useScrollerOfTab(ResourceLocation original) {
         var sprite = selectedTab.getScrollerSprite();
         return sprite.equals(SCROLLER_SPRITE) || sprite.equals(SCROLLER_DISABLED_SPRITE) ? original : sprite;
+    }
+
+    /** NeoForge fills the pages from this list here, and mods take tabs out of it that they don't want to see. */
+    @Inject(method = "init", at = @At(value = "NEW", target = "(Lnet/minecraft/client/gui/Font;IIIILnet/minecraft/network/chat/Component;)Lnet/minecraft/client/gui/components/EditBox;"))
+    private void kilt$listTabs(CallbackInfo ci) {
+        this.kilt$listedTabs = CreativeModeTabRegistry.getSortedCreativeModeTabs().stream().filter(CreativeModeTab::hasAnyItems).toList();
+    }
+
+    @Override
+    public boolean kilt$isListed(CreativeModeTab tab) {
+        return this.kilt$listedTabs.contains(tab) || CreativeModeTabRegistry.getDefaultTabs().contains(tab);
     }
 
     @Override
