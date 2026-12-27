@@ -2,7 +2,6 @@
 package xyz.bluspring.kilt.loader.remap.fixers.mixin
 
 import net.fabricmc.loader.api.FabricLoader
-import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
@@ -36,9 +35,6 @@ object MixinNamedLocalFixer : MixinClassFixer {
     private var table: Table? = null
 
     private val PARAMETER_NAME = Regex("p_(\\d+)_")
-
-    /** The count that can follow a name: `tick*`, `tick+` or `tick{2}`. */
-    private val COUNT = Regex("([*+]|\\{[^}]*})$")
 
     private val REFERENCES = mapOf(
         MixinTypes.LOCAL_BOOLEAN_REF to "Z",
@@ -166,33 +162,10 @@ object MixinNamedLocalFixer : MixinClassFixer {
     private fun findTargetMethods(
         annotation: AnnotationNode, handler: MethodNode, targetClasses: Collection<String>, remapper: KiltEnhancedRemapper
     ): List<MethodLocals> {
-        val selectors = when (val method = MixinHelpers.annotationValuesToMap(annotation.values)["method"]) {
-            is String -> listOf(method)
-            is List<*> -> method.filterIsInstance<String>()
-            else -> return emptyList()
+        return targetClasses.flatMap { className ->
+            MixinRemapper.findTargetMethods(annotation, handler, className, remapper)
+                .map { getTable().methods[className]?.get(it.name + it.desc) ?: emptyMap() }
         }
-
-        return selectors.filterNot { it.startsWith("@") }.flatMap { selector -> // MixinSquared goes into other mixins
-            val target = MixinRemapper.findMemberData(selector.replace(" ", ""))
-            val name = target.member.replace(COUNT, "")
-
-            targetClasses.flatMap { className ->
-                val methods = MixinRemapper.findMethods(className, name, remapper).filter { target.descriptor.isEmpty() || it.desc == target.descriptor }
-
-                (if (name == target.member) listOfNotNull(chooseMethod(methods, annotation, handler)) else methods)
-                    .map { getTable().methods[className]?.get(it.name + it.desc) ?: emptyMap() }
-            }
-        }
-    }
-
-    /** The one that [MixinRemapper] takes for a name without a descriptor. */
-    private fun chooseMethod(methods: List<MethodNode>, annotation: AnnotationNode, handler: MethodNode): MethodNode? {
-        val candidates = methods.filter { (it.access and Opcodes.ACC_BRIDGE) == 0 }
-        if (annotation.desc != MixinTypes.INJECT.descriptor)
-            return candidates.firstOrNull()
-
-        val parameters = handler.desc.substringBefore("Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo")
-        return candidates.firstOrNull { it.desc.startsWith(parameters) } ?: candidates.firstOrNull()
     }
 
     /** @param type the type of the local, unless the annotation has it itself */
