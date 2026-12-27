@@ -58,6 +58,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.MobGriefing;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.world.entity.LivingEntityInjection;
 import xyz.bluspring.kilt.loader.KiltLoader;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -519,7 +520,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
             }
         }
 
-        if (shouldUseCures)
+        if (shouldUseCures || OpenHandler.isOpen())
             return instance.removeEffectsCuredBy(EffectCures.PROTECTED_BY_TOTEM);
         else
             return original.call(instance);
