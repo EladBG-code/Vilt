@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.particle;
 
 import java.util.HashMap;
@@ -14,8 +15,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -30,7 +29,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import xyz.bluspring.kilt.Kilt;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.particle.ParticleEngineInjection;
 
 import net.minecraft.client.Camera;
@@ -63,6 +62,7 @@ public abstract class ParticleEngineInject implements ParticleEngineInjection {
 
     @Unique private @Nullable Frustum kilt$clippingHelper;
     @Unique private Predicate<ParticleRenderType> kilt$renderTypePredicate;
+    @Unique private static final Predicate<ParticleRenderType> kilt$ALL_RENDER_TYPES = type -> true;
 
     // Used by some Forge mods, so we need to patch it, but unfortunately also means we're storing this data twice.
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
@@ -96,12 +96,9 @@ public abstract class ParticleEngineInject implements ParticleEngineInjection {
         this.kilt$renderTypePredicate = null;
     }
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void kilt$initShareData(LightTexture lightTexture, Camera camera, float partialTick, CallbackInfo ci,
-                                    @Share(value = "frustum", namespace = Kilt.MOD_ID) LocalRef<Frustum> frustum,
-                                    @Share(value = "renderTypePredicate", namespace = Kilt.MOD_ID) LocalRef<Predicate<ParticleRenderType>> renderTypePredicate) {
-        frustum.set(this.kilt$clippingHelper);
-        renderTypePredicate.set(Objects.requireNonNullElse(this.kilt$renderTypePredicate, $ -> true));
+    @Forwarder
+    private void kilt$forwardRender(LightTexture lightTexture, Camera camera, float tickDelta) {
+        this.render(lightTexture, camera, tickDelta, this.kilt$clippingHelper, Objects.requireNonNullElse(this.kilt$renderTypePredicate, kilt$ALL_RENDER_TYPES));
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;enableDepthTest()V", shift = At.Shift.AFTER, ordinal = 0, remap = false))
@@ -111,19 +108,14 @@ public abstract class ParticleEngineInject implements ParticleEngineInjection {
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/particle/ParticleEngine;RENDER_ORDER:Ljava/util/List;"))
-    private List<ParticleRenderType> kilt$mergeCustomParticles(List<ParticleRenderType> original, @Share(value = "renderTypePredicate", namespace = Kilt.MOD_ID) LocalRef<Predicate<ParticleRenderType>> renderTypePredicate) {
+    private List<ParticleRenderType> kilt$mergeCustomParticles(List<ParticleRenderType> original) {
         var set = new LinkedHashSet<ParticleRenderType>();
         set.addAll(RENDER_ORDER);
         set.addAll(this.particles.keySet());
 
-        var predicate = renderTypePredicate.get();
-        if (predicate == null)
-            predicate = $ -> true;
-
         set.removeIf(type -> type == ParticleRenderType.NO_RENDER);
-
-        Predicate<ParticleRenderType> finalPredicate = predicate;
-        set.removeIf(t -> !finalPredicate.test(t));
+        if (this.kilt$renderTypePredicate != null)
+            set.removeIf(type -> !this.kilt$renderTypePredicate.test(type));
 
         return set.stream().toList();
     }

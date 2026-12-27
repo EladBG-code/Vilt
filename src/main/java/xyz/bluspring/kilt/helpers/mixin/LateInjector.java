@@ -86,6 +86,12 @@ final class LateInjector {
             this.handler.visibleAnnotations.remove(this.info.getAnnotationNode());
     }
 
+    /** Leaves the handler as a plain method for now, or for good. */
+    void putAside() {
+        this.takeBack();
+        this.finish();
+    }
+
     /** The methods it wants to change. */
     List<Target> targets() {
         return this.info == null || !this.info.isValid() ? List.of() : CompatibilityHelper.getTargets(this.info);
@@ -97,10 +103,11 @@ final class LateInjector {
     }
 
     int found() {
-        int found = 0;
-        for (List<InjectionNode> places : this.places().values())
-            found += places.size();
-        return found;
+        return this.info == null ? 0 : countPlaces(this.info);
+    }
+
+    static int countPlaces(InjectionInfo info) {
+        return info.isValid() ? MixinInternals.getTargets(info).values().stream().mapToInt(List::size).sum() : 0;
     }
 
     /** How many places it must find. Mixin stops the game when there are less. */
@@ -134,6 +141,11 @@ final class LateInjector {
         while (info instanceof WrapperInjectionInfo wrapper)
             info = wrapper.getDelegate();
         return info instanceof LateApplyingInjectorInfo late ? LATE_TYPES.indexOf(late.getLateInjectionType()) + 1 : 0;
+    }
+
+    /** Whether MixinExtras applies it only after all others. */
+    boolean isLate() {
+        return this.lateness() > 0;
     }
 
     @Override
