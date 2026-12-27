@@ -24,14 +24,16 @@ public abstract class FluidInject implements IFluidExtension, FluidWorkaround {
     @NotNull
     @Override
     public FluidType neo$getFluidType() {
+        // Kilt: Only set for a fluid that has no answer of its own.
+        if (forgeFluidType != null)
+            return forgeFluidType;
+
         // Kilt: We pray that this works
         if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(this.getClass(), Fluid.class, "getFluidType", FluidType.class)) {
             return this.getFluidType();
         }
 
-        if (forgeFluidType == null)
-            forgeFluidType = CommonHooks.getVanillaFluidType((Fluid) (Object) this);
-
+        forgeFluidType = CommonHooks.getVanillaFluidType((Fluid) (Object) this);
         return forgeFluidType;
     }
 
