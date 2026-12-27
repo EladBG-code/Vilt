@@ -150,7 +150,9 @@
     "workarounds.fix_bundle_noop.ClientPacketListenerMixin",
     "workarounds.method_remap_workaround.ClientCommonPacketListenerImplMixin",
     "workarounds.named_draw_layers.LayeredDrawMixin",
-    "workarounds.opengl_bump.WindowMixin"
+    "workarounds.opengl_bump.WindowMixin",
+    "workarounds.own_name.BrandingControlMixin",
+    "workarounds.own_name.ClientModLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

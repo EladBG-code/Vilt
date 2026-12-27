@@ -85,27 +85,6 @@ object KiltMixinModifications {
             remapMethodsTo = listOf("renderHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V") // good enough tm
         ),
 
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-
         // Fixes SWEM's BlockBehaviourMixin
         InjectedShareAccessModifier(
             owner = $$"net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase",
