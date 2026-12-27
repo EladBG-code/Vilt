@@ -571,6 +571,7 @@ object KiltRemapper {
                                 originalNode = modified
 
                             MixinNamedLocalFixer.fixClass(originalNode, enhancedRemapper)
+                            MixinOnlyInFixer.fixClass(originalNode, enhancedRemapper)
                             MixinRemapper.remapClass(originalNode, enhancedRemapper, findRefmaps(configsOfMixins[originalNode.name], mixinRefmaps))
                             MixinShadowRemapper.remapClass(originalNode, enhancedRemapper, originalMappings)
 
