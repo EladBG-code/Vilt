@@ -413,7 +413,8 @@ final class ChangedClass {
     private static void report(LateInjector injector) {
         String target = KiltRemapper.INSTANCE.unmapClass(injector.mixin.getTargetClassRef()).replace('/', '.');
         String problem = injector.problem == null ? "It found no place in the code." : injector.problem.getMessage();
-        if (injector.required() <= injector.found() && injector.problem == null || injector.isInGroup())
+        boolean isNeeded = isOwn(injector) ? injector.required() > 0 : injector.required() > injector.found() || injector.problem != null;
+        if (!isNeeded || injector.isInGroup())
             LOGGER.debug("Left out the change {} to {}. {}", injector, target, problem);
         else if (isOwn(injector))
             LOGGER.error("Vilt's own change {} to {} is left out, most likely because another mod changed the same code. NeoForge mods may miss it. {}", injector, target, problem);
