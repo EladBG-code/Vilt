@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity.layers;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -111,6 +112,10 @@ public abstract class HumanoidArmorLayerInject<T extends LivingEntity, M extends
 
     @WrapOperation(method = "renderArmorPiece", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/HumanoidModel;ILnet/minecraft/resources/ResourceLocation;)V"))
     private void kilt$tryRenderModel(HumanoidArmorLayer<T, M, A> instance, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, A humanoidModel, int dyeColor, ResourceLocation resourceLocation, Operation<Void> original, @Share(value = "model", namespace = Kilt.MOD_ID) LocalRef<Model> modelRef, @Share(value = "extensions", namespace = Kilt.MOD_ID) LocalRef<IClientItemExtensions> extensionsRef, @Local ItemStack stack, @Local(argsOnly = true) LivingEntity entity, @Local ArmorMaterial.Layer layer, @Local ArmorMaterial material, @Local boolean flag, @Local(argsOnly = true) EquipmentSlot slot) {
+        // Kilt: NeoForge asks this for every piece, and mods change the answer. What Minecraft or another mod chose stays
+        //       when the answer is only the plain texture of the layer.
+        var texture = ClientHooks.getArmorTexture(entity, stack, layer, flag, slot);
+
         if (extensionsRef.get() != IClientItemExtensions.DEFAULT
             || KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), HumanoidArmorLayer.class, "getArmorModelHook", LivingEntity.class, ItemStack.class, EquipmentSlot.class, HumanoidModel.class)
             || KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(stack.getItem().getClass(), IItemExtension.class, "getArmorTexture", ResourceLocation.class, ItemStack.class, Entity.class, EquipmentSlot.class, ArmorMaterial.Layer.class, boolean.class)
@@ -119,11 +124,10 @@ public abstract class HumanoidArmorLayerInject<T extends LivingEntity, M extends
 
             if (color != 0) {
                 this.kilt$wrappedHumanoidModel.getWrapped().set(modelRef.get());
-                var texture = ClientHooks.getArmorTexture(entity, stack, layer, flag, slot);
                 original.call(instance, poseStack, bufferSource, packedLight, this.kilt$wrappedHumanoidModel, color, texture);
             }
         } else {
-            original.call(instance, poseStack, bufferSource, packedLight, humanoidModel, dyeColor, resourceLocation);
+            original.call(instance, poseStack, bufferSource, packedLight, humanoidModel, dyeColor, texture.equals(layer.texture(flag)) ? resourceLocation : texture);
         }
     }
 
