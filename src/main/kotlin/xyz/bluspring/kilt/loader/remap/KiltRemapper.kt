@@ -35,6 +35,9 @@ import org.slf4j.LoggerFactory
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
+import xyz.bluspring.kilt.loader.mixin.modifications.KiltMixinModifications
+import xyz.bluspring.kilt.loader.mixin.modifications.modifiers.AnnotationBasedModifier
+import xyz.bluspring.kilt.loader.mixin.modifications.modifiers.RedirectToWrapOperation
 import xyz.bluspring.kilt.loader.remap.fixers.*
 import xyz.bluspring.kilt.loader.remap.fixers.mixin.*
 import xyz.bluspring.kilt.loader.remap.resource.IgnoreSignatureResourceRemapper
@@ -67,7 +70,8 @@ object KiltRemapper {
     // Keeps track of the remapper changes, so every time I update the remapper,
     // it remaps all the mods following the remapper changes.
     // this can update by like 12 versions in 1 update, so don't worry too much about it.
-    const val REMAPPER_VERSION = 270
+    // Kilt's own number, and in the last two digits Vilt's, so that each can count on without meeting the other.
+    const val REMAPPER_VERSION = 270_01
     const val MC_MAPPED_JAR_VERSION = 9
 
     // Kilt JVM flags
@@ -169,6 +173,16 @@ object KiltRemapper {
     }
 
     init {
+        // Vilt has its own converter for redirects. Seam's second modifier only looks at local variables and changes nothing yet, but where it
+        // fails the whole mod can't be converted.
+        MixinModifications.disable(MixinModifications.REDIRECT_AS_MIXIN_EXTRAS)
+        MixinModifications.disable(MixinModifications.LOCAL_VARIABLE_REDIRECTOR)
+        MixinModifications.register(RedirectToWrapOperation { context, handler, redirect ->
+            context.targetClasses.any { target ->
+                KiltMixinModifications.findMatchingModifiers(target.name, redirect, handler.desc).any { it is AnnotationBasedModifier }
+            }
+        })
+
         // Magical field references that are required because otherwise the remapper will deadlock
         val mojIntermediaryMapping = devMojIntermediaryMapping
         val forceProductionRemap = forceProductionRemap
