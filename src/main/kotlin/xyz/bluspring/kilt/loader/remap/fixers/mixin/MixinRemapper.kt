@@ -694,7 +694,7 @@ object MixinRemapper {
     }
 
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
-    private fun findMethods(className: String, name: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
+    fun findMethods(className: String, name: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
         return getAllTargetClassNodes(remapper, listOf(className)).flatMap { it.methods }.filter { it.name == name }
     }
 
