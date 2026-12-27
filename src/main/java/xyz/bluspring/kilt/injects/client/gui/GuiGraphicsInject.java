@@ -1,4 +1,5 @@
 // TRACKED HASH: 66858683859d22896e8fbc2be116d575c4c260c3
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui;
 
 import java.util.List;
@@ -126,7 +127,18 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
 
     // Kilt: We're using fields rather than @Share here, because we enter a separate method (lambda) within renderTooltipInternal.
     @Unique private RenderTooltipEvent.Pre kilt$preEvent;
+    @Unique private RenderTooltipEvent.Color kilt$colorEvent;
     @Unique private List<ClientTooltipComponent> kilt$components;
+
+    @Override
+    public Font kilt$getTooltipFont() {
+        return this.kilt$preEvent.getFont();
+    }
+
+    @Override
+    public void kilt$setTooltipColors(RenderTooltipEvent.Color colors) {
+        this.kilt$colorEvent = colors;
+    }
 
     @Inject(method = "renderTooltipInternal", at = @At("HEAD"))
     private void kilt$storeComponents(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
@@ -166,7 +178,12 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
 
     @WrapOperation(method = "method_51743", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil;renderTooltipBackground(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V"))
     private void kilt$useForgeColorBackgroundModifyIfApplicable(GuiGraphics guiGraphics, int x, int y, int width, int height, int z, Operation<Void> original) {
-        var colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, guiGraphics, x, y, this.kilt$preEvent.getFont(), this.kilt$components);
+        // Asked for in renderTooltipInternal, where NeoForge does it: see TooltipColorCall.
+        var colorEvent = this.kilt$colorEvent;
+        this.kilt$colorEvent = null;
+
+        if (colorEvent == null)
+            colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, guiGraphics, x, y, this.kilt$preEvent.getFont(), this.kilt$components);
 
         // prioritize rendering the original instead
         if (colorEvent.getBackgroundStart() == colorEvent.getOriginalBackgroundStart() &&

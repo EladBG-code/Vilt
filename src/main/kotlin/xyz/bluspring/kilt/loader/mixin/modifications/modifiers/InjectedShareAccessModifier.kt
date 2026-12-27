@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mixin.modifications.modifiers
 
 import com.llamalad7.mixinextras.sugar.Local
@@ -43,7 +44,8 @@ data class InjectedShareAccessModifier(
         val returnType = Type.getReturnType(methodNode.desc)
         val splitDescriptor = Type.getArgumentTypes(methodNode.desc)
         val modifiedSplitDescriptor = splitDescriptor.toMutableList()
-        val paramAnnotations = newMethod.invisibleParameterAnnotations ?: Array(splitDescriptor.size) { mutableListOf() }
+        // Keep what the mod already asks for in its own parameters, such as a @Share between two of its handlers.
+        val paramAnnotations = Array(splitDescriptor.size) { methodNode.invisibleParameterAnnotations?.getOrNull(it)?.toMutableList() ?: mutableListOf() }
         val shareIndices = mutableListOf<Int>()
         val pairToShareIndex = mutableMapOf<ParamPair, Int>()
 
@@ -181,7 +183,8 @@ data class InjectedShareAccessModifier(
                 if (shareIndices.contains(actualIndex))
                     continue
 
-                if (index > callbackInfoIndex) {
+                // A parameter that says by itself where it comes from is no captured local.
+                if (index > callbackInfoIndex && paramAnnotations[actualIndex].isEmpty()) {
                     paramAnnotations[actualIndex].add(KiltMixinModifications.createAnnotation(Local::class.java, mapOf(
                         "ordinal" to totalOccurrences.getOrDefault(descPart.descriptor, 0)
                     )))

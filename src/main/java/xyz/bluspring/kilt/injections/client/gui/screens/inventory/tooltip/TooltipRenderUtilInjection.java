@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.client.gui.screens.inventory.tooltip;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,6 +20,6 @@ public interface TooltipRenderUtilInjection {
     }
 
     private static void renderRectangle(GuiGraphics guiGraphics, int x, int y, int width, int height, int z, int colorFrom, int colorTo) {
-        guiGraphics.fillGradient(x, y, x + width, y + height, colorFrom, colorTo);
+        guiGraphics.fillGradient(x, y, x + width, y + height, z, colorFrom, colorTo);
     }
 }

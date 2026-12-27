@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mixin.modifications
 
 import com.bawnorton.mixinsquared.TargetHandler
@@ -294,7 +295,7 @@ object KiltMixinModifications {
             owner = "net/minecraft/client/Minecraft",
             methods = listOf("startUseItem", "startUseItem()V"),
             paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
+                ParamPair("Lnet/neoforged/neoforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
             )
         ),
 
@@ -303,7 +304,7 @@ object KiltMixinModifications {
             owner = "net/minecraft/client/gui/GuiGraphics",
             methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
             paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
+                ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
             )
         ),
 
