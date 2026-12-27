@@ -1,5 +1,9 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -39,6 +43,13 @@ public abstract class BoatRendererInject implements BoatRendererInjection {
             if (id != null) return id;
         }
         return original.call(texture);
+    }
+
+    @Definition(id = "BAMBOO", field = "Lnet/minecraft/world/entity/vehicle/Boat$Type;BAMBOO:Lnet/minecraft/world/entity/vehicle/Boat$Type;")
+    @Expression("? == BAMBOO")
+    @ModifyExpressionValue(method = "createBoatModel", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$useRaftModelForRafts(boolean original, @Local(argsOnly = true) Boat.Type type) {
+        return original || type.isRaft();
     }
 
     @WrapOperation(method = {"getTextureLocation(Lnet/minecraft/world/entity/vehicle/Boat;)Lnet/minecraft/resources/ResourceLocation;", "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"}, at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;", ordinal = 0))

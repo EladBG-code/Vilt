@@ -1,4 +1,5 @@
 // TRACKED HASH: 709f6c8bf847a0de3a9f176c6e8340ac7efe60ac
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -83,7 +84,8 @@ public abstract class ItemRendererInject {
         }
 
         for (BakedModel renderPass : renderPasses) {
-            for (RenderType renderType : renderTypes) {
+            // Every part of a model that is made of parts has render types of its own.
+            for (RenderType renderType : renderPass.getRenderTypes(stack, isFabulous)) {
                 // TODO: can we avoid copy pasting this entire thing for improved mod compat?
                 VertexConsumer vertexConsumer;
                 if (hasAnimatedTexture(stack) && stack.hasFoil()) {

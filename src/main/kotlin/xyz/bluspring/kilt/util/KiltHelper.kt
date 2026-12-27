@@ -302,8 +302,11 @@ object KiltHelper {
     }
 
     @JvmStatic
-    fun resolveModuleToUnnamed(module: Optional<Module>): Optional<Module> {
-        if (module.isPresent)
+    fun findModuleOrUnnamed(layer: ModuleLayer, name: String): Optional<Module> {
+        val module = layer.findModule(name)
+
+        // Vilt: a module of Java itself is no mod. Whoever asks for one has to hear when it is not there: the search of JEI asks for jdk.incubator.vector.
+        if (module.isPresent || name.startsWith("java.") || name.startsWith("jdk."))
             return module
 
         return Optional.of(this::class.java.module)

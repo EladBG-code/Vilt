@@ -1,5 +1,7 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.client.gui;
 
+import com.mojang.datafixers.util.Either;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -7,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import org.jetbrains.annotations.Nullable;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -30,6 +33,10 @@ public interface GuiGraphicsInjection {
         throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "renderComponentTooltip");
     }
 
+    default void renderComponentTooltipFromElements(Font font, List<Either<FormattedText, TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack) {
+        throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "renderComponentTooltipFromElements");
+    }
+
     default void renderTooltip(Font font, List<Component> textComponents, Optional<TooltipComponent> tooltipComponent, ItemStack stack, int mouseX, int mouseY) {
         throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "renderTooltip");
     }
@@ -40,5 +47,13 @@ public interface GuiGraphicsInjection {
 
     default void kilt$setTooltipStack(ItemStack stack) {
         throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "kilt$setTooltipStack");
+    }
+
+    default Font kilt$getTooltipFont() {
+        throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "kilt$getTooltipFont");
+    }
+
+    default void kilt$setTooltipColors(RenderTooltipEvent.Color colors) {
+        throw KiltHelper.createMixinException(GuiGraphicsInjection.class, "kilt$setTooltipColors");
     }
 }

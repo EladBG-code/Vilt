@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Either;
 import kotlin.collections.CollectionsKt;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.ItemDecoratorHandler;
@@ -124,9 +125,28 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
         this.tooltipStack = ItemStack.EMPTY;
     }
 
+    @Override
+    public void renderComponentTooltipFromElements(Font font, List<Either<FormattedText, TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack) {
+        this.tooltipStack = stack;
+        List<ClientTooltipComponent> components = ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, guiWidth(), guiHeight(), font);
+        this.renderTooltipInternal(font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
+        this.tooltipStack = ItemStack.EMPTY;
+    }
+
     // Kilt: We're using fields rather than @Share here, because we enter a separate method (lambda) within renderTooltipInternal.
     @Unique private RenderTooltipEvent.Pre kilt$preEvent;
+    @Unique private RenderTooltipEvent.Color kilt$colorEvent;
     @Unique private List<ClientTooltipComponent> kilt$components;
+
+    @Override
+    public Font kilt$getTooltipFont() {
+        return this.kilt$preEvent.getFont();
+    }
+
+    @Override
+    public void kilt$setTooltipColors(RenderTooltipEvent.Color colors) {
+        this.kilt$colorEvent = colors;
+    }
 
     @Inject(method = "renderTooltipInternal", at = @At("HEAD"))
     private void kilt$storeComponents(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
@@ -165,7 +185,12 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
 
     @WrapOperation(method = "method_51743", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil;renderTooltipBackground(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V"))
     private void kilt$useForgeColorBackgroundModifyIfApplicable(GuiGraphics guiGraphics, int x, int y, int width, int height, int z, Operation<Void> original) {
-        var colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, guiGraphics, x, y, this.kilt$preEvent.getFont(), this.kilt$components);
+        // Asked for in renderTooltipInternal, where NeoForge does it: see TooltipColorCall.
+        var colorEvent = this.kilt$colorEvent;
+        this.kilt$colorEvent = null;
+
+        if (colorEvent == null)
+            colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, guiGraphics, x, y, this.kilt$preEvent.getFont(), this.kilt$components);
 
         // prioritize rendering the original instead
         if (colorEvent.getBackgroundStart() == colorEvent.getOriginalBackgroundStart() &&

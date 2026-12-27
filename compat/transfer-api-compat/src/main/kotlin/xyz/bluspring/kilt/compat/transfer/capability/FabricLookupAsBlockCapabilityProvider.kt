@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.transfer.capability
 
 import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup
@@ -9,15 +10,14 @@ import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.IBlockCapabilityProvider
 
 class FabricLookupAsBlockCapabilityProvider<S, T, C>(
-    block: Block, lookup: BlockApiLookup<S, C>,
+    val block: Block, val lookup: BlockApiLookup<S, C>,
 
     val isSelfStorage: (S) -> Boolean,
     val capability: (S) -> T,
 ) : IBlockCapabilityProvider<T, C> {
-    val provider = lookup.getProvider(block)
-
     override fun getCapability(level: Level, pos: BlockPos, state: BlockState, blockEntity: BlockEntity?, context: C?): T? {
-        val storage = this.provider?.find(level, pos, state, blockEntity, context)
+        // Asked for every time: a mod of Fabric may name its provider after NeoForge has first asked about the block.
+        val storage = this.lookup.getProvider(this.block)?.find(level, pos, state, blockEntity, context)
             ?: return null
 
         // Ignore our own storage
