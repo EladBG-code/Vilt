@@ -105,17 +105,22 @@ object KiltRemapper {
     // This is created automatically using https://github.com/BluSpring/srg2intermediary
     // moj -> intermediary
     val mojIntermediaryMapping: IMappingFile = this::class.java.getResourceAsStream("/moj_intermediary.tiny")!!.buffered().use { IMappingFile.load(it) }
-    val fabricMappings: INamedMappingFile = MappingConfiguration::class.java.classLoader.getResourceAsStream("mappings/mappings.tiny")!!.use { INamedMappingFile.load(it) }
 
-    private val devMojIntermediaryMapping: IMappingFile = mojIntermediaryMapping.run {
-        if (!forceProductionRemap)
-            this.rename(DevMappingRenamer(FabricLoader.getInstance().mappingResolver))
-        else
-            this
+    // Only asked for in a development environment.
+    val fabricMappings: INamedMappingFile by lazy {
+        MappingConfiguration::class.java.classLoader.getResourceAsStream("mappings/mappings.tiny")!!.use { INamedMappingFile.load(it) }
     }
 
+    // Outside of a development environment the game runs with Intermediary names itself, and there is nothing to rename.
+    private val isNamedOtherwise = !forceProductionRemap && mappingResolver.currentRuntimeNamespace != "intermediary"
+
+    private val devMojIntermediaryMapping: IMappingFile = if (isNamedOtherwise)
+        mojIntermediaryMapping.rename(DevMappingRenamer(FabricLoader.getInstance().mappingResolver))
+    else
+        mojIntermediaryMapping
+
     val intermediaryMojMapping: IMappingFile = mojIntermediaryMapping.reverse()
-    private val devIntermediaryMojMapping = devMojIntermediaryMapping.reverse()
+    private val devIntermediaryMojMapping = if (isNamedOtherwise) devMojIntermediaryMapping.reverse() else intermediaryMojMapping
 
     // if for whatever reason we need these, they're available
     //val mojIntermediaryTree = TinyConverter.convert(mojIntermediaryMapping, "moj", "intermediary")
@@ -195,7 +200,7 @@ object KiltRemapper {
         // Magical field references that are required because otherwise the remapper will deadlock
         val mojIntermediaryMapping = devMojIntermediaryMapping
         val mappingResolver = mappingResolver
-        val isNamedOtherwise = !forceProductionRemap && mappingResolver.currentRuntimeNamespace != "intermediary"
+        val isNamedOtherwise = isNamedOtherwise
         val mojMappedFields = mojMappedFields
         val mojMappedMethods = mojMappedMethods
 
