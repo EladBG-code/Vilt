@@ -173,7 +173,7 @@ object MixinNamedLocalFixer : MixinClassFixer {
         }
 
         return selectors.filterNot { it.startsWith("@") }.flatMap { selector -> // MixinSquared goes into other mixins
-            val target = MixinHelpers.findMemberData(selector.replace(" ", ""))
+            val target = MixinRemapper.findMemberData(selector.replace(" ", ""))
             val name = target.member.replace(COUNT, "")
 
             targetClasses.flatMap { className ->
