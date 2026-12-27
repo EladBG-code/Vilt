@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.server.packs.repository;
 
 import net.minecraft.network.chat.Component;
@@ -26,5 +27,10 @@ public interface PackMetadataInjection {
 
     default boolean hidden() {
         throw KiltHelper.createMixinException(PackMetadataInjection.class, "hidden");
+    }
+
+    // Kilt: NeoForge's record calls it like this. The one above is Fabric's name, or Kilt's.
+    default boolean isHidden() {
+        return this.hidden();
     }
 }

@@ -9,6 +9,7 @@ import xyz.bluspring.kilt.loader.remap.fixers.EnvironmentRemapper
 import xyz.bluspring.kilt.loader.remap.fixers.LambdaBodies
 import xyz.bluspring.kilt.loader.remap.fixers.WorkaroundFixer
 import xyz.bluspring.kilt.util.KiltHelper
+import xyz.bluspring.seam.util.MixinHelpers
 import xyz.bluspring.seam.util.MixinTypes
 
 // Remap shadow and overwrite
@@ -43,25 +44,34 @@ object MixinShadowRemapper {
         if (annotations.none { isTargeted(it) })
             return null
 
-        var remapped = method.name
+        // A mixin that has a method of the same name already calls the target's one shadow$name.
+        val prefix = annotations.firstOrNull { it.desc == MixinTypes.SHADOW.descriptor }
+            ?.let { MixinHelpers.annotationValuesToMap(it.values ?: emptyList())["prefix"] as? String ?: "shadow$" }
+            ?.takeIf { method.name.startsWith(it) } ?: ""
+
+        return prefix + remapMethod(method.name.removePrefix(prefix), method.desc, remapper, targetClassNames)
+    }
+
+    private fun remapMethod(name: String, descriptor: String, remapper: KiltEnhancedRemapper, targetClassNames: Collection<String>): String {
+        var remapped = name
 
         for (className in targetClassNames) {
             // First pass, try to remap with original names
-            remapped = remapper.mapMethodName(className, method.name, method.desc)
+            remapped = remapper.mapMethodName(className, name, descriptor)
 
-            if (remapped != method.name)
+            if (remapped != name)
                 break
 
             // Second pass, try to remap with original names
-            remapped = remapper.mapMethodName(KiltRemapper.unmapClass(className), method.name, KiltRemapper.remapDescriptor(method.desc, reverse = true))
+            remapped = remapper.mapMethodName(KiltRemapper.unmapClass(className), name, KiltRemapper.remapDescriptor(descriptor, reverse = true))
 
-            if (remapped != method.name)
+            if (remapped != name)
                 break
 
             // Third pass, the few methods of NeoForge that Vilt has under a name of its own
-            remapped = WorkaroundFixer.remapMethod(className, method.name, method.desc)
+            remapped = WorkaroundFixer.remapMethod(className, name, descriptor)
 
-            if (remapped != method.name)
+            if (remapped != name)
                 break
         }
         return remapped

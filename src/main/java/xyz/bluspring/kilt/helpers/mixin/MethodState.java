@@ -11,6 +11,7 @@ import org.objectweb.asm.tree.LocalVariableAnnotationNode;
 import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
+import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader;
 
 /**
  * The code of a method at one moment, to go back to. The method and its list of instructions stay the same objects,
@@ -27,6 +28,7 @@ final class MethodState {
     private final int maxStack;
 
     MethodState(MethodNode method) {
+        EnumExtensionLoader.fixSize(method.instructions);
         this.method = method;
         this.instructions = method.instructions.toArray();
         this.tryCatchBlocks = copy(method.tryCatchBlocks);

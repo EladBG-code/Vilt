@@ -7,6 +7,7 @@ import dev.architectury.hooks.fluid.FluidStackHooks;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 
 /**
@@ -16,6 +17,7 @@ import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 @Pseudo
 @Mixin({FluidStack.class, FluidStackHooks.class})
 public abstract class FluidStackMixin {
+    @Unique
     @CreateStatic
     private static long neoforge$bucketAmount() {
         return FluidType.BUCKET_VOLUME;

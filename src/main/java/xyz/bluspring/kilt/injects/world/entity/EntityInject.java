@@ -377,11 +377,17 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
 
     @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;updateInWaterStateAndDoWaterCurrentPushing()V", shift = At.Shift.AFTER))
     private void kilt$handleNonVanillaFluidPushing(CallbackInfoReturnable<Boolean> cir) {
-        this.updateFluidHeightAndDoFluidPushing(KiltFluidTags.EMPTY_NONVANILLA, 1.0);
+        // NeoForge calls that version once for every entity in every tick, so what a mod changes in it has to run.
+        this.kilt$arePushingVanillaFluids = true;
+        this.updateFluidHeightAndDoFluidPushing();
+        this.kilt$arePushingVanillaFluids = false;
     }
 
+    /** Whether water and lava push on their own right now, as in Minecraft, so that only mods' fluids are left to do so. */
+    @Unique private boolean kilt$arePushingVanillaFluids;
+
     public void updateFluidHeightAndDoFluidPushing() {
-        this.updateFluidHeightAndDoFluidPushing(KiltFluidTags.EMPTY, 1.0);
+        this.updateFluidHeightAndDoFluidPushing(this.kilt$arePushingVanillaFluids ? KiltFluidTags.EMPTY_NONVANILLA : KiltFluidTags.EMPTY, 1.0);
     }
 
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))

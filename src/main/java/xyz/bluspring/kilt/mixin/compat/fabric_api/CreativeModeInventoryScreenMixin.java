@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.bawnorton.mixinsquared.TargetHandler;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
@@ -38,6 +39,13 @@ public abstract class CreativeModeInventoryScreenMixin implements CreativeModeIn
     @Inject(method = "@MixinSquared:Handler", at = @At("TAIL"))
     private void kilt$fabric_api$initCurrentPage(CallbackInfo ci) {
         this.kilt$fabric_api$updatePages();
+    }
+
+    @SuppressWarnings({"MixinAnnotationTarget", "InvalidMemberReference"})
+    @TargetHandler(mixin = "net.fabricmc.fabric.mixin.itemgroup.client.CreativeInventoryScreenMixin", name = "isGroupVisible")
+    @ModifyReturnValue(method = "@MixinSquared:Handler", at = @At("RETURN"))
+    private boolean kilt$fabric_api$leaveOutTab(boolean original, CreativeModeTab tab) {
+        return original && this.kilt$isListed(tab);
     }
 
     @WrapMethod(method = "setCurrentPage")
@@ -79,6 +87,7 @@ public abstract class CreativeModeInventoryScreenMixin implements CreativeModeIn
     private static CreativeTabsScreenPage kilt$fabric_api$createPage(FabricCreativeInventoryScreen screen, int page) {
         List<CreativeModeTab> tabs = new ArrayList<>(screen.getItemGroupsOnPage(page));
         tabs.removeAll(CreativeModeTabRegistry.getDefaultTabs());
+        tabs.removeIf(tab -> !((CreativeModeInventoryScreenInjection) screen).kilt$isListed(tab));
         return new CreativeTabsScreenPage(tabs);
     }
 }

@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.server.level.ServerEntityInjection;
+import xyz.bluspring.kilt.util.KiltHelper;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -30,6 +31,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Mixin(ServerEntity.class)
 public abstract class ServerEntityInject implements ServerEntityInjection {
@@ -46,6 +50,14 @@ public abstract class ServerEntityInject implements ServerEntityInjection {
     @Redirect(method = "sendChanges", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$forceHandleAllItems(Object instance, Class<?> type) {
         return true;
+    }
+
+    @WrapOperation(method = "sendChanges", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/MapItem;getSavedData(Lnet/minecraft/world/level/saveddata/maps/MapId;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;"))
+    private MapItemSavedData kilt$askMapForItsData(MapId mapId, Level level, Operation<MapItemSavedData> original, @Local ItemStack stack) {
+        if (stack.getItem() instanceof MapItem map && KiltHelper.INSTANCE.hasMethodOverride(map.getClass(), MapItem.class, "getCustomMapData", ItemStack.class, Level.class))
+            return map.getCustomMapData(stack, level);
+
+        return original.call(mapId, level);
     }
 
     @Inject(method = "removePairing", at = @At("TAIL"))
