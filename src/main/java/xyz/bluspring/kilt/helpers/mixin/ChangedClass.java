@@ -1,7 +1,6 @@
 // Written for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.helpers.mixin;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -116,7 +115,7 @@ final class ChangedClass {
         for (LateInjector injector : late) {
             InjectorGroupInfo group = injector.group();
             if (group != null)
-                Internals.members(group).clear();
+                MixinFields.members(group).clear();
             if (isOwn)
                 report(injector);
             else
@@ -131,13 +130,13 @@ final class ChangedClass {
     /** Has an injector of a NeoForge mod look for its places, where a name alone stands for the same method as in NeoForge. */
     private void find(LateInjector injector) {
         List<MovedMethod> meant = this.movedMethods().stream().filter(moved -> moved.isMeantBy(injector)).toList();
-        meant.forEach(moved -> Internals.addName(this.context, injector.mixin.getTargetMethod(moved.extended), moved.plain.name));
+        meant.forEach(moved -> MixinFields.addName(this.context, injector.mixin.getTargetMethod(moved.extended), moved.plain.name));
         meant.forEach(moved -> moved.takePlainName(true));
         try {
             injector.find();
         } finally {
             meant.forEach(moved -> moved.takePlainName(false));
-            meant.forEach(moved -> Internals.removeName(this.context, moved.extended, moved.plain.name));
+            meant.forEach(moved -> MixinFields.removeName(this.context, moved.extended, moved.plain.name));
         }
     }
 
@@ -146,7 +145,7 @@ final class ChangedClass {
         InjectionInfo info = injector.info;
         injector.finish();
         this.ready.put(info, injector);
-        Internals.injectors(injector.mixin).add(info);
+        MixinFields.injectors(injector.mixin).add(info);
         if (injector.isLate())
             ((LateApplyingInjectorInfo) info).wrap(new LateStep(injector, (LateApplyingInjectorInfo) info));
     }
@@ -338,7 +337,7 @@ final class ChangedClass {
             boolean isWanted = moved.isOverwritten()
                 || this.waiting.stream().anyMatch(injector -> injector.targets().stream().anyMatch(target -> target.method == moved.extended));
             if (isWanted && moved.move()) {
-                Internals.forgetTargets(this.context, moved.plain, moved.extended);
+                MixinFields.forgetTargets(this.context, moved.plain, moved.extended);
                 hasMoved = true;
             }
         }
@@ -448,86 +447,16 @@ final class ChangedClass {
             this.target = target;
             this.methods = List.copyOf(owner.methods);
             this.state = new MethodState(target.method);
-            for (InjectionNode node : Internals.injectionNodes(target))
+            for (InjectionNode node : MixinFields.injectionNodes(target))
                 this.nodes.put(node, node.getCurrentTarget());
         }
 
         void restore() {
             this.owner.methods.retainAll(this.methods);
             this.state.restore();
-            Internals.injectionNodes(this.target).retainAll(this.nodes.keySet());
+            MixinFields.injectionNodes(this.target).retainAll(this.nodes.keySet());
             this.nodes.forEach(InjectionNode::replace);
-            Internals.forgetLabels(this.target);
-        }
-    }
-
-    /** What Mixin keeps to itself. */
-    private static final class Internals {
-        private static final Field INJECTORS = field(MixinTargetContext.class, "injectors");
-        private static final Field MEMBERS = field(InjectorGroupInfo.class, "members");
-        private static final Field INJECTION_NODES = field(Target.class, "injectionNodes");
-        private static final Field START = field(Target.class, "start");
-        private static final Field END = field(Target.class, "end");
-
-        private static Field field(Class<?> owner, String name) {
-            try {
-                Field field = owner.getDeclaredField(name);
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        @SuppressWarnings("unchecked")
-        private static <T> T get(Field field, Object owner) {
-            try {
-                return (T) field.get(owner);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        static List<InjectionInfo> injectors(MixinTargetContext mixin) {
-            return get(INJECTORS, mixin);
-        }
-
-        static List<InjectionInfo> members(InjectorGroupInfo group) {
-            return get(MEMBERS, group);
-        }
-
-        static List<InjectionNode> injectionNodes(Target target) {
-            return get(INJECTION_NODES, target);
-        }
-
-        /** The labels Mixin put at the ends of the method are not in it any more, so it has to make new ones. */
-        static void forgetLabels(Target target) {
-            try {
-                START.set(target, null);
-                END.set(target, null);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        /** The methods Mixin has looked at, by name and descriptor. */
-        private static Map<String, Target> targets(ITargetClassContext context) {
-            return get(field(context.getClass(), "targetMethods"), context);
-        }
-
-        /** What Mixin knows about the code of these methods isn't true any more. */
-        static void forgetTargets(ITargetClassContext context, MethodNode... methods) {
-            for (MethodNode method : methods)
-                targets(context).remove(method.name + method.desc);
-        }
-
-        /** Has Mixin take a method for the same one when it has another name for a while. */
-        static void addName(ITargetClassContext context, Target target, String name) {
-            targets(context).put(name + target.method.desc, target);
-        }
-
-        static void removeName(ITargetClassContext context, MethodNode method, String name) {
-            targets(context).remove(name + method.desc);
+            MixinFields.forgetLabels(this.target);
         }
     }
 }

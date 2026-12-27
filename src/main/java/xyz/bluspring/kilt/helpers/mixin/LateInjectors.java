@@ -92,6 +92,7 @@ public final class LateInjectors implements IExtension {
 
     @Override
     public void preApply(ITargetClassContext context) {
+        MixinOrder.putNeoForgeFirst(context);
     }
 
     @Override

@@ -43,6 +43,9 @@ final class LateInjector {
     @Nullable Throwable problem;
     boolean isApplied;
 
+    /** The methods it wants to change, also when something is wrong with a place in them. */
+    private List<Target> targets = List.of();
+
     /** The methods that MixinExtras added to the class for {@link #info}. */
     private List<MethodNode> addedMethods = List.of();
 
@@ -61,8 +64,10 @@ final class LateInjector {
         int count = methods.size();
         try {
             InjectionInfo info = InjectionInfo.parse(this.mixin, this.handler);
-            if (info != null && info.isValid())
+            if (info != null && info.isValid()) {
+                this.targets = CompatibilityHelper.getTargets(info);
                 info.prepare();
+            }
             this.info = info;
         } catch (RuntimeException | MixinError e) {
             this.problem = e;
@@ -74,6 +79,7 @@ final class LateInjector {
     void takeBack() {
         this.info = null;
         this.problem = null;
+        this.targets = List.of();
         this.mixin.getTargetClassNode().methods.removeAll(this.addedMethods);
         this.addedMethods = List.of();
         this.handler.desc = this.desc;
@@ -95,7 +101,7 @@ final class LateInjector {
 
     /** The methods it wants to change. */
     List<Target> targets() {
-        return this.info == null || !this.info.isValid() ? List.of() : CompatibilityHelper.getTargets(this.info);
+        return this.targets;
     }
 
     /** The places it found, by method. */

@@ -1,7 +1,6 @@
 // Written for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.helpers.mixin;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -177,7 +176,7 @@ final class MovedMethod {
             this.forward();
             for (MethodNode method : List.of(this.plain, this.extended)) {
                 new Analyzer<>(new BasicVerifier()).analyzeAndComputeMaxs(this.owner.name, method);
-                Internals.forgetLocals(this.owner, method);
+                MixinFields.forgetLocals(this.owner, method);
             }
             updateFrameData(this.owner, this.plain, plainFrames);
             updateFrameData(this.owner, this.extended, extendedFrames);
@@ -230,9 +229,10 @@ final class MovedMethod {
         ClassInfo info = ClassInfo.forName(owner.name);
         ClassInfo.Method known = info.findMethod(method, method.access | ClassInfo.INCLUDE_INITIALISERS);
         if (known == null || known.getFrames() == null) {
-            Set<ClassInfo.Method> methods = Internals.methods(info, method);
-            methods.remove(known);
             known = info.new Method(method);
+            Set<ClassInfo.Method> methods = MixinFields.methods(info, method);
+            // Takes out the one that was there before Vilt made the method public
+            methods.remove(known);
             methods.add(known);
         }
         return known.getFrames();
@@ -595,42 +595,6 @@ final class MovedMethod {
             this.hidden.forEach((hiddenSlot, type) ->
                 locals.add(new Locals.SyntheticLocalVariableNode("kilt$" + hiddenSlot, type, null, start, end, hiddenSlot)));
             return locals;
-        }
-    }
-
-    /** What Mixin keeps to itself. */
-    private static final class Internals {
-        private static final Field METHODS = field(ClassInfo.class, "methods");
-        private static final Field INITIALISERS = field(ClassInfo.class, "initialisers");
-        private static final Field LOCALS = field(Locals.class, "calculatedLocalVariables");
-
-        private static Field field(Class<?> owner, String name) {
-            try {
-                Field field = owner.getDeclaredField(name);
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        @SuppressWarnings("unchecked")
-        private static <T> T get(Field field, @Nullable Object owner) {
-            try {
-                return (T) field.get(owner);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        static Set<ClassInfo.Method> methods(ClassInfo info, MethodNode method) {
-            return get(method.name.startsWith("<") ? INITIALISERS : METHODS, info);
-        }
-
-        /** Mixin works out the locals without a name only once for each method. */
-        static void forgetLocals(ClassNode owner, MethodNode method) {
-            Map<String, List<LocalVariableNode>> locals = get(LOCALS, null);
-            locals.remove(String.format("%s.%s%s", owner.name, method.name, method.desc));
         }
     }
 }
