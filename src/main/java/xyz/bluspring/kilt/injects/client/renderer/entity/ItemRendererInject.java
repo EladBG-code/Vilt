@@ -21,10 +21,12 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.extensions.IBakedModelExtension;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -41,7 +43,7 @@ public abstract class ItemRendererInject {
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack;)V"))
     private void kilt$dontApplyTransformTwice(ItemTransform instance, boolean leftHand, PoseStack poseStack, Operation<Void> original, @Local(argsOnly = true) BakedModel model, @Share("transform") LocalBooleanRef shouldTransform) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), BakedModel.class, "applyTransform", ItemDisplayContext.class, PoseStack.class, Boolean.TYPE)) {
+        if (kilt$hasOwnTransform(model)) {
             shouldTransform.set(true);
             return;
         } else {
@@ -54,7 +56,7 @@ public abstract class ItemRendererInject {
                 } else if (wrapped == model) {
                     throw new IllegalArgumentException("Model " + model + " is wrapping itself!");
                 } else {
-                    if (KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), BakedModel.class, "applyTransform", ItemDisplayContext.class, PoseStack.class, Boolean.TYPE)) {
+                    if (kilt$hasOwnTransform(wrapped)) {
                         shouldTransform.set(true);
                         return;
                     }
@@ -64,6 +66,11 @@ public abstract class ItemRendererInject {
         }
 
         original.call(instance, leftHand, poseStack);
+    }
+
+    @Unique
+    private static boolean kilt$hasOwnTransform(BakedModel model) {
+        return KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), IBakedModelExtension.class, "applyTransform", ItemDisplayContext.class, PoseStack.class, Boolean.TYPE);
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/ItemTransform;apply(ZLcom/mojang/blaze3d/vertex/PoseStack;)V", shift = At.Shift.AFTER))

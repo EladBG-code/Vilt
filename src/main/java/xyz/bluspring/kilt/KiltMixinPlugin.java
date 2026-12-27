@@ -23,7 +23,6 @@ import xyz.bluspring.kilt.helpers.mixin.LateInjectors;
 import xyz.bluspring.kilt.helpers.mixin.MixinExtensionHelper;
 import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader;
 import xyz.bluspring.kilt.loader.mixin.modifications.KiltMixinModifier;
-import xyz.bluspring.kilt.workarounds.TooltipColorCall;
 
 import java.util.List;
 import java.util.ServiceLoader;
@@ -38,6 +37,7 @@ public class KiltMixinPlugin implements IMixinConfigPlugin {
 
         MixinExtrasBootstrap.init();
         LateInjectors.install();
+        MixinExtensionHelper.install();
         MixinConstraintsBootstrap.init(mixinPackage);
 
         ExtensionRegistrar.register(new KiltMixinModifier());
@@ -106,9 +106,6 @@ public class KiltMixinPlugin implements IMixinConfigPlugin {
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         MixinExtensionHelper.preApply(targetClassName, targetClass, mixinClassName, mixinInfo);
         EnumExtensionLoader.INSTANCE.preApplyEnum(targetClass, mixinInfo.getClassNode(0));
-
-        if (mixinClassName.equals("xyz.bluspring.kilt.injects.client.gui.GuiGraphicsInject"))
-            TooltipColorCall.addTo(targetClass);
     }
 
     @Override

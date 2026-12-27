@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.create.mixin.flywheel;
 
 import java.util.HashMap;
@@ -17,9 +18,9 @@ import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.extensions.IBakedModelExtension;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.extensions.IBlockExtension;
-import net.neoforged.neoforge.common.util.TriState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,13 +28,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.injections.client.renderer.ItemBlockRenderTypesInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 @IfModLoaded("flywheel")
@@ -84,16 +85,20 @@ public abstract class BakedModelBuffererMixin {
         } else {
             for (Map.Entry<RenderType, Supplier<BakedModel>> entry : modelsRef.get().entrySet()) {
                 poseStack.pushPose();
-                TriState useAo = model.useAmbientOcclusion(state, modelData.get(), entry.getKey());
-                instance.tesselateBlock(level, entry.getValue().get(), state, pos, poseStack, consumer, Minecraft.useAmbientOcclusion() && state.getLightEmission(level, pos) == 0 && (useAo.isTrue() || (useAo.isDefault() && checkSides)), random, seed, packedOverlay, modelData.get(), entry.getKey());
+                instance.tesselateBlock(level, entry.getValue().get(), state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay, modelData.get(), entry.getKey());
                 poseStack.popPose();
             }
         }
     }
 
     @WrapOperation(method = {"bufferModel", "bufferBlocks"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getLightEmission()I"))
-    private static int kilt$flywheel$tryCheckNeoLightEmission(BlockState instance, Operation<Integer> original, @Local(argsOnly = true) BlockAndTintGetter level, @Local BlockPos pos) {
-        if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(instance.getBlock().getClass(), IBlockExtension.class, "getLightEmission", int.class, BlockState.class, BlockAndTintGetter.class, BlockPos.class)) {
+    private static int kilt$flywheel$tryCheckNeoLightEmission(BlockState instance, Operation<Integer> original, @Local(argsOnly = true) BlockAndTintGetter level, @Local BlockPos pos, @Local BakedModel model) {
+        // A model that decides on its own shading also decides whether the light of its block matters: it's asked below.
+        if (kilt$flywheel$decidesAmbientOcclusion(model)) {
+            return 0;
+        }
+
+        if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(instance.getBlock().getClass(), IBlockExtension.class, "getLightEmission", int.class, BlockState.class, BlockGetter.class, BlockPos.class)) {
             return instance.getLightEmission(level, pos);
         }
 
@@ -101,12 +106,20 @@ public abstract class BakedModelBuffererMixin {
     }
 
     @WrapOperation(method = {"bufferModel", "bufferBlocks"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;useAmbientOcclusion()Z"))
-    private static boolean kilt$flywheel$tryCheckNeoAo(BakedModel instance, Operation<Boolean> original, @Local BlockState state, @Local RenderType renderType, @Share("modelData") LocalRef<ModelData> modelData) {
-        if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(instance.getClass(), IBakedModelExtension.class, "useAmbientOcclusion", boolean.class, BlockState.class, ModelData.class, RenderType.class)) {
-            TriState useAo = instance.useAmbientOcclusion(state, modelData.get(), renderType);
-            return !useAo.isFalse();
+    private static boolean kilt$flywheel$tryCheckNeoAo(BakedModel instance, Operation<Boolean> original, @Local(argsOnly = true) BlockAndTintGetter level, @Local BlockPos pos, @Local BlockState state, @Local RenderType renderType, @Share("modelData") LocalRef<ModelData> modelData) {
+        if (kilt$flywheel$decidesAmbientOcclusion(instance)) {
+            return switch (instance.useAmbientOcclusion(state, modelData.get(), renderType)) {
+                case TRUE -> true;
+                case DEFAULT -> state.getLightEmission(level, pos) == 0;
+                case FALSE -> false;
+            };
         }
 
         return original.call(instance);
+    }
+
+    @Unique
+    private static boolean kilt$flywheel$decidesAmbientOcclusion(BakedModel model) {
+        return model != null && KiltHelper.INSTANCE.hasMethodOverride(model.getClass(), IBakedModelExtension.class, "useAmbientOcclusion", BlockState.class, ModelData.class, RenderType.class);
     }
 }

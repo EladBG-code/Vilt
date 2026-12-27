@@ -3,23 +3,19 @@
 package xyz.bluspring.kilt.injects.locale;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.neoforged.neoforge.server.LanguageHook;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,26 +23,19 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
-import xyz.bluspring.kilt.helpers.mixin.GameMethod;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.locale.LanguageInjection;
-import xyz.bluspring.kilt.util.IteratorWrapper;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
-import java.util.regex.Pattern;
 
 @Mixin(Language.class)
 public abstract class LanguageInject implements LanguageInjection {
-    @Shadow @Final private static Logger LOGGER;
-    @Shadow @Final private static Gson GSON;
-    @Shadow @Final private static Pattern UNSUPPORTED_FORMAT_PATTERN;
-
     @Shadow
-    private static void parseTranslations(BiConsumer<String, String> output, String path) {
+    private static void parseTranslations(BiConsumer<String, String> output, String languagePath) {
     }
 
     @Shadow
@@ -54,88 +43,122 @@ public abstract class LanguageInject implements LanguageInjection {
     }
 
     @WrapOperation(method = "loadDefault", at = @At(value = "INVOKE", target = "Lnet/minecraft/locale/Language;parseTranslations(Ljava/util/function/BiConsumer;Ljava/lang/String;)V"))
-    private static void kilt$parseWithComponents(BiConsumer<String, String> output, String path, Operation<Void> original, @Share("components") LocalRef<Map<String, Component>> componentsRef) {
-        var components = new HashMap<String, Component>();
+    private static void kilt$parseWithComponents(BiConsumer<String, String> output, String languagePath, Operation<Void> original, @Share("components") LocalRef<Map<String, Component>> componentsRef) {
+        Map<String, Component> components = new HashMap<>();
         componentsRef.set(components);
-        parseTranslations(output, components::put, path);
+        if (OpenHandler.isOpen()) {
+            parseTranslations(output, components::put, languagePath);
+            return;
+        }
+
+        LanguageInjection.kilt$componentOutput.set(components::put);
+        try {
+            original.call(output, languagePath);
+        } finally {
+            LanguageInjection.kilt$componentOutput.remove();
+        }
     }
 
     @ModifyVariable(method = "loadDefault", at = @At("STORE"))
-    private static Map<String, String> kilt$captureLanguageMap(Map<String, String> original, @Share("components") LocalRef<Map<String, Component>> componentsRef) {
+    private static Map<String, String> kilt$captureLanguageMap(Map<String, String> original, @Share("components") LocalRef<Map<String, Component>> components) {
         var map = new HashMap<>(original);
-        LanguageHook.captureLanguageMap(map, componentsRef.get());
+        LanguageHook.captureLanguageMap(map, components.get());
 
         return map;
     }
 
     @ModifyReturnValue(method = "loadDefault", at = @At("RETURN"))
-    private static Language kilt$giveComponents(Language original, @Share("components") LocalRef<Map<String, Component>> componentsRef) {
-        original.kilt$setComponents(componentsRef.get());
-        return original;
+    private static Language kilt$addComponents(Language language, @Share("components") LocalRef<Map<String, Component>> components) {
+        language.kilt$setComponents(components.get());
+        return language;
     }
 
-    private static void parseTranslations(BiConsumer<String, String> output, BiConsumer<String, Component> componentOutput, String path) {
-        if (GameMethod.isChanged()) {
-            kilt$componentOutput.set(componentOutput);
-
-            try {
-                parseTranslations(output, path);
-            } finally {
-                kilt$componentOutput.remove();
-            }
-
-            return;
+    @Unique
+    private static void parseTranslations(BiConsumer<String, String> output, BiConsumer<String, Component> componentOutput, String languagePath) {
+        BiConsumer<String, Component> outerOutput = LanguageInjection.kilt$componentOutput.get();
+        LanguageInjection.kilt$componentOutput.set(componentOutput);
+        try {
+            parseTranslations(output, languagePath);
+        } finally {
+            LanguageInjection.kilt$componentOutput.set(outerOutput);
         }
+    }
 
-        try (var stream = Language.class.getResourceAsStream(path)) {
-            loadFromJson(stream, output, componentOutput);
-        } catch (JsonParseException | IOException e) {
-            LOGGER.error("Couldn't read strings from {}", path, e);
-        }
+    @Forwarder
+    private static void kilt$forwardParseTranslations(BiConsumer<String, String> output, String languagePath) {
+        parseTranslations(output, LanguageInjection.kilt$getComponentOutput(), languagePath);
+    }
+
+    // Minecraft's version hands on the components as well, so this only is a place for NeoForge's mods.
+    @WrapOperation(method = "parseTranslations(Ljava/util/function/BiConsumer;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/locale/Language;loadFromJson(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V"))
+    private static void kilt$loadWithComponents(InputStream stream, BiConsumer<String, String> output, Operation<Void> original) {
+        if (OpenHandler.isOpen())
+            loadFromJson(stream, output, LanguageInjection.kilt$getComponentOutput());
+        else
+            original.call(stream, output);
     }
 
     @CreateStatic
     private static void loadFromJson(InputStream stream, BiConsumer<String, String> output, BiConsumer<String, Component> componentOutput) {
-        if (GameMethod.isChanged()) {
-            kilt$componentOutput.set(componentOutput);
-
-            try {
-                loadFromJson(stream, output);
-            } finally {
-                kilt$componentOutput.remove();
-            }
-
-            return;
-        }
-
-        var texts = GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), JsonObject.class);
-
-        for (var entry : texts.entrySet()) {
-            if (entry.getValue().isJsonArray()) {
-                var component = LanguageInjection.kilt$parseComponent(entry);
-                output.accept(entry.getKey(), component.getString());
-                componentOutput.accept(entry.getKey(), component);
-            } else {
-                output.accept(entry.getKey(), UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(entry.getValue(), entry.getKey())).replaceAll("%$1s"));
-            }
+        BiConsumer<String, Component> outerOutput = LanguageInjection.kilt$componentOutput.get();
+        LanguageInjection.kilt$componentOutput.set(componentOutput);
+        try {
+            loadFromJson(stream, output);
+        } finally {
+            LanguageInjection.kilt$componentOutput.set(outerOutput);
         }
     }
 
-    @ModifyExpressionValue(method = "loadFromJson(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V", at = @At(value = "INVOKE", target = "Ljava/util/Set;iterator()Ljava/util/Iterator;"))
-    private static <E extends Map.Entry<String, JsonElement>> Iterator<E> kilt$tryParseNeoTranslation(Iterator<E> original, @Local(argsOnly = true) BiConsumer<String, String> output) {
-        return new IteratorWrapper<>(original, entry -> {
-            if (entry.getValue().isJsonArray()) {
-                var component = LanguageInjection.kilt$parseComponent(entry);
-                output.accept(entry.getKey(), component.getString());
+    @Forwarder
+    private static void kilt$forwardLoadFromJson(InputStream stream, BiConsumer<String, String> output) {
+        loadFromJson(stream, output, LanguageInjection.kilt$getComponentOutput());
+    }
 
-                if (kilt$componentOutput.get() != null)
-                    kilt$componentOutput.get().accept(entry.getKey(), component);
+    // Neo: a translation can be a whole text component, written as a list
+    @WrapOperation(method = "loadFromJson(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/GsonHelper;convertToString(Lcom/google/gson/JsonElement;Ljava/lang/String;)Ljava/lang/String;"))
+    private static String kilt$readComponent(JsonElement value, String key, Operation<String> original, @Share("component") LocalRef<Component> component) {
+        if (!value.isJsonArray()) {
+            component.set(null);
+            return original.call(value, key);
+        }
 
-                return null;
-            }
+        component.set(ComponentSerialization.CODEC
+            .parse(JsonOps.INSTANCE, value)
+            .getOrThrow(msg -> new JsonParseException("Error parsing translation for " + key + ": " + msg)));
+        return "";
+    }
 
-            return entry;
-        });
+    @WrapOperation(method = "loadFromJson(Ljava/io/InputStream;Ljava/util/function/BiConsumer;)V", at = @At(value = "INVOKE", target = "Ljava/util/function/BiConsumer;accept(Ljava/lang/Object;Ljava/lang/Object;)V"))
+    private static void kilt$acceptComponent(BiConsumer<Object, Object> output, Object key, Object translation, Operation<Void> original, @Share("component") LocalRef<Component> componentRef) {
+        Component component = componentRef.get();
+        if (component == null) {
+            original.call(output, key, translation);
+            return;
+        }
+
+        original.call(output, key, component.getString());
+        LanguageInjection.kilt$getComponentOutput().accept((String) key, component);
+    }
+
+    @Mixin(targets = "net.minecraft.locale.Language$1")
+    public abstract static class AnonymousLanguageInject implements LanguageInjection {
+        @Shadow @Final Map<String, String> val$storage;
+        @Unique private Map<String, Component> kilt$components = Map.of();
+
+        @Override
+        public Map<String, String> getLanguageData() {
+            return this.val$storage;
+        }
+
+        @Override
+        public @Nullable Component getComponent(String key) {
+            return this.kilt$components.get(key);
+        }
+
+        @Override
+        public void kilt$setComponents(Map<String, Component> components) {
+            this.kilt$components = components;
+        }
     }
 
     @Override
@@ -148,24 +171,7 @@ public abstract class LanguageInject implements LanguageInjection {
         return null;
     }
 
-    @Mixin(targets = "net.minecraft.locale.Language$1")
-    public abstract static class AnonymousLanguageInject implements LanguageInjection {
-        @Shadow @Final Map<String, String> val$storage;
-        @Unique private Map<String, Component> kilt$components = Map.of();
-
-        @Override
-        public void kilt$setComponents(Map<String, Component> components) {
-            this.kilt$components = components;
-        }
-
-        @Override
-        public Map<String, String> getLanguageData() {
-            return this.val$storage;
-        }
-
-        @Override
-        public @Nullable Component getComponent(String key) {
-            return this.kilt$components.get(key);
-        }
+    @Override
+    public void kilt$setComponents(Map<String, Component> components) {
     }
 }

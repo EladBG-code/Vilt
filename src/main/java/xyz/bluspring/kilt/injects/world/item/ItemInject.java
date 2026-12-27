@@ -2,6 +2,8 @@
 // Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -20,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.client.renderer.RenderPropertiesInjection;
 import xyz.bluspring.kilt.injections.world.item.ItemInjection;
 import xyz.bluspring.kilt.injections.world.item.ItemPropertiesInjection;
@@ -59,6 +62,12 @@ public abstract class ItemInject implements IItemExtension, ItemInjection, Rende
     @Override
     public boolean isRepairable(ItemStack stack) {
         return isDamageable(stack) && canRepair;
+    }
+
+    // Neo: the item says how much damage it takes. Its stack asks it too, so this only is a place for NeoForge's mods.
+    @WrapOperation(method = {"getBarWidth", "getBarColor"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getMaxDamage()I"))
+    private int kilt$askItemForMaxDamage(ItemStack stack, Operation<Integer> original) {
+        return OpenHandler.isOpen() ? this.getMaxDamage(stack) : original.call(stack);
     }
 
     @Override

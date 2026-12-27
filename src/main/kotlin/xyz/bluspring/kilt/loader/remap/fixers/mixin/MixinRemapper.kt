@@ -20,6 +20,10 @@ import java.util.*
 
 // Remaps all mixins and their associated refmaps
 object MixinRemapper {
+    /** An argument of an `@At` that names a class: what `NEW` or `CONSTANT` looks for. */
+    private val CLASS_ARGUMENT = Regex("(class|classValue)=(.+)")
+
+    private const val DEFINITION = "Lcom/llamalad7/mixinextras/expression/Definition;"
     private val targetClassNodeCache = Collections.synchronizedMap<String, ClassNode>(mutableMapOf())
 
     fun remapMixinAnnotation(
@@ -93,8 +97,12 @@ object MixinRemapper {
                 mixinMapping[value] = mapped.replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
             } else {
-                values["value"] = remapTargetString(value, classTargets, remapper).replaceAfter(":", "").removeSuffix(":")
+                fun nameIn(targets: Collection<String>) = remapTargetString(value, targets, remapper).replaceAfter(":", "").removeSuffix(":")
                     .replaceAfter("(", "").removeSuffix("(")
+
+                // What has one name in Mojang's names can have another in each of the mixin's targets.
+                val names = classTargets.map { target -> nameIn(listOf(target)) }.distinct()
+                values["value"] = if (names.size > 1) "@Vilt:OneOf(${names.joinToString(",")})" else nameIn(classTargets)
                 annotationNode.values = MixinHelpers.mapToAnnotationValues(values)
             }
 
@@ -130,13 +138,25 @@ object MixinRemapper {
             }
         }
 
+        // What a name in an expression of MixinExtras stands for. That is anything the code uses, as in an `@At`, and not the method to change.
+        if (annotationNode.desc == DEFINITION) {
+            for (key in listOf("method", "field")) {
+                val members = values[key] as? List<*> ?: continue
+                values[key] = members.map { tryRemapMixinRefmap(it as String) }
+            }
+
+            annotationNode.values = MixinHelpers.mapToAnnotationValues(values)
+            return annotationNode
+        }
+
         // We cannot search for mixin annotations specifically, because there's a chance
         // we might miss custom annotations.
         // Usually this can be a good indicator of a mixin annotation.
         if (values.containsKey("method")) {
             val methodValue = values["method"]!!
 
-            fun remapMethodTarget(methodValue: String): Collection<String> {
+            fun remapMethodTarget(selector: String): Collection<String> {
+                val methodValue = findLambda(selector, classTargets, remapper)
                 val severalMethods = SEVERAL_METHODS.matchEntire(methodValue.replace(" ", ""))
                 if (severalMethods != null) {
                     val (owner, name, count, descriptor) = severalMethods.destructured
@@ -147,7 +167,7 @@ object MixinRemapper {
                     // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
                     // passes over those that a target doesn't have.
                     val names = classTargets
-                        .filter { target -> findMethods(target, MixinHelpers.findMemberData(methodValue).member, remapper).isNotEmpty() }
+                        .filter { target -> findMethod(target, MixinHelpers.findMemberData(methodValue).member, null, remapper) != null }
                         .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
                         .distinct()
 
@@ -182,26 +202,16 @@ object MixinRemapper {
                 }
             }
 
-            if (atValues.contains("args")) {
-                val argsList = atValues["args"]!!
-                val argPairs = when (argsList) {
-                    is Array<*> if argsList.isArrayOf<String>() -> {
-                        argsList.map { (it as String).split("=") }
-                    }
-
-                    is List<*> -> {
-                        argsList.map { (it as String).split("=") }.toMutableList()
-                    }
-
-                    else -> null
-                }?.associate { it.first() to it[1] }?.toMutableMap()
-
-                if (argPairs != null) {
-                    if (argPairs.contains("classValue")) {
-                        argPairs["classValue"] = tryRemapMixinRefmap(argPairs["classValue"]!!)
-                    }
-
-                    atValues["args"] = argPairs.map { "${it.key}=${it.value}" }
+            val args = when (val args = atValues["args"]) {
+                is Array<*> -> args.asList()
+                is List<*> -> args
+                else -> emptyList()
+            }
+            if (args.isNotEmpty()) {
+                atValues["args"] = args.map { arg ->
+                    val (key, value) = CLASS_ARGUMENT.matchEntire(arg as String)?.destructured ?: return@map arg
+                    // Mixin takes these as they are, and doesn't always look them up in the mod's refmap.
+                    "$key=${remapTargetString(value.replace('.', '/'), classTargets, remapper)}"
                 }
             }
 
@@ -455,15 +465,15 @@ object MixinRemapper {
 
         val mappedDescriptor = KiltRemapper.remapDescriptor(descriptor)
 
-        // Some special overrides
-        if ((className == "net/minecraft/client/particle/ParticleEngine" || classTargets.contains("net/minecraft/client/particle/ParticleEngine")) && member == "f_107293_") {
-            // what the fuck is an interpolation string
-            return $$"$${mappedClassDescriptor}kilt$providers:$$mappedDescriptor"
-        }
+        val owners = if (className.isBlank()) classTargets else listOf(className)
+
+        // The mixin's own target can have a member of that name too, and it may have a new name in the running game. If it is said whose member is meant,
+        // and that is one of Java's classes or RenderSystem, whose names stay, it is something else.
+        val otherOwners = if (className.isBlank() || lacksMember(className, member, descriptor, isField, remapper)) classTargets else emptyList()
 
         // Vilt has a few of NeoForge's methods under a name of its own.
         if (!isField) {
-            for (owner in if (className.isBlank()) classTargets else listOf(className)) {
+            for (owner in owners) {
                 val renamed = WorkaroundFixer.remapMethod(owner, member, descriptor)
                 if (renamed != member)
                     return "$mappedClassDescriptor$renamed$mappedDescriptor".breakpoint()
@@ -479,7 +489,7 @@ object MixinRemapper {
                     return "$mappedClassDescriptor$mapped:$mappedDescriptor".breakpoint()
             }
 
-            for (target in classTargets) {
+            for (target in otherOwners) {
                 val mapped = remapper.mapFieldName(target, member, descriptor)
                 // If we found a target that actually remaps, we can safely assume it works correctly.
                 if (mapped != member)
@@ -506,7 +516,7 @@ object MixinRemapper {
                     return "$mappedClassDescriptor$mapped$mappedDescriptor".breakpoint()
             }
 
-            for (target in classTargets) {
+            for (target in otherOwners) {
                 val mapped = remapper.mapMethodName(target, member, descriptor)
                 // If we found a target that actually remaps, we can safely assume it works correctly.
                 if (mapped != member)
@@ -528,29 +538,9 @@ object MixinRemapper {
             ReplacedMethods.find(classTargets, member, descriptorHint)?.let { return "$mappedClassDescriptor$it" }
 
             if (KiltRemapper.mojMappedMethods.contains(member)) {
-                val mappedMethods = KiltRemapper.mojMappedMethods[member]!!
-
-                for ((ownerClass, mappedPairs) in mappedMethods) {
-                    if (classTargets.contains(ownerClass)) {
-                        val name = this.getAllTargetClassNodes(remapper, listOf(ownerClass)).firstOrNull()
-                            ?.let { findByName(it, member, mappedPairs, descriptorHint, remapper) }
-                            ?: mappedPairs.first().first
-
-                        return "$mappedClassDescriptor$name".breakpoint()
-                    }
-                }
-
-                // Names of methods that the class has from a parent. Only what it overrides can be changed in it.
-                for (target in classTargets) {
-                    for (parent in remapper.getClassHierarchy(target)) {
-                        val mappedPairs = mappedMethods[parent.name] ?: continue
-                        val injectingClassNode = this.getAllTargetClassNodes(remapper, listOf(target)).firstOrNull()
-                            ?: return "$mappedClassDescriptor${mappedPairs.first().first}".breakpoint()
-
-                        findByName(injectingClassNode, member, mappedPairs, descriptorHint, remapper)?.let {
-                            return "$mappedClassDescriptor$it".breakpoint()
-                        }
-                    }
+                for (owner in owners) {
+                    val method = findMethod(owner, member, descriptorHint.takeIf { !isTarget }, remapper) ?: continue
+                    return "$mappedClassDescriptor${remapper.mapMethodName(owner, member, method.desc)}".breakpoint()
                 }
 
                 if (isTarget) {
@@ -560,21 +550,8 @@ object MixinRemapper {
             }
 
             if (!isTarget) {
-                // Can't really do first-name remaps safely here, we need to iterate through the class targets
-                // to figure out which method we *are* targeting.
-                for (target in classTargets) {
-                    val currentClass = remapper.getClass(target).orElse(null) ?: continue
-
-                    for (methodOpt in currentClass.methods) {
-                        val method = methodOpt.orElse(null) ?: continue
-
-                        val declaringClass = method.declaringClass
-                        if (method.name == member && currentClass == declaringClass) {
-                            // oh hey look, we found one
-                            return "$mappedClassDescriptor${remapper.mapMethodName(target, method.name, method.descriptor)}".breakpoint()
-                        }
-                    }
-                }
+                // Minecraft has no such method there, so it is NeoForge's or the mod's own and keeps its name. A field of that name is something else.
+                return "$mappedClassDescriptor$member".breakpoint()
             }
 
             if (KiltRemapper.mojMappedFields.contains(member)) {
@@ -617,30 +594,31 @@ object MixinRemapper {
     }
 
     /**
-     * What a name without a descriptor means in a class: the first method of that name, as Mixin reads it, or the one that has the parameters of an
-     * `@Inject`.
+     * The method that a mixin means when it gives no more than the name. Mixin takes the first one of that name in its target, so that is the one,
+     * unless an `@Inject` takes the parameters of another.
      *
-     * @param names what the methods of that name are called in the running game, with the descriptors they have there
+     * If the target only inherits such a method, NeoForge has put one into the class that overrides it, and that is the one.
      */
-    private fun findByName(
-        owner: ClassNode, member: String, names: Collection<Pair<String, String>>,
-        descriptorHint: String?, remapper: KiltEnhancedRemapper
-    ): String? {
-        val methods = owner.methods
-            // Ignore all bridge methods, just so we don't screw up.
-            .filter { it.name == member && (it.access and Opcodes.ACC_BRIDGE) == 0 }
-            .mapNotNull { method ->
-                val descriptor = remapper.mapMethodDesc(method.desc)
-                names.firstOrNull { it.second == descriptor }?.let { method.desc to it.first }
-            }
+    private fun findMethod(className: String, name: String, handlerDescriptor: String?, remapper: KiltEnhancedRemapper): MethodNode? {
+        val parameters = handlerDescriptor?.substringBefore("Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo")
 
-        // Assume there's no @Coerce involved
-        // if there's @Coerce involved, god help us
-        val parameters = descriptorHint?.substringBefore("Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo")
-        val fitting = methods.firstOrNull { (descriptor, _) -> parameters != null && descriptor.startsWith(parameters) }
+        for ((index, type) in remapper.getClassHierarchy(className).withIndex()) {
+            val found = findMethods(type.name, name, remapper)
+            val leftOut = if (index == 0) Opcodes.ACC_BRIDGE else CANT_BE_OVERRIDDEN
+            val methods = found.filter { it.access and leftOut == 0 }
 
-        return (fitting ?: methods.firstOrNull())?.second
+            // A handler that takes none of the parameters says nothing about them.
+            if (methods.isNotEmpty())
+                return methods.firstOrNull { parameters != "(" && it.desc.startsWith("$parameters)") } ?: methods.first()
+
+            if (found.any { it.access and Opcodes.ACC_FINAL != 0 })
+                return null
+        }
+
+        return null
     }
+
+    private const val CANT_BE_OVERRIDDEN = Opcodes.ACC_BRIDGE or Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC or Opcodes.ACC_FINAL
 
     /** A name with a count, the way Mixin reads it: `tick*`, `tick+` or `tick{2}`, with or without the class before it and the descriptor after. */
     private val SEVERAL_METHODS = Regex("(L[^;]+;)?([^*+{(;.]*)(\\*|\\+|\\{[^}]*})(\\(.*)?")
@@ -668,9 +646,41 @@ object MixinRemapper {
         }.distinct().ifEmpty { everything }
     }
 
+    /** A lambda, the way the compiler names it: `lambda$` with the method it stands in and its number in the class. */
+    private val LAMBDA = Regex("(lambda\\$[^(]+\\$)\\d+")
+
+    /**
+     * Vilt builds NeoForge's own classes itself, and some of them with a change, so a lambda can have another number there than in NeoForge's jar.
+     * If the method it stands in has only one, that is the one a mixin means.
+     */
+    private fun findLambda(selector: String, classTargets: Collection<String>, remapper: KiltEnhancedRemapper): String {
+        val lambda = LAMBDA.find(selector) ?: return selector
+        if (classTargets.none { it.startsWith("net/neoforged/") })
+            return selector
+
+        val lambdas = getAllTargetClassNodes(remapper, classTargets).flatMap { it.methods }.map { it.name }
+        if (lambda.value in lambdas)
+            return selector
+
+        val base = lambda.groupValues[1]
+        val sameBase = lambdas.filter { it.startsWith(base) && LAMBDA.matches(it) }
+        return if (sameBase.size == 1) selector.replace(lambda.value, sameBase.single()) else selector
+    }
+
     /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
     fun findMethods(className: String, name: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
         return getAllTargetClassNodes(remapper, listOf(className)).flatMap { it.methods }.filter { it.name == name }
+    }
+
+    /** Whether a class is known, and neither it nor what it extends has such a member. */
+    private fun lacksMember(className: String, member: String, descriptor: String, isField: Boolean, remapper: KiltEnhancedRemapper): Boolean {
+        val owners = remapper.getClassHierarchy(className)
+        return owners.isNotEmpty() && owners.none { owner ->
+            if (isField)
+                owner.fields.any { it.name == member && it.descriptor == descriptor }
+            else
+                owner.methods.any { it.name == member && it.descriptor == descriptor }
+        }
     }
 
     /**

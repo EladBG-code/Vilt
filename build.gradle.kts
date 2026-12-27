@@ -273,6 +273,11 @@ dependencies {
     implementation(include("net.minecrell:terminalconsoleappender:1.3.0")!!)
     implementation(include("org.openjdk.nashorn:nashorn-core:${property("nashorn_version")}")!!) // for CoreMods
 
+    // What reads and writes the configs of mods. Porting Lib packs 3.8.0 too, and the loader takes the newer one. In
+    // 3.8.0 a server did not end once a config file had changed while it ran.
+    implementation(include("com.electronwill.night-config:core:${property("nightconfig_version")}")!!)
+    implementation(include("com.electronwill.night-config:toml:${property("nightconfig_version")}")!!)
+
     // I don't know where the fuck these libraries come from, but some NeoForge mods depend on them annoyingly, but I can't
     // find them in any of Neo's buildscripts at all.
     implementation(include("com.machinezoo.noexception:noexception:1.7.1")!!)

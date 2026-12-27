@@ -85,27 +85,6 @@ object KiltMixinModifications {
             remapMethodsTo = listOf("renderHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V") // good enough tm
         ),
 
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-
         // Fixes SWEM's BlockBehaviourMixin
         InjectedShareAccessModifier(
             owner = $$"net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase",
@@ -257,6 +236,24 @@ object KiltMixinModifications {
             remapMethodsTo = listOf($$"kilt$initItemStackWithTagWorkaround")
         ),
 
+        // Fixes Little Tiles' MinecraftMixin
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/client/Minecraft",
+            methods = listOf("startUseItem", "startUseItem()V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
+            )
+        ),
+
+        // Fixes Forbidden & Arcanus' ScreenMixin (which should really be renamed to GuiGraphicsMixin tbh)
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/client/gui/GuiGraphics",
+            methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
+            )
+        ),
+
         // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/Minecraft",
@@ -323,18 +320,6 @@ object KiltMixinModifications {
                         )
                     )
                 )
-            )
-        ),
-
-        // Fixes Reliquified Artifacts' AbstractFurnaceBlockEntityMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity",
-            methods = listOf(
-                "canBurn", "canBurn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z",
-                "burn", "burn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z"
-            ),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;", 0) to Share(value = "currentFurnace", namespace = "kilt")
             )
         ),
 
@@ -926,14 +911,12 @@ object KiltMixinModifications {
         modifier.mappedOwner = owner
 
         if (modifier is MethodBasedModifier) {
-            modifier.mappedMethods = modifier.methods.map {
-                (if (it.contains("(")) {
-                    val name = it.replaceAfter("(", "").removeSuffix("(")
-                    val descriptor = it.removePrefix(name)
-                    val mappedDesc = KiltRemapper.remapDescriptor(descriptor)
-
-                    "${KiltRemapper.mojMappedMethods[name]?.get(modifier.owner)?.firstOrNull { m -> m.second == mappedDesc }?.first ?: name}$mappedDesc"
-                } else KiltRemapper.mojMappedMethods[it]?.get(modifier.owner)?.firstOrNull()?.first ?: it)
+            // The converter gave the mods' mixins their names, so the same way leads to the same names here. A name alone means the method that the
+            // row also gives with its descriptor, if it does.
+            modifier.mappedMethods = modifier.methods.map { method ->
+                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") } ?: method
+                val mapped = MixinRemapper.remapTargetString(meant, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
+                if (meant == method) mapped else mapped.substringBefore("(")
             }
         }
 

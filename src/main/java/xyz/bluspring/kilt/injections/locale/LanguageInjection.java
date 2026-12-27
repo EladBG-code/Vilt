@@ -1,13 +1,9 @@
 // Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.locale;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.mojang.serialization.JsonOps;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
 import org.jetbrains.annotations.Nullable;
-import xyz.bluspring.kilt.mixin.locale.LanguageAccessor;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 import java.io.InputStream;
@@ -15,17 +11,22 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public interface LanguageInjection {
-    /** Where the texts with a format of their own go while Minecraft's version of a method reads the file. */
-    ThreadLocal<BiConsumer<String, Component>> kilt$componentOutput = new ThreadLocal<>();
+    /** What gets the translations that are text components, while Minecraft's methods read a file that may have some. */
+    ThreadLocal<@Nullable BiConsumer<String, Component>> kilt$componentOutput = new ThreadLocal<>();
 
-    static void loadFromJson(InputStream stream, BiConsumer<String, String> output, BiConsumer<String, Component> componentOutput) {
-        LanguageAccessor.kilt$loadFromJson(stream, output, componentOutput);
+    static BiConsumer<String, Component> kilt$getComponentOutput() {
+        BiConsumer<String, Component> output = kilt$componentOutput.get();
+        return output == null ? (key, value) -> {} : output;
     }
 
-    static Component kilt$parseComponent(Map.Entry<String, JsonElement> entry) {
-        return ComponentSerialization.CODEC
-            .parse(JsonOps.INSTANCE, entry.getValue())
-            .getOrThrow(msg -> new JsonParseException("Error parsing translation for " + entry.getKey() + ": " + msg));
+    static void loadFromJson(InputStream stream, BiConsumer<String, String> output, BiConsumer<String, Component> componentOutput) {
+        BiConsumer<String, Component> outerOutput = kilt$componentOutput.get();
+        kilt$componentOutput.set(componentOutput);
+        try {
+            Language.loadFromJson(stream, output);
+        } finally {
+            kilt$componentOutput.set(outerOutput);
+        }
     }
 
     default Map<String, String> getLanguageData() {

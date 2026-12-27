@@ -11,7 +11,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.neoforged.neoforge.client.CreativeModeTabSearchRegistry;
 import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
-import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -40,7 +39,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
-import net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen;
 
 @Mixin(value = CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenInject extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> implements CreativeModeInventoryScreenInjection {
@@ -50,8 +48,8 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     @Shadow private EditBox searchBox;
 
     // i was hoping to not have to implement this but fuck's sake I guess I do.
-    private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
     private CreativeTabsScreenPage currentPage = new CreativeTabsScreenPage(new ArrayList<>());
+    private final List<CreativeTabsScreenPage> pages = new ArrayList<>();
 
     public CreativeModeInventoryScreenInject(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -163,28 +161,11 @@ public abstract class CreativeModeInventoryScreenInject extends EffectRenderingI
     @Override
     public void setCurrentPage(CreativeTabsScreenPage currentPage) {
         this.currentPage = currentPage;
-
-        // Fabric API is the one that shows the pages.
-        int page = this.pages.indexOf(currentPage);
-        if (page >= 0)
-            ((FabricCreativeInventoryScreen) this).switchToPage(page);
     }
 
     @Override
-    public void kilt$updatePages(boolean opened) {
-        var screen = (FabricCreativeInventoryScreen) this;
-
-        if (opened) {
-            this.pages.clear();
-
-            for (int page = 0; page < screen.getPageCount(); page++) {
-                // The page adds those that are on every page, such as the search, by itself.
-                this.pages.add(new CreativeTabsScreenPage(screen.getItemGroupsOnPage(page).stream().filter(tab -> !CreativeModeTabRegistry.getDefaultTabs().contains(tab)).toList()));
-            }
-        }
-
-        int page = screen.getCurrentPage();
-        this.currentPage = page < this.pages.size() ? this.pages.get(page) : new CreativeTabsScreenPage(new ArrayList<>());
+    public List<CreativeTabsScreenPage> kilt$pages() {
+        return pages;
     }
 
     @Mixin(targets = "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen$SlotWrapper")

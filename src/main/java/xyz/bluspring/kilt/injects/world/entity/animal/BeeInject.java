@@ -18,6 +18,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 
 @Mixin(Bee.class)
 public abstract class BeeInject extends Animal {
@@ -30,6 +31,11 @@ public abstract class BeeInject extends Animal {
 
     private void jumpInLiquidInternal() {
         this.jumpInLiquid(FluidTags.WATER);
+    }
+
+    @Forwarder("jumpInLiquid")
+    private void kilt$forwardJumpInLiquid(TagKey<Fluid> fluidTag) {
+        this.jumpInLiquidInternal();
     }
 
     @Override

@@ -62,6 +62,7 @@
     "compat.forge.zerocore.ClientProxyMixin",
     "compat.modmenu.FabricIconHandlerMixin",
     "compat.modmenu.ModMenuMixin",
+    "compat.porting_lib.AbstractMinecartMixin",
     "compat.porting_lib.BlockEntityMixin",
     "compat.porting_lib.EntityHooksMixin",
     "compat.porting_lib.EntityMixin",
@@ -75,7 +76,6 @@
     "data.registries.VanillaRegistriesAccessor",
     "debug.ChunkSkyLightSourcesMixin",
     "dev.MappedRegistryMixin",
-    "locale.LanguageAccessor",
     "resources.RegistryOpsAccessor",
     "server.level.TicketAccessor",
     "workarounds.avoid_creative_tab_duplicates.CreativeModeTabItemDisplayBuilderMixin",
@@ -156,7 +156,9 @@
     "workarounds.models_after_client_setup.ClientModLoaderMixin",
     "workarounds.models_after_client_setup.ModelManagerMixin",
     "workarounds.named_draw_layers.LayeredDrawMixin",
-    "workarounds.opengl_bump.WindowMixin"
+    "workarounds.opengl_bump.WindowMixin",
+    "workarounds.own_name.BrandingControlMixin",
+    "workarounds.own_name.ClientModLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
