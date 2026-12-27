@@ -127,10 +127,14 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/resources/ResourceLocation;)V"))
     private void kilt$advanceRestStatIfCorrectDaytimeAdvance(Player instance, ResourceLocation resourceLocation, Operation<Void> original) {
-        if (this.level().getDayTimeFraction() < 0 || this.level().getDayTimeFraction() >= 1 || this.lastDayTimeTick != this.level().getDayTime() || !this.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).get()) {
+        if (resourceLocation.equals(Stats.TIME_SINCE_REST)) {
+            if (this.level().getDayTimeFraction() >= 0 && this.level().getDayTimeFraction() < 1 && this.lastDayTimeTick == this.level().getDayTime() && this.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).get())
+                return;
+
             this.lastDayTimeTick = this.level().getDayTime();
-            original.call(instance, resourceLocation);
         }
+
+        original.call(instance, resourceLocation);
     }
 
     /*@Inject(method = "tick", at = @At("TAIL")) // Kilt: handled by Porting Lib
@@ -442,7 +446,28 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         return original.call(instance, item);
     }
 
-    // TODO: step sounds
+    @WrapOperation(method = "playStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playMuffledStepSound(Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void kilt$playMuffledStepSoundAtPos(Player instance, BlockState state, Operation<Void> original, @Local(argsOnly = true) BlockPos pos) {
+        if (kilt$hasOwnStepSound(state)) {
+            ((EntityAccessor) instance).kilt$playMuffledStepSound(state, pos);
+        } else {
+            original.call(instance, state);
+        }
+    }
+
+    @WrapOperation(method = "playStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playCombinationStepSounds(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void kilt$playCombinationStepSoundsAtPos(Player instance, BlockState primaryState, BlockState secondaryState, Operation<Void> original, @Local(argsOnly = true) BlockPos pos, @Local(ordinal = 1) BlockPos primaryPos) {
+        if (kilt$hasOwnStepSound(primaryState) || kilt$hasOwnStepSound(secondaryState)) {
+            ((EntityAccessor) instance).kilt$playCombinationStepSounds(primaryState, secondaryState, primaryPos, pos);
+        } else {
+            original.call(instance, primaryState, secondaryState);
+        }
+    }
+
+    @Unique
+    private static boolean kilt$hasOwnStepSound(BlockState state) {
+        return KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getSoundType", BlockState.class, LevelReader.class, BlockPos.class, Entity.class);
+    }
 
     @Inject(method = "giveExperiencePoints", at = @At("HEAD"), cancellable = true)
     private void kilt$checkXpChangeEvent(int xpPoints, CallbackInfo ci, @Local(argsOnly = true) LocalIntRef xpPointsRef) {
@@ -456,13 +481,11 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         xpPointsRef.set(event.getAmount());
     }
 
-    // TODO: how tf
-//    @Definition(id = "experienceLevel", field = "Lnet/minecraft/world/entity/player/Player;experienceLevel:I")
-//    @Expression("this.experienceLevel = this.experienceLevel - ?")
-//    @Redirect(method = "onEnchantmentPerformed", at = @At("MIXINEXTRAS:EXPRESSION"))
-//    private void kilt$giveNegativeExperienceLevels() {
-//
-//    }
+    // Here NeoForge calls giveExperienceLevels, which asks its mods.
+    @WrapOperation(method = "onEnchantmentPerformed", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/player/Player;experienceLevel:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
+    private void kilt$takeLevelsWithEvent(Player instance, int level, Operation<Void> original) {
+        this.giveExperienceLevels(level - this.experienceLevel);
+    }
 
     @Inject(method = "giveExperienceLevels", at = @At("HEAD"), cancellable = true)
     private void kilt$checkXpLevelChangeEvent(int xpLevels, CallbackInfo ci, @Local(argsOnly = true) LocalIntRef xplevelsRef) {
