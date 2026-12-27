@@ -1,21 +1,19 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer;
 
 import java.io.IOException;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import kotlin.text.StringsKt;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import xyz.bluspring.kilt.Kilt;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -33,17 +31,21 @@ public abstract class ShaderInstanceInject {
 
     @CreateInitializer
     public ShaderInstanceInject(ResourceProvider resourceProvider, ResourceLocation name, VertexFormat vertexFormat) throws IOException {
-        this(resourceProvider, name.toString(), vertexFormat);
+        this(resourceProvider, kilt$getName(name), vertexFormat);
     }
 
-    @Inject(method = "<init>", at = @At("HEAD"))
-    private static void kilt$initShareData(ResourceProvider resourceProvider, String name, VertexFormat vertexFormat, CallbackInfo ci,
-                                           @Share(value = "resourceProvider", namespace = Kilt.MOD_ID) LocalRef<ResourceProvider> resourceProviderRef,
-                                           @Share(value = "vertexFormat", namespace = Kilt.MOD_ID) LocalRef<VertexFormat> vertexFormatRef,
-                                           @Share(value = "shaderLocation", namespace = Kilt.MOD_ID) LocalRef<ResourceLocation> shaderLocation) {
-        resourceProviderRef.set(resourceProvider);
-        vertexFormatRef.set(vertexFormat);
-        shaderLocation.set(ResourceLocation.tryParse(name));
+    // The names of Minecraft's own shaders have no namespace.
+    @Unique
+    private static String kilt$getName(ResourceLocation location) {
+        return location.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) ? location.getPath() : location.toString();
+    }
+
+    @Unique
+    private void kilt$this(ResourceProvider resourceProvider, ResourceLocation name, VertexFormat vertexFormat) {}
+
+    @Forwarder
+    private void kilt$forwardConstructor(ResourceProvider resourceProvider, String name, VertexFormat vertexFormat) {
+        this.kilt$this(resourceProvider, ResourceLocation.parse(name), vertexFormat);
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/resources/ResourceLocation;withDefaultNamespace(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;"))

@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.level.block.CropBlockInjection;
 
 import net.minecraft.core.BlockPos;
@@ -67,10 +69,25 @@ public abstract class CropBlockInject extends BushBlock implements CropBlockInje
 
     @CreateStatic
     private static float getGrowthSpeed(BlockState state, BlockGetter level, BlockPos pos) {
-        kilt$currentState.set(state);
-        float value = getGrowthSpeed(state.getBlock(), level, pos);
-        kilt$currentState.remove();
-        return value;
+        try {
+            kilt$currentState.set(state);
+            return getGrowthSpeed(state.getBlock(), level, pos);
+        } finally {
+            kilt$currentState.remove();
+        }
+    }
+
+    @Forwarder(first = true)
+    private static float kilt$forwardGrowthSpeed(Block block, BlockGetter level, BlockPos pos) {
+        return getGrowthSpeed(kilt$getState(block, level, pos), level, pos);
+    }
+
+    @Unique
+    private static BlockState kilt$getState(Block block, BlockGetter level, BlockPos pos) {
+        BlockState state = kilt$currentState.get();
+        if (state == null)
+            state = level.getBlockState(pos);
+        return state.is(block) ? state : block.defaultBlockState();
     }
 
     @WrapOperation(method = "getGrowthSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z", ordinal = 0))

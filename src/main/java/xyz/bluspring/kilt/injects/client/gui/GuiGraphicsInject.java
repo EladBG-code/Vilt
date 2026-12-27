@@ -1,4 +1,5 @@
 // TRACKED HASH: 66858683859d22896e8fbc2be116d575c4c260c3
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui;
 
 import java.util.List;
@@ -8,7 +9,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import kotlin.collections.CollectionsKt;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -134,9 +134,8 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
     }
 
     @Inject(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 0, shift = At.Shift.AFTER), cancellable = true)
-    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci, @Share(value = "preEvent", namespace = "kilt") LocalRef<RenderTooltipEvent.Pre> preEvent) {
+    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
         kilt$preEvent = ClientHooks.onRenderTooltipPre(this.tooltipStack, (GuiGraphics) (Object) this, mouseX, mouseY, guiWidth(), guiHeight(), components, font, tooltipPositioner);
-        preEvent.set(kilt$preEvent); // Kilt: For mixin modifiers
 
         if (kilt$preEvent.isCanceled())
             ci.cancel();

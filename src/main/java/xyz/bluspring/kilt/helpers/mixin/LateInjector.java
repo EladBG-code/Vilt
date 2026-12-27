@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes.InjectionNode;
 import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
 import org.spongepowered.asm.mixin.injection.struct.Target;
+import org.spongepowered.asm.mixin.refmap.IReferenceMapper;
 import org.spongepowered.asm.mixin.throwables.MixinError;
 import org.spongepowered.asm.mixin.transformer.MixinTargetContext;
 import org.spongepowered.asm.util.Annotations;
@@ -133,6 +134,13 @@ final class LateInjector {
         while (Annotations.getValue(annotation, "original") instanceof AnnotationNode original)
             annotation = original;
         return annotation;
+    }
+
+    /** Whether it names a method it wants to change without its parameters, so that it gets the first of that name. */
+    boolean givesOnlyName(String name) {
+        List<String> methods = Annotations.getValue(this.injectorAnnotation(), "method", true);
+        IReferenceMapper names = this.mixin.getReferenceMapper();
+        return methods.stream().map(method -> names.remap(this.mixin.getClassRef(), method)).anyMatch(method -> method.equals(name) || method.endsWith(';' + name));
     }
 
     /** The place of this kind of injector in the order in which MixinExtras applies its own ones, after all others. */

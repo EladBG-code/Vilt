@@ -109,7 +109,6 @@
     "ScreenAccessor",
     "ScreenEffectRendererAccessor",
     "SheetsAccessor",
-    "TooltipRenderUtilAccessor",
     "client.gui.components.ButtonBuilderAccessor",
     "client.gui.components.DebugScreenOverlayMixin",
     "client.gui.screens.inventory.AbstractContainerScreenAccessor",

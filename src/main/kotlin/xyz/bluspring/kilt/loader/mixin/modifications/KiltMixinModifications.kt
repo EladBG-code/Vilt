@@ -106,21 +106,6 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes LDLib2's ServerPlayerMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/server/level/ServerPlayer",
-            methods = listOf("openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;"),
-            paramToShareMapping = mapOf(
-                ParamPair("Ljava/util/function/Consumer;", 0) to Share("extraDataWriter", namespace = "kilt")
-            )
-        ),
-        // goes along with above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/server/level/ServerPlayer",
-            methods = listOf("openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;"),
-            remapMethodsTo = listOf("openMenu(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;")
-        ),
-
         // Fixes SWEM's BlockBehaviourMixin
         InjectedShareAccessModifier(
             owner = $$"net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase",
@@ -272,56 +257,11 @@ object KiltMixinModifications {
             remapMethodsTo = listOf($$"kilt$initItemStackWithTagWorkaround")
         ),
 
-        // Fixes Little Tiles' MinecraftMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/Minecraft",
-            methods = listOf("startUseItem", "startUseItem()V"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
-            )
-        ),
-
-        // Fixes Forbidden & Arcanus' ScreenMixin (which should really be renamed to GuiGraphicsMixin tbh)
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/gui/GuiGraphics",
-            methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
-            )
-        ),
-
-        // Fixes Quark's ServerEntityMixin
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/server/level/ServerEntity",
-            methods = listOf("sendPairingData", "sendPairingData(Lnet/minecraft/server/level/ServerPlayer;Lnet/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor;)V",
-                "method_18757"
-            ),
-            remapMethodsTo = listOf($$"neoforge$sendPairingData(Lnet/minecraft/server/level/ServerPlayer;Lnet/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor;)V")
-        ),
-
         // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/Minecraft",
             methods = listOf($$"*(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V", $$"lambda$new$7", $$"lambda$new$7(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V"),
             remapMethodsTo = listOf($$"method_29339(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V")
-        ),
-
-        // Fixes Lodestone's ShaderInstanceMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/renderer/ShaderInstance",
-            methods = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lcom/mojang/blaze3d/vertex/VertexFormat;", 0) to Share("vertexFormat", namespace = Kilt.MOD_ID),
-                ParamPair("Lnet/minecraft/resources/ResourceLocation;", 0) to Share("shaderLocation", namespace = Kilt.MOD_ID),
-                ParamPair("Lnet/minecraft/server/packs/resources/ResourceProvider;", 0) to Share("resourceProvider", namespace = Kilt.MOD_ID),
-            )
-        ),
-
-        // Goes along with the above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/renderer/ShaderInstance",
-            methods = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"),
-            remapMethodsTo = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;)V")
         ),
 
         // Fixes Hexerei's KeyboardHandlerMixin
@@ -607,24 +547,10 @@ object KiltMixinModifications {
                 ))
             )
         ),
-
-        // Fixes TFC's ItemStackMixin
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/world/item/ItemStack",
-            methods = listOf("hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"),
-            remapMethodsTo = listOf("hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V")
-        ),
     )
 
     val REDIRECT = register(
         Redirect::class.java,
-
-        // Fixes Forbidden and Arcanus' PlayerMixin
-        NameRemappingAnnotationModifier(
-            "net/minecraft/world/entity/player/Player",
-            methods = listOf("getDigSpeed", "getDigSpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"),
-            remapMethodsTo = listOf("getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F")
-        ),
 
         // Fixes Overgeared's PlayerMixin
         ReplacedAnnotationsModifier(
@@ -726,13 +652,6 @@ object KiltMixinModifications {
                     "at" to listOf(at("RETURN"))
                 ))
             )
-        ),
-
-        // Fixes Artifacts' PlayerMixin
-        NameRemappingAnnotationModifier(
-            "net/minecraft/world/entity/player/Player",
-            methods = listOf("getDigSpeed", "getDigSpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"),
-            remapMethodsTo = listOf("getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F")
         ),
 
         // Fixes Spectrum's LivingEntityMixin
