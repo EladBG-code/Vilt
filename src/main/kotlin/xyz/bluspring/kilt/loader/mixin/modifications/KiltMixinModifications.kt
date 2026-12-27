@@ -60,6 +60,15 @@ object KiltMixinModifications {
             remapMethodsTo = listOf("startSleepInBed(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;")
         ),
 
+        // Fix Expandability's EntityMixin (it comes with Artifacts)
+        // It keeps a player who doesn't swim from being pushed by a fluid. NeoForge pushes for one fluid after the other, in a lambda. Here
+        // the same call pushes for all of them together. The mod also names the lambda as other versions of NeoForge do.
+        NameRemappingAnnotationModifier(
+            owner = "net/minecraft/world/entity/Entity",
+            methods = listOf($$"lambda$updateFluidHeightAndDoFluidPushing$22", $$"lambda$updateFluidHeightAndDoFluidPushing$22(Lnet/neoforged/neoforge/fluids/FluidType;Lnet/minecraft/world/entity/Entity$1InterimCalculation;)V"),
+            remapMethodsTo = listOf("updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z")
+        ),
+
         // Fix Blueprint's PlayerRendererMixin https://github.com/team-abnormals/blueprint/blob/1.21.x/src/main/java/com/teamabnormals/blueprint/core/mixin/client/PlayerRendererMixin.java#L20
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/renderer/entity/player/PlayerRenderer",
