@@ -70,14 +70,6 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes KubeJS's MinecraftServerMixin
-        // https://github.com/KubeJS-Mods/KubeJS/blob/8f62bc159b7132f43570b0e55713177eb382a220/src/main/java/dev/latvian/mods/kubejs/core/mixin/MinecraftServerMixin.java#L144-L147
-        NameRemappingAnnotationModifier(
-            "net/minecraft/server/MinecraftServer",
-            methods = listOf($$"lambda$reloadResources$29", $$"lambda$reloadResources$29(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;"),
-            remapMethodsTo = listOf($$"lambda$reloadResources$28(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;")
-        ),
-
         // Fixes Lodestone's GuiMixin
         NameRemappingAnnotationModifier(
             "net/minecraft/client/gui/Gui",
@@ -252,13 +244,6 @@ object KiltMixinModifications {
             paramToShareMapping = mapOf(
                 ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
             )
-        ),
-
-        // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/Minecraft",
-            methods = listOf($$"*(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V", $$"lambda$new$7", $$"lambda$new$7(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V"),
-            remapMethodsTo = listOf($$"method_29339(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V")
         ),
 
         // Fixes Hexerei's KeyboardHandlerMixin
@@ -912,11 +897,12 @@ object KiltMixinModifications {
 
         if (modifier is MethodBasedModifier) {
             // The converter gave the mods' mixins their names, so the same way leads to the same names here. A name alone means the method that the
-            // row also gives with its descriptor, if it does.
+            // row also gives with its descriptor, if Minecraft has that one.
             modifier.mappedMethods = modifier.methods.map { method ->
-                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") } ?: method
-                val mapped = MixinRemapper.remapTargetString(meant, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
-                if (meant == method) mapped else mapped.substringBefore("(")
+                fun remap(target: String) = MixinRemapper.remapTargetString(target, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
+
+                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") }?.let { remap(it).substringBefore("(") }
+                if (meant == null || meant == method) remap(method) else meant
             }
         }
 
