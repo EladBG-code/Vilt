@@ -238,21 +238,22 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         val definitions = mutableListOf<ModDefinition>()
         val modsTomlEntry = jarFile.getEntry("META-INF/neoforge.mods.toml")
 
-        // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
-        if (manifest != null && packedIn == null && manifest.mainAttributes.getValue("FMLModType") != null)
-            definitions.add(createCustomMod(path, manifest))
-        else if (modsTomlEntry == null && packedIn == null)
-        // If no mods.toml even exists, just skip it, unless it's JiJ'd.
-            return emptyList()
-        else if (modsTomlEntry != null) {
+        val modType = manifest?.mainAttributes?.getValue("FMLModType")
+
+        // A mod may name its type in the manifest too, and even call itself a game library. As in NeoForge, the mods it declares still count.
+        if (modsTomlEntry != null && (packedIn != null || modType != "LIBRARY")) {
             // Load all mod definitions from the TOML.
             jarFile.getInputStream(modsTomlEntry)
                 .use {
                     definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest))
                 }
-        } else {
+        } else if (packedIn != null || modType != null) {
             // Load JiJ'd libraries
+            // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
             definitions.add(createCustomMod(path, manifest, artifact))
+        } else {
+            // If no mods.toml even exists, just skip it, unless it's JiJ'd.
+            return emptyList()
         }
 
         val modFile = FoundModFile(path, definitions, packedIn, artifact)
