@@ -95,6 +95,13 @@ object WorkaroundFixer : GenericClassFixer {
                         newNodeMap[insnNode] = MethodInsnNode(Opcodes.INVOKESTATIC, "xyz/bluspring/kilt/util/KiltHelper", "handleSystemExit", insnNode.desc)
                     }
 
+                    // FerriteCore looks for this field in the code of its class by itself, and stops the game without it.
+                    is LdcInsnNode if classNode.name == "malte0811/ferritecore/PlatformHooks" && insnNode.cst == "values" -> {
+                        newNodeMap[insnNode] = LdcInsnNode(KiltRemapper.enhancedRemapper.mapFieldName(
+                            "net/minecraft/world/level/block/state/StateHolder", "values", "Lit/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap;"
+                        ))
+                    }
+
                     is TypeInsnNode if insnNode.opcode == Opcodes.INSTANCEOF && insnNode.desc == "org/violetmoon/quark/mixin/mixins/client/accessor/AccessorCustomCreativeSlot" -> {
                         newNodeMap[insnNode] = TypeInsnNode(Opcodes.INSTANCEOF, customSlotMapped)
                     }
