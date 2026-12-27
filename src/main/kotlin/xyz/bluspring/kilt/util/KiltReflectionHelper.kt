@@ -1,7 +1,6 @@
 // Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.util
 
-import net.neoforged.fml.util.ObfuscationReflectionHelper
 import org.objectweb.asm.Type
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import java.lang.reflect.Field
@@ -45,20 +44,12 @@ object KiltReflectionHelper {
 
     @JvmStatic
     fun getClass(module: Module, name: String): Class<*>? {
-        return try {
-            Class.forName(module, KiltRemapper.remapClass(name).replace('/', '.'))
-        } catch (e: Exception) {
-            try {
-                Class.forName(module, name)
-            } catch (e2: Exception) {
-                e.addSuppressed(e2)
-                throw e
-            }
-        }
+        // This one gives nothing when there is no such class.
+        return Class.forName(module, KiltRemapper.remapClass(name).replace('/', '.')) ?: Class.forName(module, name)
     }
 
     @JvmStatic
-    fun getClass(name: String, initialize: Boolean, classLoader: ClassLoader): Class<*> {
+    fun getClass(name: String, initialize: Boolean, classLoader: ClassLoader?): Class<*> {
         return try {
             Class.forName(KiltRemapper.remapClass(name).replace('/', '.'), initialize, classLoader)
         } catch (e: Exception) {
@@ -99,23 +90,21 @@ object KiltReflectionHelper {
         return field
     }
 
-    @JvmStatic
-    fun getMethod(clazz: Class<*>, name: String, vararg args: Class<*>): Method {
-        try {
-            return clazz.getMethod(KiltRemapper.enhancedRemapper.mapMethodNameByArguments(Type.getInternalName(clazz), name,
-                args.joinToString("", "(", ")") { Type.getDescriptor(it) }), *args)
-        } catch (e: ObfuscationReflectionHelper.UnableToFindMethodException) {
-            throw e.cause!!
-        }
+    /**
+     * The name in the running game of a method that this class has or inherits. Java takes no parameters at all (null) for none.
+     */
+    private fun findMethodName(clazz: Class<*>, name: String, args: Array<out Class<*>>?): String {
+        return KiltRemapper.enhancedRemapper.mapMethodNameByArguments(Type.getInternalName(clazz), name,
+            args.orEmpty().joinToString("", "(", ")") { Type.getDescriptor(it) })
     }
 
     @JvmStatic
-    fun getDeclaredMethod(clazz: Class<*>, name: String, vararg args: Class<*>): Method {
-        try {
-            return clazz.getDeclaredMethod(KiltRemapper.enhancedRemapper.mapMethodNameByArguments(Type.getInternalName(clazz), name,
-                args.joinToString("", "(", ")") { Type.getDescriptor(it) }), *args)
-        } catch (e: ObfuscationReflectionHelper.UnableToFindMethodException) {
-            throw e.cause!!
-        }
+    fun getMethod(clazz: Class<*>, name: String, args: Array<out Class<*>>?): Method {
+        return clazz.getMethod(findMethodName(clazz, name, args), *args.orEmpty())
+    }
+
+    @JvmStatic
+    fun getDeclaredMethod(clazz: Class<*>, name: String, args: Array<out Class<*>>?): Method {
+        return clazz.getDeclaredMethod(findMethodName(clazz, name, args), *args.orEmpty())
     }
 }
