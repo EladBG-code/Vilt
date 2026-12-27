@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import java.util.ArrayList;
@@ -46,11 +47,11 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
     @Unique private ResourceLocation scrollerSpriteLocation;
     @Unique private boolean hasSearchBar;
     @Unique private int searchBarWidth;
-    @Unique private ResourceLocation tabImage;
+    @Unique private ResourceLocation tabsImage;
     @Unique private int labelColor = Integer.MIN_VALUE;
     @Unique private int slotColor = Integer.MIN_VALUE;
-    @Unique private List<ResourceLocation> tabsBefore = new ArrayList<>();
-    @Unique private List<ResourceLocation> tabsAfter = new ArrayList<>();
+    @Unique public List<ResourceLocation> tabsBefore = List.of();
+    @Unique public List<ResourceLocation> tabsAfter = List.of();
 
     CreativeModeTabInject(CreativeModeTab.Row row, int column, CreativeModeTab.Type type, Component displayName, Supplier<ItemStack> iconGenerator, CreativeModeTab.DisplayItemsGenerator displayItemGenerator) {
     }
@@ -66,11 +67,11 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
         this.scrollerSpriteLocation = scrollerSpriteLocation;
         this.hasSearchBar = hasSearchBar;
         this.searchBarWidth = searchBarWidth;
-        this.tabImage = tabsImage;
+        this.tabsImage = tabsImage;
         this.labelColor = labelColor;
         this.slotColor = slotColor;
-        this.tabsBefore = tabsBefore;
-        this.tabsAfter = tabsAfter;
+        this.tabsBefore = List.copyOf(tabsBefore);
+        this.tabsAfter = List.copyOf(tabsAfter);
     }
 
     @CreateInitializer
@@ -82,8 +83,8 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$initCustomFields(CreativeModeTab.Row row, int column, CreativeModeTab.Type type, Component displayName, Supplier iconGenerator, CreativeModeTab.DisplayItemsGenerator displayItemGenerator, CallbackInfo ci) {
-        this.tabsBefore = new ArrayList<>();
-        this.tabsAfter = new ArrayList<>();
+        this.tabsBefore = List.of();
+        this.tabsAfter = List.of();
     }
 
     @Override
@@ -92,11 +93,11 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
         this.scrollerSpriteLocation = b.kilt$scrollerSpriteLocation();
         this.hasSearchBar = b.kilt$hasSearchBar();
         this.searchBarWidth = b.kilt$searchBarWidth();
-        this.tabImage = b.kilt$getTabsImage();
+        this.tabsImage = b.kilt$getTabsImage();
         this.labelColor = b.kilt$labelColor();
         this.slotColor = b.kilt$slotColor();
-        this.tabsBefore = b.kilt$getTabsBefore();
-        this.tabsAfter = b.kilt$getTabsAfter();
+        this.tabsBefore = List.copyOf(b.kilt$getTabsBefore());
+        this.tabsAfter = List.copyOf(b.kilt$getTabsAfter());
     }
 
     @CreateStatic
@@ -134,7 +135,7 @@ public abstract class CreativeModeTabInject implements CreativeModeTabInjection 
 
     @Override
     public ResourceLocation getTabsImage() {
-        return tabImage;
+        return tabsImage;
     }
 
     @Override

@@ -50,6 +50,7 @@
     "compat.fabric_api.resource.conditions.ResourceConditionMixin",
     "compat.fabric_api.resource.conditions.ResourceConditionsImplMixin",
     "compat.fabric_api.resource.conditions.ResourceConditionsMixin",
+    "compat.fabric_api.resource.recipe.CustomIngredientImplMixin",
     "compat.fabric_api.resource.recipe.IngredientMixin",
     "compat.forge.blueprint.RemoldedResourceManagerMixin",
     "compat.forge.decocraft.JsonParserMixin",
