@@ -227,6 +227,12 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             return emptyList()
         }
 
+        // NeoForge mods that use Fabric's API may bring a copy of Fabric's loader. The real one is running already, and the game
+        // stops when the same classes come from two places.
+        if (packedIn != null && jarFile.getEntry("net/fabricmc/loader/api/FabricLoader.class") != null) {
+            return emptyList()
+        }
+
         // Try to load manifest from JAR file, because it's required for some stuff in Forge mods.
         val manifest = try {
             jarFile.getInputStream(jarFile.getEntry("META-INF/MANIFEST.MF")).use { Manifest(it) }
