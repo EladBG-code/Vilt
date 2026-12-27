@@ -338,15 +338,6 @@ object KiltMixinModifications {
             )
         ),
 
-        // fixes Cold Sweat's MixinShearsDispenseBehavior
-        InjectedShareAccessModifier(
-            "net/minecraft/core/dispenser/ShearsDispenseItemBehavior",
-            listOf("tryShearLivingEntity", "tryShearLivingEntity(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/item/ItemStack;", 0) to Share("stack", namespace = Kilt.MOD_ID),
-            )
-        ),
-
         // fixes Gleam's RebuildTaskMixin
         ReplacedAnnotationsModifier(
             owner = $$"net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$RebuildTask",
