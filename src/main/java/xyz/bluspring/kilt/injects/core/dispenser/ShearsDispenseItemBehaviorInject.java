@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.core.dispenser;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -5,8 +6,6 @@ import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.IShearable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,14 +14,19 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.GameMethod;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 
 @Mixin(ShearsDispenseItemBehavior.class)
 public abstract class ShearsDispenseItemBehaviorInject {
@@ -37,40 +41,69 @@ public abstract class ShearsDispenseItemBehaviorInject {
 
     @WrapOperation(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/dispenser/ShearsDispenseItemBehavior;tryShearLivingEntity(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z"))
     private boolean kilt$tryUseForgeShearable(ServerLevel serverLevel, BlockPos blockPos, Operation<Boolean> original, @Local(argsOnly = true) ItemStack stack) {
-        kilt$currentStack.set(stack);
-        var value = original.call(serverLevel, blockPos);
-        kilt$currentStack.remove();
-
-        return value;
+        return tryShearLivingEntity(serverLevel, blockPos, stack);
     }
 
     @Unique private static final ThreadLocal<ItemStack> kilt$currentStack = new ThreadLocal<>();
 
-    @Unique
+    /** NeoForge's version, which knows the shears. */
     private static boolean tryShearLivingEntity(ServerLevel level, BlockPos pos, ItemStack stack) {
-        kilt$currentStack.set(stack);
-        var value = tryShearLivingEntity(level, pos);
-        kilt$currentStack.remove();
+        if (GameMethod.isChanged()) {
+            kilt$currentStack.set(stack);
+            var value = tryShearLivingEntity(level, pos);
+            kilt$currentStack.remove();
+            return value;
+        }
 
-        return value;
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos), EntitySelector.NO_SPECTATORS)) {
+            if (kilt$shear(entity, level, pos, stack)) {
+                level.gameEvent(null, GameEvent.SHEAR, pos);
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    @Inject(method = "tryShearLivingEntity", at = @At("HEAD"))
-    private static void kilt$setCurrentStack(ServerLevel level, BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Share(value = "stack", namespace = "kilt") LocalRef<ItemStack> stackRef) {
-        stackRef.set(kilt$currentStack.get());
+    @Unique
+    private static boolean kilt$shear(LivingEntity entity, ServerLevel level, BlockPos pos, ItemStack stack) {
+        if (entity instanceof IShearable shearable) {
+            if (!shearable.isShearable(null, stack, level, pos))
+                return false;
+
+            shearable.onSheared(null, stack, level, pos)
+                .forEach(drop -> shearable.spawnShearedDrop(level, pos, drop));
+            return true;
+        }
+
+        // The mobs of Fabric mods have Porting Lib's interface or only Minecraft's.
+        if (entity instanceof io.github.fabricators_of_create.porting_lib.entity.extensions.IShearable shearable) {
+            if (!shearable.isShearable(null, stack, level, pos))
+                return false;
+
+            shearable.onSheared(null, stack, level, pos)
+                .forEach(drop -> shearable.spawnShearedDrop(level, pos, drop));
+            return true;
+        }
+
+        if (entity instanceof Shearable shearable && shearable.readyForShearing()) {
+            shearable.shear(SoundSource.BLOCKS);
+            return true;
+        }
+
+        return false;
     }
 
+    /** The same in Minecraft's version, for when a Fabric mod changes that one. */
     @Definition(id = "livingEntity", local = @Local(type = LivingEntity.class))
     @Definition(id = "Shearable", type = Shearable.class)
     @Expression("livingEntity instanceof Shearable")
-    @Inject(method = "tryShearLivingEntity", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @Inject(method = "tryShearLivingEntity", at = @At("MIXINEXTRAS:EXPRESSION"), cancellable = true)
     private static void kilt$tryUseNeoShearable(ServerLevel level, BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Local LivingEntity entity) {
-        if (kilt$currentStack.get() == null)
-            return;
-
-        if (entity instanceof IShearable shearable && shearable.isShearable(null, kilt$currentStack.get(), level, pos)) {
-            shearable.onSheared(null, kilt$currentStack.get(), level, pos)
-                .forEach(drop -> shearable.spawnShearedDrop(level, pos, drop));
+        var stack = kilt$currentStack.get();
+        if (stack != null && kilt$shear(entity, level, pos, stack)) {
+            level.gameEvent(null, GameEvent.SHEAR, pos);
+            cir.setReturnValue(true);
         }
     }
 }

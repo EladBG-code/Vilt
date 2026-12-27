@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import xyz.bluspring.kilt.injections.world.level.block.CropBlockInjection;
+import xyz.bluspring.kilt.mixin.world.level.block.CropBlockAccessor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -47,12 +48,7 @@ public abstract class StemBlockInject extends BushBlock {
 
     @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CropBlock;getGrowthSpeed(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
     private float kilt$storeGrowthState(Block block, BlockGetter level, BlockPos pos, Operation<Float> original, @Local(argsOnly = true) BlockState state) {
-        try {
-            CropBlockInjection.kilt$currentState.set(state);
-            return original.call(block, level, pos);
-        } finally {
-            CropBlockInjection.kilt$currentState.remove();
-        }
+        return state.is(block) ? CropBlockAccessor.kilt$getGrowthSpeed(state, level, pos) : original.call(block, level, pos);
     }
 
     @Definition(id = "random", local = @Local(type = RandomSource.class))

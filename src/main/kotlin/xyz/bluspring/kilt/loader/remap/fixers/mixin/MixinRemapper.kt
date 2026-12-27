@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers.mixin
 
 import kotlinx.atomicfu.locks.synchronized
@@ -508,6 +509,8 @@ object MixinRemapper {
         // If the descriptor is blank, we cannot safely determine what it actually is.
         // So, guesswork time. Hopefully this doesn't come up too often, if at all.
         if (descriptor.isBlank()) {
+            ReplacedMethods.find(classTargets, member, descriptorHint)?.let { return "$mappedClassDescriptor$it" }
+
             if (KiltRemapper.mojMappedMethods.contains(member)) {
                 val mappedMethods = KiltRemapper.mojMappedMethods[member]!!
 
