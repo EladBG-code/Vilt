@@ -603,11 +603,18 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
         } else if (this.hasMod("rubidium")) {
             KnitLoader.instance.displayError("Vilt: You are using Rubidium, which is not supported under Vilt!", IllegalStateException())
-        } else if (this.hasMod("sodium") && FabricLoader.getInstance().environmentType == EnvType.CLIENT) {
-            // With both versions installed, the one for Fabric is loaded, and Vilt gives it what NeoForge mods need.
-            KnitLoader.instance.displayError("Vilt: Sodium for NeoForge is not supported!", IllegalStateException("Please install Sodium for Fabric instead. NeoForge mods work with it.").apply {
-                stackTrace = arrayOf() // It would only hide the message.
-            })
+        } else if (FabricLoader.getInstance().environmentType == EnvType.CLIENT) {
+            // Iris for NeoForge starts with Sodium for Fabric, but the game would stop as soon as a shader pack meets water. With both versions of
+            // a mod installed, the one for Fabric is loaded, and Vilt gives it what NeoForge mods need.
+            val names = listOf("sodium" to "Sodium", "iris" to "Iris").filter { (id) -> this.hasMod(id) }.map { (_, name) -> name }
+
+            if (names.isNotEmpty()) {
+                val mods = names.joinToString(" and ")
+                val are = if (names.size == 1) "is" else "are"
+                KnitLoader.instance.displayError("Vilt: $mods for NeoForge $are not supported!", IllegalStateException("Please install the Fabric version of $mods instead. It works with NeoForge mods.").apply {
+                    stackTrace = arrayOf() // It would only hide the message.
+                })
+            }
         }
 
         // Scan all mod classes. This needs to be run early, because some Forge mods rely on scan data as early as mixin containers.
