@@ -76,28 +76,27 @@ object KiltReflectionHelper {
         return classLoader.loadClass(KiltRemapper.remapClass(name).replace('/', '.'))
     }
 
+    /**
+     * The name in the running game of a field that this class declares.
+     */
+    private fun findFieldName(owner: Class<*>, name: String): String {
+        return KiltRemapper.mojMappedFields[name]?.get(KiltRemapper.unmapClass(owner.name)) ?: name
+    }
+
     @JvmStatic
     fun getField(clazz: Class<*>, name: String): Field {
-        try {
-            return ObfuscationReflectionHelper.findField(clazz, name)
-        } catch (e: RuntimeException) {
-            when (e) {
-                is ObfuscationReflectionHelper.UnableToFindFieldException, is ObfuscationReflectionHelper.UnableToAccessFieldException -> throw e.cause!!
-                else -> throw e
-            }
-        }
+        // It may come from a class or an interface above, and then it's called what it is called there.
+        return clazz.fields.firstOrNull { it.name == findFieldName(it.declaringClass, name) } ?: getDeclaredField(clazz, name)
     }
 
     @JvmStatic
     fun getDeclaredField(clazz: Class<*>, name: String): Field {
-        try {
-            return ObfuscationReflectionHelper.findField(clazz, name)
-        } catch (e: RuntimeException) {
-            when (e) {
-                is ObfuscationReflectionHelper.UnableToFindFieldException, is ObfuscationReflectionHelper.UnableToAccessFieldException -> throw e.cause!!
-                else -> throw e
-            }
-        }
+        val field = clazz.getDeclaredField(findFieldName(clazz, name))
+
+        // Some fields are only public in NeoForge. Java's own can't be opened, and whoever asks for one of them may not want to.
+        field.trySetAccessible()
+
+        return field
     }
 
     @JvmStatic
