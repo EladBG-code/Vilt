@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.ai.behavior;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(HarvestFarmland.class)
 public abstract class HarvestFarmlandInject {
@@ -27,7 +29,7 @@ public abstract class HarvestFarmlandInject {
 
     @ModifyExpressionValue(method = "checkExtraStartConditions(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/Villager;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkCanMobsGrief(boolean original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) Villager villager) {
-        return original || EventHooks.canEntityGrief(level, villager);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(level, villager), level);
     }
 
     @Definition(id = "block", local = @Local(type = Block.class, ordinal = 1))

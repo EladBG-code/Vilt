@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.ai.goal;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(RemoveBlockGoal.class)
 public abstract class RemoveBlockGoalInject {
@@ -21,7 +23,7 @@ public abstract class RemoveBlockGoalInject {
 
     @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkMobGriefing(boolean original) {
-        return original || EventHooks.canEntityGrief(this.removerMob.level(), this.removerMob);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(this.removerMob.level(), this.removerMob), this.removerMob.level());
     }
 
     @Inject(method = "isValidTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkAccess;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", ordinal = 0), cancellable = true)
