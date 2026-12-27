@@ -11,7 +11,9 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.spongepowered.asm.mixin.FabricUtil;
 import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
@@ -20,6 +22,9 @@ import org.spongepowered.asm.util.Annotations;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * NeoForge gave some of Minecraft's methods more parameters, for example the side that a fire comes from. The mixins of
@@ -45,13 +50,34 @@ public final class GameMethod implements IExtension {
         return true;
     }
 
+    /**
+     * Whether a mixin of a Fabric mod changes this method of the same class. For methods that NeoForge no longer calls:
+     * what the mods of NeoForge do to them has no effect there.
+     */
+    public static <T> boolean isChangedByFabricMod(Consumer<T> method) {
+        return true;
+    }
+
+    /** The same for a method with two parameters. */
+    public static <T, U> boolean isChangedByFabricMod(BiConsumer<T, U> method) {
+        return true;
+    }
+
     /** The last step of all: MixinExtras puts its wrappers in when the mixins are done, after or before any other extension. */
     @Override
     public void export(MixinEnvironment environment, String name, boolean force, ClassNode owner) {
         for (MethodNode method : owner.methods) {
             for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-                if (insn instanceof MethodInsnNode call && call.name.equals("isChanged") && call.owner.equals(Type.getInternalName(GameMethod.class))) {
-                    var answer = new InsnNode(isChanged(owner, findNext(owner, call), new HashSet<>()) ? Opcodes.ICONST_1 : Opcodes.ICONST_0);
+                if (insn instanceof MethodInsnNode call && call.owner.equals(Type.getInternalName(GameMethod.class))) {
+                    boolean isChanged;
+                    if (call.name.equals("isChanged")) {
+                        isChanged = isChanged(owner, findNext(owner, call), GameMethod::isAnotherMods, new HashSet<>());
+                    } else {
+                        isChanged = isChanged(owner, findReferenced(owner, call), mixin -> isFabricMods(owner, mixin), new HashSet<>());
+                        method.instructions.insertBefore(call, new InsnNode(Opcodes.POP));
+                    }
+
+                    var answer = new InsnNode(isChanged ? Opcodes.ICONST_1 : Opcodes.ICONST_0);
                     method.instructions.set(call, answer);
                     insn = answer;
                 }
@@ -68,6 +94,20 @@ public final class GameMethod implements IExtension {
         return null;
     }
 
+    /** The method whose reference is the last one before this. */
+    private static MethodNode findReferenced(ClassNode owner, AbstractInsnNode from) {
+        for (AbstractInsnNode insn = from.getPrevious(); insn != null; insn = insn.getPrevious()) {
+            if (insn instanceof InvokeDynamicInsnNode reference) {
+                for (Object argument : reference.bsmArgs) {
+                    if (argument instanceof Handle handle)
+                        return find(owner, handle.getName(), handle.getDesc());
+                }
+            }
+        }
+
+        return null;
+    }
+
     private static MethodNode find(ClassNode owner, String name, String descriptor) {
         for (MethodNode method : owner.methods) {
             if (method.name.equals(name) && method.desc.equals(descriptor))
@@ -78,8 +118,8 @@ public final class GameMethod implements IExtension {
     }
 
     /** Whatever a mixin does to a method, in the end the method calls the mixin's own, or passes it on inside a wrapper. */
-    private static boolean isChanged(ClassNode owner, MethodNode method, Set<MethodNode> seen) {
-        if (method == null || isFromAnotherMod(method))
+    private static boolean isChanged(ClassNode owner, MethodNode method, Predicate<String> isMods, Set<MethodNode> seen) {
+        if (method == null || isFrom(isMods, method))
             return true;
 
         if (!seen.add(method))
@@ -87,11 +127,11 @@ public final class GameMethod implements IExtension {
 
         for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
             if (insn instanceof MethodInsnNode call) {
-                if (call.owner.equals(owner.name) && leadsToAnotherMod(owner, find(owner, call.name, call.desc), seen))
+                if (call.owner.equals(owner.name) && leadsToMod(owner, find(owner, call.name, call.desc), isMods, seen))
                     return true;
             } else if (insn instanceof InvokeDynamicInsnNode lambda) {
                 for (Object argument : lambda.bsmArgs) {
-                    if (argument instanceof Handle handle && handle.getOwner().equals(owner.name) && leadsToAnotherMod(owner, find(owner, handle.getName(), handle.getDesc()), seen))
+                    if (argument instanceof Handle handle && handle.getOwner().equals(owner.name) && leadsToMod(owner, find(owner, handle.getName(), handle.getDesc()), isMods, seen))
                         return true;
                 }
             }
@@ -100,20 +140,28 @@ public final class GameMethod implements IExtension {
         return false;
     }
 
-    private static boolean leadsToAnotherMod(ClassNode owner, MethodNode called, Set<MethodNode> seen) {
+    private static boolean leadsToMod(ClassNode owner, MethodNode called, Predicate<String> isMods, Set<MethodNode> seen) {
         if (called == null)
             return false;
 
-        return isFromAnotherMod(called) || ((called.access & Opcodes.ACC_SYNTHETIC) != 0 && isChanged(owner, called, seen));
+        // What @WrapMethod wraps is moved into a method of its own.
+        boolean isPart = (called.access & Opcodes.ACC_SYNTHETIC) != 0 || called.name.contains("$mixinextras$wrapped$");
+        return isFrom(isMods, called) || (isPart && isChanged(owner, called, isMods, seen));
     }
 
-    private static boolean isFromAnotherMod(MethodNode method) {
+    private static boolean isFrom(Predicate<String> isMods, MethodNode method) {
         AnnotationNode merged = Annotations.getVisible(method, MixinMerged.class);
-        if (merged == null)
-            return false;
+        return merged != null && isMods.test(Annotations.getValue(merged, "mixin"));
+    }
 
-        String mixin = Annotations.getValue(merged, "mixin");
+    private static boolean isAnotherMods(String mixin) {
         return OWN_MIXINS.stream().noneMatch(mixin::startsWith);
+    }
+
+    private static boolean isFabricMods(ClassNode owner, String mixin) {
+        return isAnotherMods(mixin) && ClassInfo.forName(owner.name).getAppliedMixins().stream()
+            .filter(applied -> applied.getClassName().equals(mixin))
+            .noneMatch(applied -> FabricUtil.getCompatibility(applied.getConfig()) == RecompiledLocals.COMPATIBILITY);
     }
 
     @Override
