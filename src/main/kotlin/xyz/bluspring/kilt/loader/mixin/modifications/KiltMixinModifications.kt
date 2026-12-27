@@ -905,14 +905,12 @@ object KiltMixinModifications {
         modifier.mappedOwner = owner
 
         if (modifier is MethodBasedModifier) {
-            modifier.mappedMethods = modifier.methods.map {
-                (if (it.contains("(")) {
-                    val name = it.replaceAfter("(", "").removeSuffix("(")
-                    val descriptor = it.removePrefix(name)
-                    val mappedDesc = KiltRemapper.remapDescriptor(descriptor)
-
-                    "${KiltRemapper.mojMappedMethods[name]?.get(modifier.owner)?.firstOrNull { m -> m.second == mappedDesc }?.first ?: name}$mappedDesc"
-                } else KiltRemapper.mojMappedMethods[it]?.get(modifier.owner)?.firstOrNull()?.first ?: it)
+            // The converter gave the mods' mixins their names, so the same way leads to the same names here. A name alone means the method that the
+            // row also gives with its descriptor, if it does.
+            modifier.mappedMethods = modifier.methods.map { method ->
+                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") } ?: method
+                val mapped = MixinRemapper.remapTargetString(meant, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
+                if (meant == method) mapped else mapped.substringBefore("(")
             }
         }
 
