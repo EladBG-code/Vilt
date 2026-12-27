@@ -22,6 +22,6 @@ import net.minecraft.world.entity.EntityType;
 public abstract class EntityRendererRegistryImplMixin {
     @WrapMethod(method = "register")
     private static <T extends Entity> void kilt$waitForEntityType(Supplier<? extends EntityType<? extends T>> type, EntityRendererProvider<T> provider, Operation<Void> original) {
-        KiltArchitecturyApiCompat.whenRegistered(EntityRenderersEvent.RegisterRenderers.class, () -> original.call(type, provider), type);
+        KiltArchitecturyApiCompat.whenRegistered(EntityRenderersEvent.RegisterRenderers.class, () -> original.call(type, provider));
     }
 }

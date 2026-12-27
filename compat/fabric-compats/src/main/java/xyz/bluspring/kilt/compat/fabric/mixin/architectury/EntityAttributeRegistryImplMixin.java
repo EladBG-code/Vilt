@@ -22,6 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 public abstract class EntityAttributeRegistryImplMixin {
     @WrapMethod(method = "register")
     private static void kilt$waitForEntityType(Supplier<? extends EntityType<? extends LivingEntity>> type, Supplier<AttributeSupplier.Builder> attribute, Operation<Void> original) {
-        KiltArchitecturyApiCompat.whenRegistered(EntityAttributeCreationEvent.class, () -> original.call(type, attribute), type);
+        KiltArchitecturyApiCompat.whenRegistered(EntityAttributeCreationEvent.class, () -> original.call(type, attribute));
     }
 }
