@@ -51,6 +51,8 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
     @Shadow
     protected abstract void jumpInLiquid(TagKey<Fluid> fluidTag);
 
+    @Shadow @Nullable private LivingEntity target;
+
     @Unique @Nullable private MobSpawnType spawnType;
     @Unique private boolean spawnCancelled = false;
 
@@ -66,7 +68,7 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
             return event.getNewAboutToBeSetTarget();
         }
 
-        return null;
+        return this.target;
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
