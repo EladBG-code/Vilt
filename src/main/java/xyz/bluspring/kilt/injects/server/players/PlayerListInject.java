@@ -1,4 +1,5 @@
 // TRACKED HASH: 2bb3ae15b22cc5132705ea07857cbe14b92c3de6
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.players;
 
 import java.nio.file.Path;
@@ -90,10 +91,13 @@ public abstract class PlayerListInject {
         transition.set(event.getDimensionTransition());
     }
 
-    @ModifyExpressionValue(method = "respawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/portal/DimensionTransition;missingRespawnBlock()Z"))
+    @ModifyExpressionValue(method = "respawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/portal/DimensionTransition;missingRespawnBlock()Z", ordinal = 0))
     private boolean kilt$checkShouldCopyOriginalSpawn(boolean original, @Share("event") LocalRef<PlayerRespawnPositionEvent> eventLocalRef) {
-        if (eventLocalRef.get().kilt$hasCopyChanged())
-            return eventLocalRef.get().copyOriginalSpawnPosition();
+        var event = eventLocalRef.get();
+
+        // Kilt: The place to spawn is kept where the block is not missing, and the event speaks of keeping.
+        if (event.kilt$hasCopyChanged() || event.getDimensionTransition() != event.getOriginalDimensionTransition())
+            return !event.copyOriginalSpawnPosition();
 
         return original;
     }
