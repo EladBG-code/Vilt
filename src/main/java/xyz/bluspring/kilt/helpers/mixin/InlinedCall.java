@@ -151,8 +151,8 @@ final class InlinedCall {
                 code.add(new JumpInsnNode(Opcodes.GOTO, done));
                 continue;
             }
-            if (insn instanceof MethodInsnNode question && OpenHandler.isQuestion(question)) {
-                code.add(OpenHandler.answer(question));
+            if (OpenHandler.isQuestion(insn)) {
+                code.add(OpenHandler.answer(insn));
                 continue;
             }
             AbstractInsnNode copy = insn.clone(this.labels);
