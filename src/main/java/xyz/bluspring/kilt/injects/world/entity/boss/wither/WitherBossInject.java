@@ -1,16 +1,22 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.boss.wither;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.MobGriefing;
+import xyz.bluspring.kilt.util.KiltHelper;
 
 @Mixin(WitherBoss.class)
 public abstract class WitherBossInject extends Monster {
@@ -20,11 +26,16 @@ public abstract class WitherBossInject extends Monster {
 
     @ModifyExpressionValue(method = "customServerAiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkCanInvokeMobGriefing(boolean original) {
-        return original || EventHooks.canEntityGrief(this.level(), this);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(this.level(), this), this.level());
     }
 
     @ModifyExpressionValue(method = "customServerAiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/boss/wither/WitherBoss;canDestroy(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
     private boolean kilt$checkCanDestroy(boolean original, @Local BlockState state, @Local BlockPos pos) {
-        return original || (state.canEntityDestroy(this.level(), pos, this) && EventHooks.onEntityDestroyBlock(this, pos, state));
+        var canDestroy = original;
+        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "canEntityDestroy", BlockState.class, BlockGetter.class, BlockPos.class, Entity.class)) {
+            canDestroy = state.canEntityDestroy(this.level(), pos, this);
+        }
+
+        return canDestroy && EventHooks.onEntityDestroyBlock(this, pos, state);
     }
 }
