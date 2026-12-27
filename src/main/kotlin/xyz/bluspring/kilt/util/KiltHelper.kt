@@ -308,4 +308,10 @@ object KiltHelper {
 
         return Optional.of(this::class.java.module)
     }
+
+    // NeoForge has its mods in a module layer, and they look for their services in it. Here they are all on the class path.
+    @JvmStatic
+    fun loadServices(layer: ModuleLayer, service: Class<*>): ServiceLoader<*> {
+        return ServiceLoader.load(service, this::class.java.classLoader)
+    }
 }
