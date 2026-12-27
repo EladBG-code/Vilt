@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,9 +24,19 @@ public abstract class ForcedChunksSavedDataInject implements ForcedChunksSavedDa
         return original;
     }
 
-    @ModifyReturnValue(method = "save", at = @At("RETURN"))
+    // Porting Lib writes the chunks of Fabric mods under the same name. Whichever came last was all that was saved.
+    @ModifyReturnValue(method = "save", at = @At("RETURN"), order = 1050)
     private CompoundTag kilt$writeModForcedChunks(CompoundTag original) {
+        var ofFabricMods = original.getList("ModForced", Tag.TAG_COMPOUND);
+        original.remove("ModForced");
         ForcedChunkManager.writeModForcedChunks(original, this.blockForcedChunks, this.entityForcedChunks);
+
+        if (!ofFabricMods.isEmpty()) {
+            var all = original.getList("ModForced", Tag.TAG_COMPOUND);
+            all.addAll(ofFabricMods);
+            original.put("ModForced", all);
+        }
+
         return original;
     }
 
