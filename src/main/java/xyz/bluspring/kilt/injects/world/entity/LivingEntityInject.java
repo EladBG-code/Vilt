@@ -296,12 +296,8 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapWithCondition(method = "removeAllEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onEffectRemoved(Lnet/minecraft/world/effect/MobEffectInstance;)V"))
     private boolean kilt$callRemoveEffectEvent(LivingEntity instance, MobEffectInstance effectInstance, @Share("shouldRemove") LocalBooleanRef shouldCancel) {
-        if (EventHooks.onEffectRemoved(instance, effectInstance, null)) {
-            shouldCancel.set(true);
-            return false;
-        }
-
-        return true;
+        shouldCancel.set(EventHooks.onEffectRemoved(instance, effectInstance, null)); // for this effect alone, the next one is asked about again
+        return !shouldCancel.get();
     }
 
     @WrapWithCondition(method = "removeAllEffects", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;remove()V"))
@@ -311,7 +307,11 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapOperation(method = {"addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", "forceAddEffect"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canBeAffected(Lnet/minecraft/world/effect/MobEffectInstance;)Z"))
     private boolean kilt$tryCheckCanEffectBeApplied(LivingEntity instance, MobEffectInstance effectInstance, Operation<Boolean> original, @Local(argsOnly = true) Entity entity) {
-        return original.call(instance, effectInstance) || CommonHooks.canMobEffectBeApplied(instance, effectInstance, entity);
+        boolean byTheGame = original.call(instance, effectInstance);
+        boolean asked = CommonHooks.canMobEffectBeApplied(instance, effectInstance, entity);
+
+        // The event goes by canBeAffected as long as no mod decides. Then a Fabric mod that changed the question itself still counts.
+        return asked == instance.canBeAffected(effectInstance) ? byTheGame : asked;
     }
 
     @WrapOperation(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
