@@ -113,6 +113,7 @@
     "client.gui.components.ButtonBuilderAccessor",
     "client.gui.components.DebugScreenOverlayMixin",
     "client.gui.screens.inventory.AbstractContainerScreenAccessor",
+    "client.renderer.block.model.ItemOverridesAccessor",
     "client.renderer.item.ItemPropertiesAccessor",
     "client.sounds.ChannelAccessHandleMixin",
     "compat.fabric_api.CreativeModeInventoryScreenMixin",
