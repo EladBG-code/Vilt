@@ -20,6 +20,9 @@ import java.util.*
 
 // Remaps all mixins and their associated refmaps
 object MixinRemapper {
+    /** An argument of an `@At` that names a class: what `NEW` or `CONSTANT` looks for. */
+    private val CLASS_ARGUMENT = Regex("(class|classValue)=(.+)")
+
     private const val DEFINITION = "Lcom/llamalad7/mixinextras/expression/Definition;"
     private val targetClassNodeCache = Collections.synchronizedMap<String, ClassNode>(mutableMapOf())
 
@@ -195,26 +198,16 @@ object MixinRemapper {
                 }
             }
 
-            if (atValues.contains("args")) {
-                val argsList = atValues["args"]!!
-                val argPairs = when (argsList) {
-                    is Array<*> if argsList.isArrayOf<String>() -> {
-                        argsList.map { (it as String).split("=") }
-                    }
-
-                    is List<*> -> {
-                        argsList.map { (it as String).split("=") }.toMutableList()
-                    }
-
-                    else -> null
-                }?.associate { it.first() to it[1] }?.toMutableMap()
-
-                if (argPairs != null) {
-                    if (argPairs.contains("classValue")) {
-                        argPairs["classValue"] = tryRemapMixinRefmap(argPairs["classValue"]!!)
-                    }
-
-                    atValues["args"] = argPairs.map { "${it.key}=${it.value}" }
+            val args = when (val args = atValues["args"]) {
+                is Array<*> -> args.asList()
+                is List<*> -> args
+                else -> emptyList()
+            }
+            if (args.isNotEmpty()) {
+                atValues["args"] = args.map { arg ->
+                    val (key, value) = CLASS_ARGUMENT.matchEntire(arg as String)?.destructured ?: return@map arg
+                    // Mixin takes these as they are, and doesn't always look them up in the mod's refmap.
+                    "$key=${remapTargetString(value.replace('.', '/'), classTargets, remapper)}"
                 }
             }
 
