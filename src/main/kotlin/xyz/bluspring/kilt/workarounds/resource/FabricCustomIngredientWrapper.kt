@@ -21,7 +21,7 @@ import java.util.stream.Stream
 data class FabricCustomIngredientWrapper(val original: CustomIngredient) : ICustomIngredient {
     override fun test(stack: ItemStack): Boolean = this.original.test(stack)
     override fun getItems(): Stream<ItemStack> = this.original.matchingStacks.stream()
-    override fun isSimple(): Boolean = this.original.requiresTesting()
+    override fun isSimple(): Boolean = !this.original.requiresTesting()
 
     override fun getType(): IngredientType<*> = FabricIngredientTypes.of(this.original.serializer)
 
