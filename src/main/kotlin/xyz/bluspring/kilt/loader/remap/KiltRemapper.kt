@@ -581,6 +581,10 @@ object KiltRemapper {
                             }
                         }
 
+                        if (!KiltFlags.DISABLE_FIXERS) {
+                            KotlinNamesFixer.fixClass(originalNode, enhancedRemapper)
+                        }
+
                         originalNode.accept(EnhancedClassRemapper(remappedNode, enhancedRemapper, RenamingTransformer(enhancedRemapper, false)))
 
                         if (!KiltFlags.DISABLE_FIXERS) {
