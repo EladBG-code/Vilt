@@ -36,6 +36,7 @@ public class KiltMixinPlugin implements IMixinConfigPlugin {
 
         MixinExtrasBootstrap.init();
         LateInjectors.install();
+        MixinExtensionHelper.install();
         MixinConstraintsBootstrap.init(mixinPackage);
 
         ExtensionRegistrar.register(new KiltMixinModifier());
