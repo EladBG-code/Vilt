@@ -98,6 +98,7 @@
     "workarounds.method_remap_workaround.MutableDataComponentHolderMixin",
     "workarounds.method_remap_workaround.ServerCommonPacketListenerImplMixin",
     "workarounds.method_remap_workaround.ServerConfigurationPacketListenerMixin",
+    "workarounds.payload_codecs.NetworkRegistryMixin",
     "workarounds.registry_clear.MappedRegistryMixin",
     "workarounds.simple_ingredients.ICustomIngredientMixin",
     "workarounds.what_the_fuck.AdvancementTreeMixin",
