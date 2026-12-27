@@ -1,4 +1,5 @@
 // TRACKED HASH: 9e81b9914e73796e61fbdf90eb1c997d3da3bf81
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import com.google.common.collect.Sets;
@@ -17,6 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.resources.model.ModelBakeryInjection;
 import xyz.bluspring.kilt.mixin.ModelBakeryAccessor;
 
@@ -61,20 +63,32 @@ public abstract class ModelBakeryInject implements ModelBakeryInjection {
         public BakedModel bake(ResourceLocation loc, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
             var original = this.modelTextureGetter;
             this.modelTextureGetter = sprites;
-            var result = this.bake(loc, state);
-            this.modelTextureGetter = original;
+            try {
+                return this.bake(loc, state);
+            } finally {
+                this.modelTextureGetter = original;
+            }
+        }
 
-            return result;
+        @Forwarder
+        private BakedModel kilt$forwardBake(ResourceLocation location, ModelState transform) {
+            return this.bake(location, transform, this.modelTextureGetter);
         }
 
         @Override
         public @Nullable BakedModel bakeUncached(UnbakedModel model, ModelState state, Function<Material, TextureAtlasSprite> sprites) {
             var original = this.modelTextureGetter;
             this.modelTextureGetter = sprites;
-            var result = this.bakeUncached(model, state);
-            this.modelTextureGetter = original;
+            try {
+                return this.bakeUncached(model, state);
+            } finally {
+                this.modelTextureGetter = original;
+            }
+        }
 
-            return result;
+        @Forwarder
+        private BakedModel kilt$forwardBakeUncached(UnbakedModel unbakedModel, ModelState modelState) {
+            return this.bakeUncached(unbakedModel, modelState, this.modelTextureGetter);
         }
     }
 }

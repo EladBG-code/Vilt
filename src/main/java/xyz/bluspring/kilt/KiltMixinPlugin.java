@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt;
 
 import com.bawnorton.mixinsquared.MixinSquaredBootstrap;
@@ -16,6 +17,8 @@ import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import xyz.bluspring.kilt.helpers.mixin.GameMethod;
+import xyz.bluspring.kilt.helpers.mixin.LateInjectors;
 import xyz.bluspring.kilt.helpers.mixin.MixinExtensionHelper;
 import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader;
 import xyz.bluspring.kilt.loader.mixin.modifications.KiltMixinModifier;
@@ -32,9 +35,11 @@ public class KiltMixinPlugin implements IMixinConfigPlugin {
         this.mixinPackage = mixinPackage;
 
         MixinExtrasBootstrap.init();
+        LateInjectors.install();
         MixinConstraintsBootstrap.init(mixinPackage);
 
         ExtensionRegistrar.register(new KiltMixinModifier());
+        ExtensionRegistrar.register(new GameMethod());
 
         // Initialize MixinSquared for Forge mods
         MixinSquaredBootstrap.init();

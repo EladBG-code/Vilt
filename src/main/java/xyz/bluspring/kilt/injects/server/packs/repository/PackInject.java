@@ -1,4 +1,5 @@
 // TRACKED HASH: 3c15b31dfec44b9332f86e2c6d5babfb7b181f59
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.packs.repository;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.server.packs.OverlayMetadataSectionInjection;
 import xyz.bluspring.kilt.injections.server.packs.repository.PackInjection;
 import xyz.bluspring.kilt.injections.server.packs.repository.PackMetadataInjection;
@@ -82,8 +84,17 @@ public abstract class PackInject implements PackInjection {
         this.children = List.copyOf(flattenedChildren);
     }
 
+    @Unique
+    private void kilt$this(PackLocationInfo location, Pack.ResourcesSupplier resources, Pack.Metadata metadata, PackSelectionConfig selectionConfig, List<Pack> children) {}
+
+    @Forwarder
+    private void kilt$forwardConstructor(PackLocationInfo location, Pack.ResourcesSupplier resources, Pack.Metadata metadata, PackSelectionConfig selectionConfig) {
+        this.kilt$this(location, resources, metadata, selectionConfig, List.of());
+    }
+
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$setHidden(PackLocationInfo location, Pack.ResourcesSupplier resources, Pack.Metadata metadata, PackSelectionConfig selectionConfig, CallbackInfo ci) {
+        this.children = List.of();
         this.hidden = metadata.hidden();
     }
 

@@ -7,6 +7,7 @@ import xyz.bluspring.kilt.loader.remap.KiltEnhancedRemapper
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.loader.remap.fixers.EnvironmentRemapper
 import xyz.bluspring.kilt.loader.remap.fixers.LambdaBodies
+import xyz.bluspring.kilt.loader.remap.fixers.WorkaroundFixer
 import xyz.bluspring.kilt.util.KiltHelper
 import xyz.bluspring.seam.util.MixinTypes
 
@@ -53,6 +54,12 @@ object MixinShadowRemapper {
 
             // Second pass, try to remap with original names
             remapped = remapper.mapMethodName(KiltRemapper.unmapClass(className), method.name, KiltRemapper.remapDescriptor(method.desc, reverse = true))
+
+            if (remapped != method.name)
+                break
+
+            // Third pass, the few methods of NeoForge that Vilt has under a name of its own
+            remapped = WorkaroundFixer.remapMethod(className, method.name, method.desc)
 
             if (remapped != method.name)
                 break

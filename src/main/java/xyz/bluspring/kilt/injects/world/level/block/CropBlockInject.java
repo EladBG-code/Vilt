@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -14,7 +15,9 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.level.block.CropBlockInjection;
 
 import net.minecraft.core.BlockPos;
@@ -25,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CropBlock;
@@ -41,6 +45,24 @@ public abstract class CropBlockInject extends BushBlock implements CropBlockInje
 
     protected CropBlockInject(Properties properties) {
         super(properties);
+    }
+
+    @WrapOperation(method = "mayPlaceOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean kilt$allowFarmlandOfMods(BlockState instance, Block block, Operation<Boolean> original) {
+        return original.call(instance, block) || instance.getBlock() instanceof FarmBlock;
+    }
+
+    @Inject(method = "canSurvive", at = @At("HEAD"), cancellable = true)
+    private void kilt$askSoilFirst(BlockState state, LevelReader level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        var soilDecision = level.getBlockState(pos.below()).canSustainPlant(level, pos.below(), Direction.UP, state);
+
+        if (!soilDecision.isDefault())
+            cir.setReturnValue(soilDecision.isTrue());
+    }
+
+    @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CropBlock;getGrowthSpeed(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
+    private float kilt$useNeoForgeGrowthSpeed(Block block, BlockGetter level, BlockPos pos, Operation<Float> original, @Local(argsOnly = true) BlockState state) {
+        return state.is(block) ? getGrowthSpeed(state, level, pos) : original.call(block, level, pos);
     }
 
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
@@ -67,10 +89,25 @@ public abstract class CropBlockInject extends BushBlock implements CropBlockInje
 
     @CreateStatic
     private static float getGrowthSpeed(BlockState state, BlockGetter level, BlockPos pos) {
-        kilt$currentState.set(state);
-        float value = getGrowthSpeed(state.getBlock(), level, pos);
-        kilt$currentState.remove();
-        return value;
+        try {
+            kilt$currentState.set(state);
+            return getGrowthSpeed(state.getBlock(), level, pos);
+        } finally {
+            kilt$currentState.remove();
+        }
+    }
+
+    @Forwarder(first = true)
+    private static float kilt$forwardGrowthSpeed(Block block, BlockGetter level, BlockPos pos) {
+        return getGrowthSpeed(kilt$getState(block, level, pos), level, pos);
+    }
+
+    @Unique
+    private static BlockState kilt$getState(Block block, BlockGetter level, BlockPos pos) {
+        BlockState state = kilt$currentState.get();
+        if (state == null)
+            state = level.getBlockState(pos);
+        return state.is(block) ? state : block.defaultBlockState();
     }
 
     @WrapOperation(method = "getGrowthSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z", ordinal = 0))

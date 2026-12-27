@@ -1,15 +1,18 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.fabric.mixin.architectury;
 
+import java.util.function.Supplier;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
+import dev.architectury.registry.registries.RegistrySupplier;
 import dev.architectury.registry.registries.fabric.RegistrarManagerImpl;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
 import xyz.bluspring.kilt.compat.fabric.architectury.KiltArchitecturyApiCompat;
-import xyz.bluspring.kilt.loader.KiltLoader;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -18,18 +21,23 @@ import net.minecraft.resources.ResourceLocation;
 @Pseudo
 @Mixin(RegistrarManagerImpl.RegistrarImpl.class)
 public abstract class RegistrarManagerImplMixin<T> {
+    @Shadow @Final
+    private String modId;
     @Shadow
     private Registry<T> delegate;
 
-    @WrapOperation(method = "register", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Registry;register(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;Ljava/lang/Object;)Ljava/lang/Object;"))
-    private T kilt$delayRegisterIfNeeded(Registry<T> registry, ResourceLocation name, T value, Operation<T> original) {
-        // Defer to Kilt for registration, because deferred registry sucks.
-        if (KiltLoader.Companion.getInstance().hasMod(name.getNamespace())) {
-            KiltArchitecturyApiCompat.delayForRegisterEvent(delegate, () -> original.call(registry, name, value));
-            return value;
+    @Shadow
+    public abstract RegistrySupplier<T> delegate(ResourceLocation id);
+
+    // On NeoForge, Architectury makes and registers the things of a mod when the event of their registry reaches that mod.
+    @WrapMethod(method = "register")
+    @SuppressWarnings("unchecked")
+    private <E extends T> RegistrySupplier<E> kilt$delayRegisterIfNeeded(ResourceLocation id, Supplier<E> supplier, Operation<RegistrySupplier<E>> original) {
+        if (KiltArchitecturyApiCompat.delayForRegisterEvent(this.modId, this.delegate.key(), () -> original.call(id, supplier))) {
+            return (RegistrySupplier<E>) this.delegate(id);
         }
 
-        return original.call(registry, name, value);
+        return original.call(id, supplier);
     }
 
 //    @Shadow private Registry<T> delegate;

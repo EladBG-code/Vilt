@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item.crafting;
 
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
@@ -8,7 +9,9 @@ import xyz.bluspring.kilt.injections.world.item.crafting.ShapedRecipePatternInje
 
 @Mixin(ShapedRecipePattern.class)
 public class ShapedRecipePatternInject implements ShapedRecipePatternInjection {
+    @CreateStatic
     private static int maxWidth = 3;
+    @CreateStatic
     private static int maxHeight = 3;
 
     @CreateStatic
