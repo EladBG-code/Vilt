@@ -1,4 +1,5 @@
 // TRACKED HASH: 853e9e4639ba453c25a048d0905ec758c41a51dd
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.level;
 
 import java.util.Collection;
@@ -18,7 +19,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.LevelAttachmentsSavedData;
@@ -63,6 +63,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
@@ -91,7 +92,8 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
     @Shadow @Final private ServerLevelData serverLevelData;
     @Shadow @Final private MinecraftServer server;
 
-    @Unique final Int2ObjectMap<PartEntity<?>> kilt$entityParts = new Int2ObjectOpenHashMap<>();
+    // In NeoForge this holds the parts of every multipart entity, not only the dragon's. Attacks look parts up here.
+    @Shadow @Final Int2ObjectMap<EnderDragonPart> dragonParts;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$addInitCapabilities(MinecraftServer server, Executor dispatcher, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey dimension, LevelStem levelStem, ChunkProgressListener progressListener, boolean isDebug, long biomeZoomSeed, List customSpawners, boolean tickTime, RandomSequences randomSequences, CallbackInfo ci) {
@@ -240,13 +242,14 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Int2ObjectMap<PartEntity<?>> kilt$getEntityParts() {
-        return this.kilt$entityParts;
+        return (Int2ObjectMap<PartEntity<?>>) (Int2ObjectMap<?>) this.dragonParts;
     }
 
     @Override
     public Collection<PartEntity<?>> kilt$getPartEntities() {
-        return this.kilt$entityParts.values();
+        return this.kilt$getEntityParts().values();
     }
 
     @Override

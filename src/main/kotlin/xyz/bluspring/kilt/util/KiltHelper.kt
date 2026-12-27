@@ -8,10 +8,16 @@ import net.neoforged.fml.ModLoadingContext
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.Type
 import xyz.bluspring.kilt.Kilt
+import xyz.bluspring.kilt.helpers.mixin.ChangedMethods
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
 import java.io.File
+import java.lang.invoke.MethodHandleInfo
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.MethodType
+import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.nio.file.Path
 import java.util.*
@@ -39,22 +45,79 @@ object KiltHelper {
         return true
     }
 
-    fun hasMethodOverride(topClass: Class<*>, superClass: Class<*>, methodName: String, vararg methodArgs: Class<*>): Boolean {
-        val overrideData = OverrideData(superClass, methodName, methodArgs)
-        return this.cachedClassValues.computeIfAbsent(overrideData) {
+    /**
+     * Looks through the public methods first, then through the protected ones, which [Class.getMethods] does not have:
+     * a mod may well leave its override of a protected method protected.
+     */
+    private fun findOverridable(type: Class<*>, data: OverrideData): Method? {
+        if (data.returnType == null) {
+            try {
+                return type.getMethod(data.methodName, *data.methodArgs)
+            } catch (_: NoSuchMethodException) {
+            }
+        } else {
+            type.methods.firstOrNull { data.matches(it) }?.let { return it }
+        }
+
+        return generateSequence(type) { it.superclass }
+            .flatMap { it.declaredMethods.asSequence() }
+            .firstOrNull { Modifier.isProtected(it.modifiers) && !it.isBridge && data.matches(it) }
+    }
+
+    /**
+     * Java lists no methods at all of a class when one of them names a class that is not there. On a server that is
+     * every block, item or entity with a method that takes or gives something of the client. This finds the one method
+     * without looking at the others.
+     *
+     * It is looked up as if for a call with `super`. For a normal one Java says that a method the class only gets from an
+     * interface is the class's own.
+     */
+    private fun findOverridableAlone(type: Class<*>, data: OverrideData): MethodHandleInfo? {
+        val returnType = data.returnType ?: findOverridable(data.superClass, data)?.returnType ?: return null
+        val lookup = MethodHandles.privateLookupIn(type, MethodHandles.lookup())
+
+        return try {
+            lookup.revealDirect(lookup.findSpecial(type, data.methodName, MethodType.methodType(returnType, data.methodArgs), type))
+        } catch (_: NoSuchMethodException) {
+            null
+        }
+    }
+
+    /**
+     * The answer to a question about a method that does not exist is always "no", and the mod's own method is then
+     * never called, without a word about it. So say it, once for each question.
+     */
+    private fun warnIfUnknown(data: OverrideData) {
+        try {
+            if (findOverridable(data.superClass, data) == null) {
+                Kilt.logger.warn("Vilt looks for overrides of a method that does not exist: ${data.superClass.name}.${data.methodName}(${data.methodArgs.joinToString { it.name }})")
+            }
+        } catch (_: Throwable) {
+            // One of the signatures has a class that only the other side has, which says nothing about this method.
+        }
+    }
+
+    private fun hasOverride(topClass: Class<*>, data: OverrideData): Boolean {
+        return this.cachedClassValues.computeIfAbsent(data) {
+            warnIfUnknown(data)
+
             object : ClassValue<Boolean>() {
                 override fun computeValue(type: Class<*>): Boolean {
                     try {
-                        val method = type.getMethod(methodName, *methodArgs)
+                        val (declaringClass, modifiers, descriptor) = try {
+                            findOverridable(type, data)?.let { Triple(it.declaringClass, it.modifiers, Type.getMethodDescriptor(it)) }
+                        } catch (_: Throwable) {
+                            findOverridableAlone(type, data)?.let { Triple(it.declaringClass, it.modifiers, it.methodType.toMethodDescriptorString()) }
+                        } ?: return false
 
                         // If the method is declared in the superClass itself (e.g., default interface method),
-                        // it's not an override - return false
-                        if (method.declaringClass == superClass) {
-                            return false
+                        // it's not an override, but the mixin of a mod may have changed it there.
+                        if (declaringClass == data.superClass) {
+                            return ChangedMethods.contains(declaringClass, data.methodName, descriptor)
                         }
 
                         // If a Fabric mod has this method signature but is private, it could cause a game crash.
-                        return !Modifier.isPrivate(method.modifiers)
+                        return !Modifier.isPrivate(modifiers)
                     } catch (_: Throwable) {
                         return false
                     }
@@ -63,33 +126,12 @@ object KiltHelper {
         }.get(topClass)
     }
 
+    fun hasMethodOverride(topClass: Class<*>, superClass: Class<*>, methodName: String, vararg methodArgs: Class<*>): Boolean {
+        return hasOverride(topClass, OverrideData(superClass, methodName, methodArgs))
+    }
+
     fun hasMethodOverrideWithReturnType(topClass: Class<*>, superClass: Class<*>, methodName: String, returnType: Class<*>, vararg methodArgs: Class<*>): Boolean {
-        val overrideData = OverrideData(superClass, methodName, methodArgs, returnType)
-        return this.cachedClassValues.computeIfAbsent(overrideData) {
-            object : ClassValue<Boolean>() {
-                override fun computeValue(type: Class<*>): Boolean {
-                    try {
-                        val methods = type.methods.filter { it.name == methodName && it.parameterTypes.contentEquals(methodArgs) && it.returnType == returnType }
-
-                        if (methods.isEmpty())
-                            return false
-
-                        val method = methods.first()
-
-                        // If the method is declared in the superClass itself (e.g., default interface method),
-                        // it's not an override - return false
-                        if (method.declaringClass == superClass) {
-                            return false
-                        }
-
-                        // If a Fabric mod has this method signature but is private, it could cause a game crash.
-                        return !Modifier.isPrivate(method.modifiers)
-                    } catch (_: Throwable) {
-                        return false
-                    }
-                }
-            }
-        }.get(topClass)
+        return hasOverride(topClass, OverrideData(superClass, methodName, methodArgs, returnType))
     }
 
     fun getForgeClassNodes(): List<ClassNode> {
@@ -207,6 +249,7 @@ object KiltHelper {
             if (superClass != other.superClass) return false
             if (methodName != other.methodName) return false
             if (!methodArgs.contentEquals(other.methodArgs)) return false
+            if (returnType != other.returnType) return false
 
             return true
         }
@@ -215,7 +258,12 @@ object KiltHelper {
             var result = superClass.hashCode()
             result = 31 * result + methodName.hashCode()
             result = 31 * result + methodArgs.contentHashCode()
+            result = 31 * result + returnType.hashCode()
             return result
+        }
+
+        fun matches(method: Method): Boolean {
+            return method.name == methodName && method.parameterTypes.contentEquals(methodArgs) && (returnType == null || method.returnType == returnType)
         }
     }
 
@@ -265,5 +313,17 @@ object KiltHelper {
             return module
 
         return Optional.of(this::class.java.module)
+    }
+
+    // NeoForge has its mods in a module layer, and they look for their services in it. Here they are all on the class path.
+    @JvmStatic
+    fun loadServices(layer: ModuleLayer, service: Class<*>): ServiceLoader<*> {
+        return ServiceLoader.load(service, this::class.java.classLoader)
+    }
+
+    // NeoForge has a class loader of its own, and mods ask for it to know if they run in the game or in a test of theirs.
+    @JvmStatic
+    fun isGameClassLoader(loader: Any?): Boolean {
+        return loader === this::class.java.classLoader
     }
 }

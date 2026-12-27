@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers
 
 import com.google.common.collect.HashMultimap
@@ -13,6 +14,14 @@ object WorkaroundFixer : GenericClassFixer {
     private val insnConflictRemapProviders = ServiceLoader.load(InsnConflictRemapProvider::class.java).toList()
 
     private val mappingResolver = FabricLoader.getInstance().mappingResolver
+
+    /** The name a method has in Vilt, if it can't have the one from NeoForge because another mod's method has it. */
+    fun remapMethod(owner: String, name: String, descriptor: String): String {
+        return insnConflictRemapProviders
+            .map { it.remapMethod(owner, name, descriptor) }
+            .firstOrNull { it != name }
+            ?: name
+    }
 
     private val customSlotMapped = KiltRemapper.remapClass("net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen\$CustomCreativeSlot")
 

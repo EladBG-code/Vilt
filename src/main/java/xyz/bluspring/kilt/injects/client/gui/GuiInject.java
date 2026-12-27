@@ -316,7 +316,7 @@ public abstract class GuiInject implements GuiInjection {
     public void renderSelectedItemName(GuiGraphics graphics, int yShift) {
         this.kilt$yShift = yShift;
         this.renderSelectedItemName(graphics);
-        this.kilt$yShift = 0;
+        this.kilt$yShift = Integer.MIN_VALUE;
     }
 
     @WrapOperation(method = "renderSelectedItemName", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;", ordinal = 0))

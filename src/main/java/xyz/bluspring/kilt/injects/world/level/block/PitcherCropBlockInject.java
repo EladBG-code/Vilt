@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block;
 
 import com.llamalad7.mixinextras.expression.Expression;
@@ -8,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import xyz.bluspring.kilt.injections.world.level.block.CropBlockInjection;
+import xyz.bluspring.kilt.mixin.world.level.block.CropBlockAccessor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,11 +45,6 @@ public abstract class PitcherCropBlockInject extends DoublePlantBlock {
 
     @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CropBlock;getGrowthSpeed(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
     private float kilt$addStateToSpeedHandling(Block block, BlockGetter level, BlockPos pos, Operation<Float> original, @Local(argsOnly = true) BlockState state) {
-        try {
-            CropBlockInjection.kilt$currentState.set(state);
-            return original.call(block, level, pos);
-        } finally {
-            CropBlockInjection.kilt$currentState.remove();
-        }
+        return state.is(block) ? CropBlockAccessor.kilt$getGrowthSpeed(state, level, pos) : original.call(block, level, pos);
     }
 }

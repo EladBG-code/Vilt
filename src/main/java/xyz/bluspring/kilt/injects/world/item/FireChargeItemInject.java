@@ -1,8 +1,11 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
@@ -10,6 +13,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 @Mixin(FireChargeItem.class)
 public abstract class FireChargeItemInject extends Item {
@@ -43,18 +48,19 @@ public abstract class FireChargeItemInject extends Item {
         return original && stateRef.get() == null;
     }
 
-    @Definition(id = "blockState", local = @Local(type = BlockState.class))
-    @Definition(id = "setValue", method = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;")
-    @Definition(id = "LIT", field = "Lnet/minecraft/world/level/block/state/properties/BlockStateProperties;LIT:Lnet/minecraft/world/level/block/state/properties/BooleanProperty;")
-    @Definition(id = "BlockState", type = BlockState.class)
-    @Expression("(BlockState) blockState.setValue(LIT, true)")
-    @ModifyExpressionValue(method = "useOn", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private BlockState kilt$tryUseCustomState(BlockState original, @Local BlockState state, @Share("blockstate2") LocalRef<BlockState> stateRef) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getToolModifiedState", UseOnContext.class, ItemAbility.class, boolean.class)) {
+    @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;"))
+    private Object kilt$tryUseCustomState(BlockState instance, Property<?> property, Comparable<?> value, Operation<Object> original, @Share("blockstate2") LocalRef<BlockState> stateRef) {
+        // Kilt: The block of a mod may turn into another block, one that has no "lit" to set.
+        if (kilt$lightsInItsOwnWay(instance) && stateRef.get() != null) {
             return stateRef.get();
         }
 
-        return original;
+        return original.call(instance, property, value);
+    }
+
+    @Unique
+    private static boolean kilt$lightsInItsOwnWay(BlockState state) {
+        return KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getToolModifiedState", BlockState.class, UseOnContext.class, ItemAbility.class, boolean.class);
     }
 
     @Override

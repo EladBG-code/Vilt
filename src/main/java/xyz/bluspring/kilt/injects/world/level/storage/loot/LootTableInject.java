@@ -1,15 +1,17 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.level.storage.loot;
 
 import com.google.common.collect.Lists;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.fabricators_of_create.porting_lib.loot.extensions.LootTableExtensions;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -25,11 +27,22 @@ import xyz.bluspring.kilt.injections.world.level.storage.loot.LootTableInjection
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 @Mixin(LootTable.class)
 public abstract class LootTableInject implements LootTableInjection, LootTableExtensions {
     @Shadow @Final @Mutable
     private List<LootPool> pools;
+    @Shadow @Final
+    private Optional<ResourceLocation> randomSequence;
+
+    @Shadow
+    public static Consumer<ItemStack> createStackSplitter(ServerLevel level, Consumer<ItemStack> output) {
+        throw new AssertionError();
+    }
+
+    @Shadow public abstract void getRandomItems(LootContext context, Consumer<ItemStack> output);
+
     @Unique private boolean isFrozen = false;
 
     @Inject(method = "<init>", at = @At("TAIL"))
@@ -37,9 +50,22 @@ public abstract class LootTableInject implements LootTableInjection, LootTableEx
         this.pools = Lists.newArrayList(this.pools);
     }
 
-    @ModifyReturnValue(method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;", at = @At("RETURN"))
-    private ObjectArrayList<ItemStack> kilt$modifyLootTable(ObjectArrayList<ItemStack> original, @Local(argsOnly = true) LootContext context) {
-        return CommonHooks.modifyLoot(this.getLootTableId(), original, context);
+    // Mods can change what a table gives on every way that doesn't call itself raw. Mobs hand each item to a consumer, and the ways that
+    // make a list go through the one with the context here.
+    @WrapOperation(method = {
+        "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;JLjava/util/function/Consumer;)V",
+        "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V"
+    }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItemsRaw(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V"))
+    private void kilt$modifyLoot(LootTable instance, LootContext context, Consumer<ItemStack> splitOutput, Operation<Void> original, @Local(argsOnly = true) Consumer<ItemStack> output) {
+        var items = new ObjectArrayList<ItemStack>();
+        original.call(instance, context, createStackSplitter(context.getLevel(), items::add));
+        CommonHooks.modifyLoot(this.getLootTableId(), items, context).forEach(output);
+    }
+
+    // The raw one makes the context by itself, and the changes need it.
+    @WrapOperation(method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItemsRaw(Lnet/minecraft/world/level/storage/loot/LootParams;Ljava/util/function/Consumer;)V"))
+    private void kilt$modifyLootOfParams(LootTable instance, LootParams params, Consumer<ItemStack> splitOutput, Operation<Void> original, @Local(argsOnly = true) Consumer<ItemStack> output) {
+        this.getRandomItems(new LootContext.Builder(params).create(this.randomSequence), output);
     }
 
     @Override

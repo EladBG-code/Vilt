@@ -1,12 +1,14 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import com.google.common.base.Preconditions;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import xyz.bluspring.kilt.client.KiltClient;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.injections.client.renderer.ItemBlockRenderTypesInjection;
@@ -27,6 +29,7 @@ public abstract class ItemBlockRenderTypesInject implements ItemBlockRenderTypes
     @CreateStatic private static final ChunkRenderTypeSet SOLID = ItemBlockRenderTypesInjection.SOLID;
 
     @CreateStatic private static final Map<Block, ChunkRenderTypeSet> BLOCK_RENDER_TYPES = ItemBlockRenderTypesInjection.BLOCK_RENDER_TYPES;
+    @Unique private static final Map<RenderType, ChunkRenderTypeSet> kilt$SINGLE_LAYERS = new ConcurrentHashMap<>();
 
     @CreateStatic
     private static ChunkRenderTypeSet getRenderLayers(BlockState state) {
@@ -34,35 +37,47 @@ public abstract class ItemBlockRenderTypesInject implements ItemBlockRenderTypes
             return ItemBlockRenderTypesAccessor.isRenderCutout() ? CUTOUT_MIPPED : SOLID;
         }
 
-        // Kilt: Handle Fabric mods' render types
-        if (!BLOCK_RENDER_TYPES.containsKey(state.getBlock())) {
-            BLOCK_RENDER_TYPES.put(state.getBlock(), ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state)));
-        }
+        var layers = BLOCK_RENDER_TYPES.get(state.getBlock());
+        if (layers != null)
+            return layers;
 
-        return BLOCK_RENDER_TYPES.get(state.getBlock());
+        // Kilt: Handle Fabric mods' render types
+        return kilt$SINGLE_LAYERS.computeIfAbsent(ItemBlockRenderTypes.getChunkRenderType(state), type -> ChunkRenderTypeSet.of(type));
     }
 
     @CreateStatic
     private static void setRenderLayer(Block block, RenderType type) {
+        kilt$checkIsChunkLayer(type);
         setRenderLayer(block, ChunkRenderTypeSet.of(type));
     }
 
     @CreateStatic
     private static synchronized void setRenderLayer(Block block, Predicate<RenderType> predicate) {
-        setRenderLayer(block, ChunkRenderTypeSet.of(RenderType.chunkBufferLayers().stream().filter(predicate).collect(Collectors.toList())));
+        setRenderLayer(block, createSetFromPredicate(predicate));
     }
 
     @CreateStatic
     private static synchronized void setRenderLayer(Block block, ChunkRenderTypeSet layers) {
         checkClientLoading();
-        BlockRenderLayerMap.INSTANCE.putBlock(block, layers.asList().get(0));
+        if (!layers.isEmpty())
+            BlockRenderLayerMap.INSTANCE.putBlock(block, layers.asList().getFirst());
         BLOCK_RENDER_TYPES.put(block, layers);
     }
 
     @CreateStatic
     private static synchronized void setRenderLayer(Fluid fluid, RenderType type) {
+        kilt$checkIsChunkLayer(type);
         checkClientLoading();
         BlockRenderLayerMap.INSTANCE.putFluid(fluid, type);
+    }
+
+    private static ChunkRenderTypeSet createSetFromPredicate(Predicate<RenderType> predicate) {
+        return ChunkRenderTypeSet.of(RenderType.chunkBufferLayers().stream().filter(predicate).toArray(RenderType[]::new));
+    }
+
+    @Unique
+    private static void kilt$checkIsChunkLayer(RenderType type) {
+        Preconditions.checkArgument(type.getChunkLayerId() >= 0, "The argument must be a valid chunk render type returned by RenderType#chunkBufferLayers().");
     }
 
     private static void checkClientLoading() {

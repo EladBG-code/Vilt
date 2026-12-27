@@ -1,13 +1,13 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.client.renderer;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import xyz.bluspring.kilt.helpers.FabricImplemented;
-import xyz.bluspring.kilt.util.DefaultedHashMap;
 
-import net.minecraft.Util;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.block.Block;
@@ -18,12 +18,8 @@ import net.minecraft.world.level.material.Fluid;
 public interface ItemBlockRenderTypesInjection {
     ChunkRenderTypeSet CUTOUT_MIPPED = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
     ChunkRenderTypeSet SOLID = ChunkRenderTypeSet.of(RenderType.solid());
-    Map<Block, ChunkRenderTypeSet> BLOCK_RENDER_TYPES = Util.make(new DefaultedHashMap<>(ItemBlockRenderTypes.TYPE_BY_BLOCK.size(), .5F), (it) -> {
-        it.setDefaultValue(SOLID);
-        ItemBlockRenderTypes.TYPE_BY_BLOCK.forEach((key, value) -> {
-                it.put(key, ChunkRenderTypeSet.of(value));
-        });
-    });
+    /** What NeoForge mods set. Every other block has the one layer that the game or a Fabric mod gave it. */
+    Map<Block, ChunkRenderTypeSet> BLOCK_RENDER_TYPES = new ConcurrentHashMap<>();
 
     static ChunkRenderTypeSet getRenderLayers(BlockState state) {
         throw new AssertionError();

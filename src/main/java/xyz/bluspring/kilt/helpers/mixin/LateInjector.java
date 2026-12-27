@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes.InjectionNode;
 import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
 import org.spongepowered.asm.mixin.injection.struct.Target;
+import org.spongepowered.asm.mixin.refmap.IReferenceMapper;
 import org.spongepowered.asm.mixin.throwables.MixinError;
 import org.spongepowered.asm.mixin.transformer.MixinTargetContext;
 import org.spongepowered.asm.util.Annotations;
@@ -42,6 +43,9 @@ final class LateInjector {
     @Nullable Throwable problem;
     boolean isApplied;
 
+    /** The methods it wants to change, also when something is wrong with a place in them. */
+    private List<Target> targets = List.of();
+
     /** The methods that MixinExtras added to the class for {@link #info}. */
     private List<MethodNode> addedMethods = List.of();
 
@@ -60,8 +64,10 @@ final class LateInjector {
         int count = methods.size();
         try {
             InjectionInfo info = InjectionInfo.parse(this.mixin, this.handler);
-            if (info != null && info.isValid())
+            if (info != null && info.isValid()) {
+                this.targets = CompatibilityHelper.getTargets(info);
                 info.prepare();
+            }
             this.info = info;
         } catch (RuntimeException | MixinError e) {
             this.problem = e;
@@ -73,6 +79,7 @@ final class LateInjector {
     void takeBack() {
         this.info = null;
         this.problem = null;
+        this.targets = List.of();
         this.mixin.getTargetClassNode().methods.removeAll(this.addedMethods);
         this.addedMethods = List.of();
         this.handler.desc = this.desc;
@@ -86,9 +93,15 @@ final class LateInjector {
             this.handler.visibleAnnotations.remove(this.info.getAnnotationNode());
     }
 
+    /** Leaves the handler as a plain method for now, or for good. */
+    void putAside() {
+        this.takeBack();
+        this.finish();
+    }
+
     /** The methods it wants to change. */
     List<Target> targets() {
-        return this.info == null || !this.info.isValid() ? List.of() : CompatibilityHelper.getTargets(this.info);
+        return this.targets;
     }
 
     /** The places it found, by method. */
@@ -97,10 +110,11 @@ final class LateInjector {
     }
 
     int found() {
-        int found = 0;
-        for (List<InjectionNode> places : this.places().values())
-            found += places.size();
-        return found;
+        return this.info == null ? 0 : countPlaces(this.info);
+    }
+
+    static int countPlaces(InjectionInfo info) {
+        return info.isValid() ? MixinInternals.getTargets(info).values().stream().mapToInt(List::size).sum() : 0;
     }
 
     /** How many places it must find. Mixin stops the game when there are less. */
@@ -128,12 +142,24 @@ final class LateInjector {
         return annotation;
     }
 
+    /** Whether it names a method it wants to change without its parameters, so that it gets the first of that name. */
+    boolean givesOnlyName(String name) {
+        List<String> methods = Annotations.getValue(this.injectorAnnotation(), "method", true);
+        IReferenceMapper names = this.mixin.getReferenceMapper();
+        return methods.stream().map(method -> names.remap(this.mixin.getClassRef(), method)).anyMatch(method -> method.equals(name) || method.endsWith(';' + name));
+    }
+
     /** The place of this kind of injector in the order in which MixinExtras applies its own ones, after all others. */
     int lateness() {
         InjectionInfo info = this.info;
         while (info instanceof WrapperInjectionInfo wrapper)
             info = wrapper.getDelegate();
         return info instanceof LateApplyingInjectorInfo late ? LATE_TYPES.indexOf(late.getLateInjectionType()) + 1 : 0;
+    }
+
+    /** Whether MixinExtras applies it only after all others. */
+    boolean isLate() {
+        return this.lateness() > 0;
     }
 
     @Override

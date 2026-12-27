@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.data;
 
 import net.minecraft.data.DataGenerator;
@@ -18,6 +19,12 @@ public interface DataGeneratorInjection {
     }
     default PackOutput getPackOutput(String path) {
         throw new IllegalStateException();
+    }
+    default DataGenerator.PackGenerator getBuiltinDatapack(boolean run, String namespace, String path) {
+        throw KiltHelper.createMixinException(DataGeneratorInjection.class, "getBuiltinDatapack");
+    }
+    default DataGenerator.PackGenerator getPackGenerator(boolean run, String providerPrefix, String path) {
+        throw KiltHelper.createMixinException(DataGeneratorInjection.class, "getPackGenerator");
     }
     default <T extends DataProvider> T addProvider(boolean run, DataProvider.Factory<T> factory) {
         throw new IllegalStateException();

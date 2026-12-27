@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -20,6 +21,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.world.entity.MobInjection;
 import xyz.bluspring.kilt.injections.world.item.enchantment.EnchantmentHelperInjection;
 import xyz.bluspring.kilt.workarounds.KiltFluidTags;
@@ -49,6 +53,8 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
     @Shadow
     protected abstract void jumpInLiquid(TagKey<Fluid> fluidTag);
 
+    @Shadow @Nullable private LivingEntity target;
+
     @Unique @Nullable private MobSpawnType spawnType;
     @Unique private boolean spawnCancelled = false;
 
@@ -64,7 +70,7 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
             return event.getNewAboutToBeSetTarget();
         }
 
-        return null;
+        return this.target;
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
@@ -102,7 +108,7 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
     @Expression("this.level().getGameRules().getBoolean(RULE_MOBGRIEFING)")
     @ModifyExpressionValue(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanEntityGrief(boolean original) {
-        return original || EventHooks.canEntityGrief(this.level(), this);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(this.level(), this), this.level());
     }
 
     @ModifyReceiver(method = "getApproximateAttackDamageWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ItemAttributeModifiers;compute(DLnet/minecraft/world/entity/EquipmentSlot;)D"))
@@ -118,6 +124,9 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
 
     @WrapOperation(method = "dropCustomDeathLoot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;processEquipmentDropChance(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kilt$wrapWithEquipmentSlot(ServerLevel level, LivingEntity entity, DamageSource damageSource, float equipmentDropChance, Operation<Float> original, @Local EquipmentSlot slot) {
+        if (OpenHandler.isOpen())
+            return EnchantmentHelperInjection.processEquipmentDropChance(level, entity, damageSource, equipmentDropChance, slot);
+
         try {
             EnchantmentHelperInjection.kilt$currentSlot.set(slot);
             return original.call(level, entity, damageSource, equipmentDropChance);
@@ -153,6 +162,11 @@ public abstract class MobInject extends LivingEntity implements MobInjection {
         this.jumpInLiquid(KiltFluidTags.EMPTY);
 
         this.kilt$onSuper = null;
+    }
+
+    @Forwarder("jumpInLiquid")
+    private void kilt$forwardJumpInLiquid(TagKey<Fluid> fluidTag) {
+        this.jumpInLiquidInternal(() -> super.jumpInLiquid(fluidTag));
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.fabricmc.loader.impl.lib.classtweaker.api.visitor.AccessWidenerVisito
 import org.objectweb.asm.Opcodes
 import org.slf4j.LoggerFactory
 import xyz.bluspring.fork.mm.api.ClassTinkerers
+import xyz.bluspring.kilt.helpers.mixin.AddedMembers
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import java.util.regex.Pattern
@@ -47,6 +48,12 @@ object AccessTransformerLoader {
 
                 // class name
                 val mojClassName = split[1].replace(".", "/")
+
+                // Java's own classes can't be changed. NeoForge has no error for such a line either, it only has no effect.
+                if (ClassLoader.getPlatformClassLoader().getResource("$mojClassName.class") != null) {
+                    logger.warn("Left out the access transformer \"$line\", because it is for a class of Java itself")
+                    continue
+                }
 
                 val isVanillaClass = mojClassName.startsWith("net/minecraft/") || mojClassName.startsWith("com/mojang/")
                 val handledViaAccessWidener =
@@ -313,6 +320,15 @@ object AccessTransformerLoader {
 
         // field / method
         if (split.size > 2 && !split[2].startsWith("#")) {
+            // What NeoForge added keeps its name, only the types in it are Fabric's.
+            val nameLength = split[2].indexOf('(')
+            val addedMember = if (nameLength < 0 || split[2] == "*()")
+                split[2]
+            else
+                split[2].take(nameLength) + KiltRemapper.remapDescriptor(split[2].drop(nameLength))
+
+            AddedMembers.open(intermediaryClassName, addedMember)
+
             if (split[2] == "*") { // Handle all of them
                 val classInfo = remapper.getClass(mojClassName).orElse(null)
 

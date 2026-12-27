@@ -24,9 +24,9 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
     override fun shouldApplyMixin(targetClassName: String, mixinClassName: String): Boolean {
         val modId = mixinClassName.removePrefix("$mixinPackage.").replaceAfter(".", "").removeSuffix(".")
 
-        FABRIC_FILE_ONLY[modId]?.let { id ->
-            return FabricLoader.getInstance().isModLoaded(id) && !KiltLoader.instance.hasMod(id) && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
-        }
+        val fabricModId = ONLY_FOR_FABRIC[modId]
+        if (fabricModId != null && (!FabricLoader.getInstance().isModLoaded(fabricModId) || KiltLoader.instance.hasMod(fabricModId)))
+            return false
 
         if (modId == "everycompat")
             return KiltModCompatBridgeManager.isActive("everycomp") && MixinConstraints.shouldApplyMixin(targetClassName, mixinClassName)
@@ -77,13 +77,12 @@ class KiltFabricCompatsMixinPlugin : IMixinConfigPlugin {
         MixinExtensionHelper.postApply(targetClassName, targetClass, mixinClassName, mixinInfo)
     }
 
-    companion object {
+    private companion object {
         /**
-         * Vilt: the folders of mixins that are for a mod's Fabric file alone, each with the ID of that mod. They give it what its NeoForge file has
-         * by itself, in classes of the same names that look different inside. Fabric Loader has the mod whichever of the two files is installed,
-         * so [com.moulberry.mixinconstraints.annotations.IfModLoaded] is not enough for these.
+         * What the packages here give to the Fabric version of a mod, its NeoForge version has already. That one has classes of the same names with
+         * other members, so these mixins would stop the game. By the package, the mod's ID.
          */
-        private val FABRIC_FILE_ONLY = mapOf(
+        val ONLY_FOR_FABRIC = mapOf(
             "appleskin" to "appleskin",
             "creativecore" to "creativecore",
             "explorers_compass" to "explorerscompass",

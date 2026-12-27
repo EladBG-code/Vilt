@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.item;
 
 import java.util.Collection;
@@ -15,6 +16,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.ItemLike;
 
 public interface CreativeModeTabInjection {
+    int kilt$DEFAULT_LABEL_COLOR = 4210752;
+    int kilt$DEFAULT_SLOT_COLOR = -2130706433;
+
     static CreativeModeTab create(CreativeModeTab.Builder builder) {
         var tab = CreativeModeTabAccessor.createCreativeModeTab(((CreativeModeTabBuilderAccessor) builder).getRow(), ((CreativeModeTabBuilderAccessor) builder).getColumn(), ((CreativeModeTabBuilderAccessor) builder).getType(), ((CreativeModeTabBuilderAccessor) builder).getDisplayName(), ((CreativeModeTabBuilderAccessor) builder).getIconGenerator(), ((CreativeModeTabBuilderAccessor) builder).getDisplayItemsGenerator());
         tab.kilt$assignValues(builder);
@@ -51,7 +55,7 @@ public interface CreativeModeTabInjection {
     }
 
     default int getSlotColor() {
-        throw KiltHelper.createMixinException(CreativeModeTabInjection.class, "");
+        throw KiltHelper.createMixinException(CreativeModeTabInjection.class, "getSlotColor");
     }
 
     default List<ResourceLocation> kilt$getTabsBefore() {

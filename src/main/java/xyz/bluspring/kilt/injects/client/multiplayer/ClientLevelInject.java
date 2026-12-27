@@ -1,4 +1,5 @@
 // TRACKED HASH: 9493f81a6485a3765611155c032cf421d0ceeaf2
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.multiplayer;
 
 import java.util.Collection;
@@ -14,6 +15,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.neoforged.neoforge.client.ColorResolverManager;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelDataManager;
 import net.neoforged.neoforge.client.model.lighting.QuadLighter;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -64,7 +66,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
     }
 
     @Unique private final ModelDataManager modelDataManager = new ModelDataManager((ClientLevel) (Object) this);
-    @Unique private final Int2ObjectMap<PartEntity<?>> kilt$partEntities = new Int2ObjectOpenHashMap<>();
+    @Unique private final Int2ObjectMap<PartEntity<?>> partEntities = new Int2ObjectOpenHashMap<>();
 
     protected ClientLevelInject(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
         super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
@@ -83,8 +85,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Inject(method = "setBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler;retainKnownServerState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/player/LocalPlayer;)V", shift = At.Shift.AFTER))
     private void kilt$retainCurrentSnapshot(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir, @Share("snapshot") LocalRef<BlockSnapshot> snapshotRef) {
-        // Kilt TODO: impl
-//        this.blockStatePredictionHandler.retainSnapshot(snapshotRef.get());
+        this.blockStatePredictionHandler.retainSnapshot(pos, snapshotRef.get());
     }
 
     @Inject(at = @At("TAIL"), method = "<init>")
@@ -189,12 +190,17 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Override
     public Collection<PartEntity<?>> kilt$getPartEntities() {
-        return this.kilt$partEntities.values();
+        return this.partEntities.values();
     }
 
     @Override
     public ModelDataManager getModelDataManager() {
         return modelDataManager;
+    }
+
+    @Override
+    public ModelData getModelData(BlockPos pos) {
+        return this.modelDataManager.getAt(pos);
     }
 
     @Unique
@@ -209,7 +215,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Override
     public Int2ObjectMap<PartEntity<?>> kilt$getPartEntitiesMap() {
-        return this.kilt$partEntities;
+        return this.partEntities;
     }
 
     // Variable day time code :,D

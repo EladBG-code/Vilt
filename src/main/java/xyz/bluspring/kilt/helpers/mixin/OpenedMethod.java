@@ -25,8 +25,10 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LocalVariableNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.spongepowered.asm.util.Bytecode;
+import org.spongepowered.asm.util.Constants;
 
 /**
  * A method of the game in which the handlers of other mixins stand open: their code is in the method itself, where it
@@ -37,6 +39,8 @@ import org.spongepowered.asm.util.Bytecode;
  */
 final class OpenedMethod {
     private static final String OPERATION = "/injector/wrapoperation/Operation";
+    private static final String LOCALS = "/sugar/ref/Local";
+    private static final String LOCAL_REFERENCES = "/sugar/impl/ref/";
     private static final String OPERATION_CALL = "([Ljava/lang/Object;)Ljava/lang/Object;";
 
     /** The JIT compiles no method of more than 8000 bytes, and what isn't needed any more is closed again anyway. */
@@ -45,6 +49,8 @@ final class OpenedMethod {
 
     final ClassNode owner;
     final MethodNode method;
+
+    private final List<MovedMethod> movedMethods;
 
     private final List<InlinedCall> calls = new ArrayList<>();
     private final Map<LabelNode, InlinedCall> starts = new HashMap<>();
@@ -55,9 +61,10 @@ final class OpenedMethod {
     private record Operation(MethodNode method, List<VarInsnNode> bound) {
     }
 
-    OpenedMethod(ClassNode owner, MethodNode method) {
+    OpenedMethod(ClassNode owner, MethodNode method, List<MovedMethod> movedMethods) {
         this.owner = owner;
         this.method = method;
+        this.movedMethods = movedMethods;
     }
 
     /** Opens the calls of the wanted methods of this class, and those in their code, and so on. */
@@ -92,8 +99,10 @@ final class OpenedMethod {
         if (isOperationCall(call))
             return around.isEmpty() ? null : this.openOperation(call, around.peek());
 
-        MethodNode callee = call.owner.equals(this.owner.name) ? methods.get(call.name + call.desc) : null;
-        if (callee == null || callee == this.method || !wanted.test(callee) || around.stream().anyMatch(open -> open.callee == callee))
+        MethodNode called = call.owner.equals(this.owner.name) ? methods.get(call.name + call.desc) : null;
+        MethodNode forwarder = called == null ? null : this.findForwarder(called);
+        MethodNode callee = forwarder == null ? called : forwarder;
+        if (callee == null || callee == this.method || forwarder == null && !wanted.test(callee) || around.stream().anyMatch(open -> open.callee == callee))
             return null;
 
         Type[] arguments = Type.getArgumentTypes(callee.desc);
@@ -109,6 +118,15 @@ final class OpenedMethod {
             }
         }
         return opened;
+    }
+
+    /** Where Minecraft's version of a method is called, NeoForge calls its own version, and that call is looked for. */
+    private @Nullable MethodNode findForwarder(MethodNode called) {
+        for (MovedMethod moved : this.movedMethods) {
+            if (moved.plain == called && !called.name.equals(Constants.CTOR) && this.method != called && this.method != moved.extended)
+                return moved.forwarder;
+        }
+        return null;
     }
 
     /**
@@ -159,7 +177,7 @@ final class OpenedMethod {
 
     /** Finds out what the operation does that a call hands to a handler, if there is one. */
     private @Nullable Operation findOperation(MethodInsnNode call, Type[] arguments, Map<String, MethodNode> methods) {
-        AbstractInsnNode insn = previous(call);
+        AbstractInsnNode insn = previousArgument(call);
         for (int i = arguments.length - 1; i >= 0 && insn != null; i--) {
             if (isOperation(arguments[i])) {
                 if (insn instanceof InvokeDynamicInsnNode lambda)
@@ -168,12 +186,23 @@ final class OpenedMethod {
                     return this.operations.get(load.var);
                 return null;
             }
-            // Mixin and MixinExtras load every argument that comes after the operation from a slot.
-            if (!(insn instanceof VarInsnNode load) || load.getOpcode() > Opcodes.ALOAD)
+            insn = findLoad(insn);
+            if (insn == null)
                 return null;
-            insn = previous(insn);
+            insn = previousArgument(insn);
         }
         return null;
+    }
+
+    /**
+     * Mixin and MixinExtras load every argument that comes after the operation from a slot. There it can be a reference to
+     * a local, and what that holds is the argument.
+     */
+    private static @Nullable AbstractInsnNode findLoad(AbstractInsnNode argument) {
+        AbstractInsnNode insn = argument.getOpcode() == Opcodes.CHECKCAST ? previous(argument) : argument;
+        if (insn instanceof MethodInsnNode get && get.name.equals("get") && get.owner.contains(LOCALS))
+            insn = previous(insn);
+        return insn instanceof VarInsnNode load && load.getOpcode() <= Opcodes.ALOAD ? load : null;
     }
 
     private @Nullable Operation readOperation(InvokeDynamicInsnNode lambda, Map<String, MethodNode> methods) {
@@ -221,6 +250,25 @@ final class OpenedMethod {
                 return true;
         }
         return false;
+    }
+
+    /**
+     * What stands before an argument of a handler's call. In between MixinExtras prepares the references that hand the
+     * locals of the method on: it stores a new one, or loads one and a local, and calls {@code init}.
+     */
+    private static @Nullable AbstractInsnNode previousArgument(AbstractInsnNode insn) {
+        AbstractInsnNode previous = previous(insn);
+        while (true) {
+            if (previous instanceof MethodInsnNode init && init.name.equals("init") && init.owner.contains(LOCAL_REFERENCES)
+                && previous(init) instanceof VarInsnNode local && previous(local) instanceof VarInsnNode reference)
+                previous = previous(reference);
+            else if (previous instanceof VarInsnNode store && store.getOpcode() == Opcodes.ASTORE
+                && previous(store) instanceof MethodInsnNode init && init.name.equals(Constants.CTOR) && init.owner.contains(LOCAL_REFERENCES)
+                && previous(init) instanceof InsnNode dup && previous(dup) instanceof TypeInsnNode reference)
+                previous = previous(reference);
+            else
+                return previous;
+        }
     }
 
     private static @Nullable AbstractInsnNode previous(AbstractInsnNode insn) {
@@ -293,11 +341,25 @@ final class OpenedMethod {
         return all;
     }
 
-    /** Takes the locals of the handlers out of the answer to a question about the method's locals. */
+    /**
+     * Takes the locals of the handlers out of the answer to a question about the method's locals. One of a type that the
+     * method itself has nowhere there can stay: NeoForge has it in the method, and a mixin that asks for it means that one.
+     */
     void hideNewLocals(LocalVariableNode[] locals) {
-        for (InlinedCall call : this.openCalls()) {
-            for (int slot = call.firstSlot; slot < call.endSlot && slot < locals.length; slot++)
+        List<InlinedCall> open = this.openCalls();
+        Set<String> types = new HashSet<>();
+        for (int slot = 0; slot < locals.length; slot++) {
+            if (locals[slot] != null && !isNewSlot(open, slot))
+                types.add(locals[slot].desc);
+        }
+
+        for (int slot = 0; slot < locals.length; slot++) {
+            if (locals[slot] != null && isNewSlot(open, slot) && !types.add(locals[slot].desc))
                 locals[slot] = null;
         }
+    }
+
+    private static boolean isNewSlot(List<InlinedCall> open, int slot) {
+        return open.stream().anyMatch(call -> slot >= call.firstSlot && slot < call.endSlot);
     }
 }

@@ -1,4 +1,5 @@
 // TRACKED HASH: 0103ffc8bca3b91dd898021eb13bdca66921d3eb
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
 import java.util.HashMap;
@@ -56,6 +57,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.injections.world.entity.LivingEntityInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -78,6 +80,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -91,6 +94,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityInject extends Entity implements ILivingEntityExtension, LivingEntityInjection {
@@ -115,6 +119,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @Shadow protected int fallFlyTicks;
     @Shadow protected abstract int increaseAirSupply(int currentAir);
     @Shadow protected abstract int decreaseAirSupply(int currentAir);
+    @Shadow public abstract void calculateEntityAnimation(boolean includeHeight);
 
     @Nullable
     protected Stack<DamageContainer> damageContainers = new Stack<>();
@@ -291,12 +296,8 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapWithCondition(method = "removeAllEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onEffectRemoved(Lnet/minecraft/world/effect/MobEffectInstance;)V"))
     private boolean kilt$callRemoveEffectEvent(LivingEntity instance, MobEffectInstance effectInstance, @Share("shouldRemove") LocalBooleanRef shouldCancel) {
-        if (EventHooks.onEffectRemoved(instance, effectInstance, null)) {
-            shouldCancel.set(true);
-            return false;
-        }
-
-        return true;
+        shouldCancel.set(EventHooks.onEffectRemoved(instance, effectInstance, null)); // for this effect alone, the next one is asked about again
+        return !shouldCancel.get();
     }
 
     @WrapWithCondition(method = "removeAllEffects", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;remove()V"))
@@ -306,7 +307,11 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapOperation(method = {"addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", "forceAddEffect"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canBeAffected(Lnet/minecraft/world/effect/MobEffectInstance;)Z"))
     private boolean kilt$tryCheckCanEffectBeApplied(LivingEntity instance, MobEffectInstance effectInstance, Operation<Boolean> original, @Local(argsOnly = true) Entity entity) {
-        return original.call(instance, effectInstance) || CommonHooks.canMobEffectBeApplied(instance, effectInstance, entity);
+        boolean byTheGame = original.call(instance, effectInstance);
+        boolean asked = CommonHooks.canMobEffectBeApplied(instance, effectInstance, entity);
+
+        // The event goes by canBeAffected as long as no mod decides. Then a Fabric mod that changed the question itself still counts.
+        return asked == instance.canBeAffected(effectInstance) ? byTheGame : asked;
     }
 
     @WrapOperation(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
@@ -496,7 +501,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapOperation(method = "createWitherRose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkCanMobGrief(GameRules instance, GameRules.Key<GameRules.BooleanValue> key, Operation<Boolean> original, @Local(argsOnly = true) LivingEntity entity) {
-        return original.call(instance, key) || EventHooks.canEntityGrief(this.level(), entity);
+        return MobGriefing.decide(original.call(instance, key), EventHooks.canEntityGrief(this.level(), entity), this.level());
     }
 
     @WrapOperation(method = "createWitherRose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))
@@ -677,6 +682,16 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z", ordinal = 0))
     private boolean kilt$checkIsInNeoFluidType(LivingEntity instance, Operation<Boolean> original, @Local FluidState fluidState) {
         return original.call(instance) || (instance.isInFluidType(fluidState) && fluidState.neo$getFluidType() != NeoForgeMod.LAVA_TYPE.value());
+    }
+
+    @Inject(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getY()D", ordinal = 0), cancellable = true)
+    private void kilt$moveInFluidType(Vec3 travelVector, CallbackInfo ci, @Local FluidState fluidState, @Local(ordinal = 0) double gravity) {
+        if (this.isInWater() || this.isInFluidType(fluidState) && !this.moveInFluid(fluidState, travelVector, gravity))
+            return;
+
+        // The fluid has moved the entity in its own way. This is all that is left to do after it.
+        this.calculateEntityAnimation(this instanceof FlyingAnimal);
+        ci.cancel();
     }
 
     @ModifyVariable(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V", ordinal = 0), ordinal = 1)
@@ -884,7 +899,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @ModifyReturnValue(method = "checkBedExists", at = @At("RETURN"))
     private boolean kilt$checkBedExists(boolean hasBed) {
-        return EventHooks.canEntityContinueSleeping((LivingEntity) (Object) this, hasBed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
+        return EventHooks.canEntityContinueSleeping((LivingEntity) (Object) this, hasBed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
     }
 
     @ModifyReturnValue(method = "getProjectile", at = @At("RETURN"))

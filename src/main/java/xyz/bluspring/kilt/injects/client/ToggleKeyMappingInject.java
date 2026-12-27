@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -18,7 +19,8 @@ public abstract class ToggleKeyMappingInject extends KeyMapping {
         super(name, keyCode, category);
     }
 
-    @WrapWithCondition(method = "setDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;setDown(Z)V"))
+    // Only where the key switches: a key that is held is let go in a menu too.
+    @WrapWithCondition(method = "setDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;setDown(Z)V", ordinal = 0))
     private boolean kilt$checkIfContextActive(KeyMapping instance, boolean value) {
         return instance.isConflictContextAndModifierActive();
     }

@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.animal;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -7,6 +8,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(Rabbit.class)
 public abstract class RabbitInject {
@@ -16,7 +18,7 @@ public abstract class RabbitInject {
 
         @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefing(boolean original) {
-            return original || EventHooks.canEntityGrief(this.rabbit.level(), this.rabbit);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(this.rabbit.level(), this.rabbit), this.rabbit.level());
         }
     }
 }

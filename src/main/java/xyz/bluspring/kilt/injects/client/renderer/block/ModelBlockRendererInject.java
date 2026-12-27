@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.renderer.block.ModelBlockRendererInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -120,6 +121,11 @@ public abstract class ModelBlockRendererInject implements ModelBlockRendererInje
         tesselateWithAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
     }
 
+    @Forwarder
+    private void kilt$forwardTesselateWithAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i) {
+        this.tesselateWithAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i, kilt$modelData.get(), kilt$renderType.get());
+    }
+
     @Override
     public void tesselateWithoutAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i, ModelData modelData, RenderType renderType) {
         kilt$modelData.set(modelData);
@@ -127,14 +133,29 @@ public abstract class ModelBlockRendererInject implements ModelBlockRendererInje
         tesselateWithoutAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
     }
 
+    @Forwarder
+    private void kilt$forwardTesselateWithoutAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i) {
+        this.tesselateWithoutAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i, kilt$modelData.get(), kilt$renderType.get());
+    }
+
+    @Override
+    public void tesselateBlock(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i, ModelData modelData, RenderType renderType) {
+        kilt$modelData.set(modelData);
+        kilt$renderType.set(renderType);
+        tesselateBlock(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
+    }
+
+    @Forwarder
+    private void kilt$forwardTesselateBlock(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i) {
+        this.tesselateBlock(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i, kilt$modelData.get(), kilt$renderType.get());
+    }
+
+    // Kilt: NeoForge has this one no more, and whoever draws a block asks for the model's data before.
     @Override
     public void tesselateBlock(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource random, long l, int i, ModelData modelData, RenderType renderType, boolean queryModelSpecificData) {
-        kilt$renderType.set(renderType);
         if (queryModelSpecificData)
             modelData = bakedModel.getModelData(blockAndTintGetter, blockPos, blockState, modelData);
-        kilt$modelData.set(modelData);
-
-        tesselateBlock(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
+        this.tesselateBlock(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i, modelData, renderType);
     }
 
     @Override
@@ -142,6 +163,11 @@ public abstract class ModelBlockRendererInject implements ModelBlockRendererInje
         kilt$modelData.set(modelData);
         kilt$renderType.set(renderType);
         renderModel(pose, vertexConsumer, blockState, bakedModel, f1, f2, f3, i1, i2);
+    }
+
+    @Forwarder
+    private void kilt$forwardRenderModel(PoseStack.Pose pose, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f1, float f2, float f3, int i1, int i2) {
+        this.renderModel(pose, vertexConsumer, blockState, bakedModel, f1, f2, f3, i1, i2, kilt$modelData.get(), kilt$renderType.get());
     }
 
     // Sodium compatibility

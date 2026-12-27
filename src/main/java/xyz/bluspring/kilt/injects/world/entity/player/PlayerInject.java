@@ -1,4 +1,5 @@
 // TRACKED HASH: da42f0fcd542552388a5aff060abf470c54f9f10
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.player;
 
 import java.util.Collection;
@@ -20,6 +21,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
@@ -45,6 +47,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.entity.player.PlayerInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -153,6 +156,11 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         if (blockPos != null)
             this.kilt$dugBlockPos.set(blockPos);
         return this.getDestroySpeed(blockState);
+    }
+
+    @Forwarder("getDestroySpeed")
+    private float kilt$forwardDestroySpeed(BlockState blockState) {
+        return this.getDigSpeed(blockState, this.kilt$dugBlockPos.get());
     }
 
     @Override
@@ -329,7 +337,11 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
     @Expression("itemStack2.getItem() instanceof SwordItem")
     @ModifyVariable(method = "attack", at = @At("MIXINEXTRAS:EXPRESSION"), ordinal = 2)
     private boolean kilt$checkCanPerformSwordSweep(boolean original, @Local(ordinal = 1) ItemStack stack) {
-        return original || stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+        if (KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "canPerformAction", ItemStack.class, ItemAbility.class)) {
+            return stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+        }
+
+        return original;
     }
 
     @Definition(id = "j", local = @Local(type = float.class, ordinal = 4))

@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.chunk;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -8,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.renderer.chunk.RenderRegionCacheInjection;
 
 import net.minecraft.client.renderer.chunk.RenderChunk;
@@ -33,6 +35,11 @@ public abstract class RenderRegionCacheInject implements RenderRegionCacheInject
         } finally {
             this.kilt$nullForEmpty.set(true);
         }
+    }
+
+    @Forwarder
+    private RenderChunkRegion kilt$forwardCreateRegion(Level level, SectionPos pos) {
+        return this.createRegion(level, pos, this.kilt$nullForEmpty.get());
     }
 
     @WrapOperation(method = "createRegion", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;isSectionEmpty(I)Z"))

@@ -1,0 +1,826 @@
+c	com/mojang/blaze3d/platform/Window
+	lambda$new$0	()I
+	lambda$new$1	()I
+	lambda$new$2	(Ljava/lang/String;)Ljava/lang/String;
+	lambda$new$3	(Lcom/mojang/blaze3d/platform/Monitor;)J
+	lambda$new$4	(I)V
+	lambda$new$5	(I)V
+	lambda$new$6	(I)V
+	lambda$new$7	(I)V
+	lambda$refreshFramebufferSize$8	(I)V
+	lambda$refreshFramebufferSize$9	(I)V
+c	com/mojang/blaze3d/vertex/VertexFormat
+	lambda$hasColor$3	(Lcom/mojang/blaze3d/vertex/VertexFormatElement;)Z
+	lambda$hasNormal$2	(Lcom/mojang/blaze3d/vertex/VertexFormatElement;)Z
+	lambda$hasPosition$1	(Lcom/mojang/blaze3d/vertex/VertexFormatElement;)Z
+	lambda$hasUV$4	(ILcom/mojang/blaze3d/vertex/VertexFormatElement;)Z
+c	net/minecraft/ReportType
+	lambda$appendHeader$0	(Ljava/lang/StringBuilder;Ljava/lang/String;)V
+c	net/minecraft/SharedConstants
+	lambda$static$0	(Ljava/lang/String;)Z
+c	net/minecraft/Util$9
+	lambda$apply$0	(Ljava/util/function/BiFunction;Lcom/mojang/datafixers/util/Pair;)Ljava/lang/Object;
+c	net/minecraft/client/KeyMapping
+	lambda$getTranslatedKeyMessage$2	()Lnet/minecraft/network/chat/Component;
+c	net/minecraft/client/KeyboardHandler
+	lambda$charTyped$6	(Lnet/minecraft/client/gui/screens/Screen;II)V
+	lambda$charTyped$7	(Lnet/minecraft/client/gui/screens/Screen;CI)V
+c	net/minecraft/client/Minecraft
+	lambda$addInitialScreens$11	(Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;	lambda$addInitialScreens$9	(Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;
+	lambda$addInitialScreens$12	(Ljava/lang/Runnable;Z)V	lambda$addInitialScreens$10	(Ljava/lang/Runnable;Z)V
+	lambda$addInitialScreens$13	(Lcom/mojang/authlib/minecraft/BanDetails;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;	lambda$addInitialScreens$11	(Lcom/mojang/authlib/minecraft/BanDetails;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;
+	lambda$addInitialScreens$14	(Lcom/mojang/authlib/GameProfile;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;	lambda$addInitialScreens$12	(Lcom/mojang/authlib/GameProfile;Ljava/lang/Runnable;)Lnet/minecraft/client/gui/screens/Screen;
+	lambda$buildInitialScreens$9	(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V	lambda$buildInitialScreens$7	(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V
+	lambda$buildInitialScreens$10	(Lnet/minecraft/client/gui/screens/Screen;)V	lambda$buildInitialScreens$8	(Lnet/minecraft/client/gui/screens/Screen;)V
+	lambda$clearResourcePacksOnError$16	(Lnet/minecraft/network/chat/Component;)V	lambda$clearResourcePacksOnError$13	(Lnet/minecraft/network/chat/Component;)V
+	lambda$debugClientMetricsStart$25	(Ljava/util/function/Consumer;DI)V	lambda$debugClientMetricsStart$22	(Ljava/util/function/Consumer;DI)V
+	lambda$debugClientMetricsStart$26	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V	lambda$debugClientMetricsStart$23	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V
+	lambda$debugClientMetricsStart$27	(Ljava/nio/file/Path;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$debugClientMetricsStart$24	(Ljava/nio/file/Path;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$debugClientMetricsStart$28	(Ljava/util/function/Consumer;Lnet/minecraft/network/chat/Component;)V	lambda$debugClientMetricsStart$25	(Ljava/util/function/Consumer;Lnet/minecraft/network/chat/Component;)V
+	lambda$debugClientMetricsStart$29	(Ljava/util/function/Consumer;Ljava/nio/file/Path;)V	lambda$debugClientMetricsStart$26	(Ljava/util/function/Consumer;Ljava/nio/file/Path;)V
+	lambda$debugClientMetricsStart$30	(Lnet/minecraft/SystemReport;Ljava/util/function/Consumer;Ljava/util/List;)V	lambda$debugClientMetricsStart$27	(Lnet/minecraft/SystemReport;Ljava/util/function/Consumer;Ljava/util/List;)V
+	lambda$debugClientMetricsStart$31	(Ljava/util/function/Consumer;Ljava/nio/file/Path;)V	lambda$debugClientMetricsStart$28	(Ljava/util/function/Consumer;Ljava/nio/file/Path;)V
+	lambda$debugClientMetricsStart$32	(Ljava/util/function/Consumer;Ljava/util/concurrent/CompletableFuture;Ljava/util/concurrent/CompletableFuture;)V	lambda$debugClientMetricsStart$29	(Ljava/util/function/Consumer;Ljava/util/concurrent/CompletableFuture;Ljava/util/concurrent/CompletableFuture;)V
+	lambda$debugClientMetricsStart$33	(Lnet/minecraft/util/profiling/ProfileResults;)V	lambda$debugClientMetricsStart$30	(Lnet/minecraft/util/profiling/ProfileResults;)V
+	lambda$debugClientMetricsStart$34	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V	lambda$debugClientMetricsStart$31	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V
+	lambda$delayCrash$17	(Lnet/minecraft/CrashReport;)Lnet/minecraft/CrashReport;	lambda$delayCrash$14	(Lnet/minecraft/CrashReport;)Lnet/minecraft/CrashReport;
+	lambda$delayCrashRaw$18	(Lnet/minecraft/CrashReport;)Lnet/minecraft/CrashReport;	lambda$delayCrashRaw$15	(Lnet/minecraft/CrashReport;)Lnet/minecraft/CrashReport;
+	lambda$delayTextureReload$57	(Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletionStage;	lambda$delayTextureReload$52	(Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletionStage;
+	lambda$doWorldLoad$39	(I)Lnet/minecraft/server/level/progress/ChunkProgressListener;	lambda$doWorldLoad$34	(I)Lnet/minecraft/server/level/progress/ChunkProgressListener;
+	lambda$doWorldLoad$40	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/server/WorldStem;Lnet/minecraft/server/Services;Ljava/lang/Thread;)Lnet/minecraft/client/server/IntegratedServer;	lambda$doWorldLoad$35	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/server/WorldStem;Lnet/minecraft/server/Services;Ljava/lang/Thread;)Lnet/minecraft/client/server/IntegratedServer;
+	lambda$doWorldLoad$41	(Lnet/minecraft/server/WorldStem;)Ljava/lang/String;	lambda$doWorldLoad$36	(Lnet/minecraft/server/WorldStem;)Ljava/lang/String;
+	lambda$doWorldLoad$42	(Lnet/minecraft/network/chat/Component;)V	lambda$doWorldLoad$37	(Lnet/minecraft/network/chat/Component;)V
+	lambda$fillSystemReport$48	(Ljava/lang/String;)Ljava/lang/String;	lambda$fillSystemReport$43	(Ljava/lang/String;)Ljava/lang/String;
+	lambda$fillSystemReport$49	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;	lambda$fillSystemReport$44	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;
+	lambda$fillSystemReport$50	()Ljava/lang/String;	lambda$fillSystemReport$45	()Ljava/lang/String;
+	lambda$fillSystemReport$51	()Ljava/lang/String;	lambda$fillSystemReport$46	()Ljava/lang/String;
+	lambda$fillSystemReport$52	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;	lambda$fillSystemReport$47	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;
+	lambda$fillSystemReport$53	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;	lambda$fillSystemReport$48	(Lnet/minecraft/client/Minecraft;)Ljava/lang/String;
+	lambda$fillSystemReport$54	(Lnet/minecraft/client/resources/language/LanguageManager;)Ljava/lang/String;	lambda$fillSystemReport$49	(Lnet/minecraft/client/resources/language/LanguageManager;)Ljava/lang/String;
+	lambda$fillSystemReport$55	()Ljava/lang/String;	lambda$fillSystemReport$50	()Ljava/lang/String;
+	lambda$fillSystemReport$56	()Ljava/lang/String;	lambda$fillSystemReport$51	()Ljava/lang/String;
+	lambda$fillUptime$44	()Ljava/lang/String;	lambda$fillUptime$39	()Ljava/lang/String;
+	lambda$fillUptime$45	()Ljava/lang/String;	lambda$fillUptime$40	()Ljava/lang/String;
+	lambda$fillUptime$46	()Ljava/lang/String;	lambda$fillUptime$41	()Ljava/lang/String;
+	lambda$fillUptime$47	()Ljava/lang/String;	lambda$fillUptime$42	()Ljava/lang/String;
+	lambda$grabHugeScreenshot$60	(Ljava/io/File;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$grabHugeScreenshot$55	(Ljava/io/File;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$grabPanoramixScreenshot$58	(Lnet/minecraft/network/chat/Component;)V	lambda$grabPanoramixScreenshot$53	(Lnet/minecraft/network/chat/Component;)V
+	lambda$grabPanoramixScreenshot$59	(Ljava/io/File;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$grabPanoramixScreenshot$54	(Ljava/io/File;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$new$4	()Ljava/lang/Object;
+	lambda$new$5	(Lnet/minecraft/server/packs/resources/ReloadInstance;)Ljava/lang/Object;
+	lambda$new$6	(Lnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/lang/Throwable;)V	lambda$new$4	(Lnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/lang/Throwable;)V
+	lambda$new$7	(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V	lambda$new$5	(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V
+	lambda$new$8	(Lnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/util/Optional;)V	lambda$new$6	(Lnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/util/Optional;)V
+	lambda$openChatScreen$22	(Z)V	lambda$openChatScreen$19	(Z)V
+	lambda$reloadResourcePacks$19	(ZLnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/lang/Throwable;)V	lambda$reloadResourcePacks$16	(ZLnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/lang/Throwable;)V
+	lambda$reloadResourcePacks$20	(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V	lambda$reloadResourcePacks$17	(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V
+	lambda$reloadResourcePacks$21	(ZLnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/util/concurrent/CompletableFuture;Ljava/util/Optional;)V	lambda$reloadResourcePacks$18	(ZLnet/minecraft/client/Minecraft$GameLoadCookie;Ljava/util/concurrent/CompletableFuture;Ljava/util/Optional;)V
+	lambda$rollbackResourcePacks$15	(Lnet/minecraft/server/packs/repository/Pack;)Z
+	lambda$runTick$23	(Ljava/util/concurrent/CompletableFuture;)V	lambda$runTick$20	(Ljava/util/concurrent/CompletableFuture;)V
+	lambda$runTick$24	(Lcom/mojang/blaze3d/systems/TimerQuery;)V	lambda$runTick$21	(Lcom/mojang/blaze3d/systems/TimerQuery;)V
+	lambda$setLevel$43	()Z	lambda$setLevel$38	()Z
+	lambda$tick$35	()V	lambda$tick$32	()V
+	lambda$tick$36	()Z	lambda$tick$33	()Z
+	lambda$tick$37	()Z
+	lambda$tick$38	()Z
+c	net/minecraft/client/Options
+	lambda$createSoundSliderOptionInstance$90	(Lnet/minecraft/sounds/SoundSource;Ljava/lang/Double;)V	lambda$createSoundSliderOptionInstance$58	(Lnet/minecraft/sounds/SoundSource;Ljava/lang/Double;)V
+	lambda$new$58	(Ljava/lang/Boolean;)Lnet/minecraft/client/gui/components/Tooltip;	lambda$new$59	(Ljava/lang/Boolean;)Lnet/minecraft/client/gui/components/Tooltip;
+	lambda$new$59	(Ljava/lang/Boolean;)V	lambda$new$60	(Ljava/lang/Boolean;)V
+	lambda$new$60	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;	lambda$new$61	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;
+	lambda$new$61	(Ljava/lang/Boolean;)V	lambda$new$62	(Ljava/lang/Boolean;)V
+	lambda$new$62	(Ljava/lang/Boolean;)V	lambda$new$63	(Ljava/lang/Boolean;)V
+	lambda$new$63	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;	lambda$new$64	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;
+	lambda$new$64	(Ljava/lang/Boolean;)V	lambda$new$65	(Ljava/lang/Boolean;)V
+	lambda$new$65	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;	lambda$new$66	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;
+	lambda$new$66	(Ljava/lang/Boolean;)V	lambda$new$67	(Ljava/lang/Boolean;)V
+	lambda$new$67	(Lnet/minecraft/network/chat/Component;Ljava/lang/Integer;)Lnet/minecraft/network/chat/Component;	lambda$new$68	(Lnet/minecraft/network/chat/Component;Ljava/lang/Integer;)Lnet/minecraft/network/chat/Component;
+	lambda$new$68	(Ljava/lang/Double;)Ljava/lang/Integer;	lambda$new$69	(Ljava/lang/Double;)Ljava/lang/Integer;
+	lambda$new$69	(Ljava/lang/Integer;)Ljava/lang/Double;	lambda$new$70	(Ljava/lang/Integer;)Ljava/lang/Double;
+	lambda$new$70	(Ljava/lang/Integer;)V	lambda$new$71	(Ljava/lang/Integer;)V
+	lambda$new$71	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;	lambda$new$72	(Lnet/minecraft/network/chat/Component;Ljava/lang/Boolean;)Lnet/minecraft/network/chat/Component;
+	lambda$new$72	(Ljava/lang/Boolean;)V	lambda$new$73	(Ljava/lang/Boolean;)V
+	lambda$new$73	(Ljava/lang/Double;)V	lambda$new$74	(Ljava/lang/Double;)V
+	lambda$new$74	(Ljava/lang/Double;)V	lambda$new$75	(Ljava/lang/Double;)V
+	lambda$new$75	(Ljava/lang/Double;)V	lambda$new$76	(Ljava/lang/Double;)V
+	lambda$new$76	(Ljava/lang/Double;)V	lambda$new$77	(Ljava/lang/Double;)V
+	lambda$new$77	(Ljava/lang/Double;)V	lambda$new$78	(Ljava/lang/Double;)V
+	lambda$new$78	(Lnet/minecraft/network/chat/Component;Ljava/lang/Double;)Lnet/minecraft/network/chat/Component;	lambda$new$79	(Lnet/minecraft/network/chat/Component;Ljava/lang/Double;)Lnet/minecraft/network/chat/Component;
+	lambda$new$79	(Ljava/lang/Double;)V	lambda$new$80	(Ljava/lang/Double;)V
+	lambda$new$80	(Lnet/minecraft/network/chat/Component;Ljava/lang/Integer;)Lnet/minecraft/network/chat/Component;	lambda$new$81	(Lnet/minecraft/network/chat/Component;Ljava/lang/Integer;)Lnet/minecraft/network/chat/Component;
+	lambda$new$81	()I	lambda$new$82	()I
+	lambda$new$82	(Ljava/lang/Integer;)V	lambda$new$83	(Ljava/lang/Integer;)V
+	lambda$new$83	(Lnet/minecraft/client/ParticleStatus;)V	lambda$new$84	(Lnet/minecraft/client/ParticleStatus;)V
+	lambda$new$84	(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/NarratorStatus;)Lnet/minecraft/network/chat/Component;	lambda$new$85	(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/NarratorStatus;)Lnet/minecraft/network/chat/Component;
+	lambda$new$85	(Lnet/minecraft/client/NarratorStatus;)V	lambda$new$86	(Lnet/minecraft/client/NarratorStatus;)V
+	lambda$new$86	(Lnet/minecraft/network/chat/Component;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;	lambda$new$87	(Lnet/minecraft/network/chat/Component;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;
+	lambda$new$87	()Ljava/util/List;	lambda$new$88	()Ljava/util/List;
+	lambda$new$88	(Ljava/lang/String;)Ljava/util/Optional;	lambda$new$89	(Ljava/lang/String;)Ljava/util/Optional;
+	lambda$new$89	(Ljava/lang/String;)V	lambda$new$90	(Ljava/lang/String;)V
+c	net/minecraft/client/RecipeBookCategories
+	lambda$new$0	()Ljava/util/List;
+c	net/minecraft/client/Screenshot
+	lambda$_grab$2	(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Lnet/neoforged/neoforge/client/event/ScreenshotEvent;Ljava/util/function/Consumer;)V	lambda$_grab$2	(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Ljava/util/function/Consumer;)V
+c	net/minecraft/client/gui/Gui
+	lambda$displayScoreboardSidebar$11	(Lnet/minecraft/world/scores/PlayerScoreEntry;)Z	lambda$displayScoreboardSidebar$6	(Lnet/minecraft/world/scores/PlayerScoreEntry;)Z
+	lambda$displayScoreboardSidebar$12	(Lnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/network/chat/numbers/NumberFormat;Lnet/minecraft/world/scores/PlayerScoreEntry;)Lnet/minecraft/client/gui/Gui$1DisplayEntry;	lambda$displayScoreboardSidebar$7	(Lnet/minecraft/world/scores/Scoreboard;Lnet/minecraft/network/chat/numbers/NumberFormat;Lnet/minecraft/world/scores/PlayerScoreEntry;)Lnet/minecraft/client/gui/Gui$1DisplayEntry;
+	lambda$displayScoreboardSidebar$13	(I)[Lnet/minecraft/client/gui/Gui$1DisplayEntry;	lambda$displayScoreboardSidebar$8	(I)[Lnet/minecraft/client/gui/Gui$1DisplayEntry;
+	lambda$displayScoreboardSidebar$14	([Lnet/minecraft/client/gui/Gui$1DisplayEntry;Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/network/chat/Component;I)V	lambda$displayScoreboardSidebar$9	([Lnet/minecraft/client/gui/Gui$1DisplayEntry;Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/network/chat/Component;I)V
+	lambda$new$0	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$1	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$2	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$3	()Z
+	lambda$new$4	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$5	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	lambda$new$0	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$6	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	lambda$new$1	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$7	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V	lambda$new$2	(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V
+	lambda$new$8	(Lnet/minecraft/client/Minecraft;)Z	lambda$new$3	(Lnet/minecraft/client/Minecraft;)Z
+	lambda$new$9	(Lnet/minecraft/client/Minecraft;)Z	lambda$new$4	(Lnet/minecraft/client/Minecraft;)Z
+	lambda$renderEffects$10	(Lnet/minecraft/client/gui/GuiGraphics;FIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V	lambda$renderEffects$5	(Lnet/minecraft/client/gui/GuiGraphics;FIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
+c	net/minecraft/client/gui/GuiGraphics
+	lambda$renderTooltipInternal$3	(IIIILnet/neoforged/neoforge/client/event/RenderTooltipEvent$Color;)V	lambda$renderTooltipInternal$4	(IIII)V
+c	net/minecraft/client/gui/components/DebugScreenOverlay
+	lambda$getSystemInformation$10	(Ljava/util/List;Lnet/minecraft/tags/TagKey;)V
+c	net/minecraft/client/gui/screens/MenuScreens
+	lambda$create$0	(Lnet/minecraft/network/chat/Component;Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/Minecraft;ILnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+c	net/minecraft/client/gui/screens/PauseScreen
+	lambda$createPauseMenu$8	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$createPauseMenu$9	(Lnet/minecraft/client/gui/components/Button;)V	lambda$createPauseMenu$8	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$openScreenButton$10	(Ljava/util/function/Supplier;Lnet/minecraft/client/gui/components/Button;)V	lambda$openScreenButton$9	(Ljava/util/function/Supplier;Lnet/minecraft/client/gui/components/Button;)V
+c	net/minecraft/client/gui/screens/TitleScreen
+	lambda$createDemoMenuOptions$10	()V	lambda$createDemoMenuOptions$9	()V
+	lambda$createDemoMenuOptions$11	(ZLnet/minecraft/client/gui/components/Button;)V	lambda$createDemoMenuOptions$10	(ZLnet/minecraft/client/gui/components/Button;)V
+	lambda$createDemoMenuOptions$12	(Lnet/minecraft/client/gui/components/Button;)V	lambda$createDemoMenuOptions$11	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$createNormalMenuOptions$7	(Lnet/minecraft/client/gui/components/Button;)V	lambda$createNormalMenuOptions$6	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$createNormalMenuOptions$8	(Lnet/minecraft/client/gui/components/Button;)V	lambda$createNormalMenuOptions$7	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$createNormalMenuOptions$9	(Lnet/minecraft/client/gui/components/Button;)V	lambda$createNormalMenuOptions$8	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$1	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$2	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$1	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$3	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$2	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$4	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$3	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$5	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$4	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$6	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$5	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$render$13	(Lnet/minecraft/client/gui/GuiGraphics;ILjava/lang/Integer;Ljava/lang/String;)V
+	lambda$render$14	(Lnet/minecraft/client/gui/GuiGraphics;ILjava/lang/Integer;Ljava/lang/String;)V
+c	net/minecraft/client/gui/screens/advancements/AdvancementsScreen
+	lambda$init$0	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$1	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$2	(Lnet/minecraft/client/gui/components/Button;)V	lambda$init$0	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$3	(Lnet/minecraft/client/gui/components/AbstractWidget;)V	lambda$init$1	(Lnet/minecraft/client/gui/screens/advancements/AdvancementsScreen;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+c	net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen
+	lambda$getTooltipFromContainerItem$7	(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;Lnet/minecraft/tags/TagKey;)V	lambda$getTooltipFromContainerItem$3	(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;Lnet/minecraft/tags/TagKey;)V
+	lambda$init$1	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$2	(Lnet/minecraft/client/gui/components/Button;)V
+	lambda$init$3	(Lnet/neoforged/neoforge/client/gui/CreativeTabsScreenPage;)Z
+	lambda$tryRebuildTabContents$0	(Lnet/minecraft/client/multiplayer/SessionSearchTrees;Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/world/item/CreativeModeTab;)V
+	lambda$updateVisibleTags$4	(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z	lambda$updateVisibleTags$0	(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z
+	lambda$updateVisibleTags$5	(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z	lambda$updateVisibleTags$1	(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z
+	lambda$updateVisibleTags$6	(Ljava/util/function/Predicate;Lnet/minecraft/tags/TagKey;)Z	lambda$updateVisibleTags$2	(Ljava/util/function/Predicate;Lnet/minecraft/tags/TagKey;)Z
+c	net/minecraft/client/gui/screens/packs/PackSelectionModel
+	lambda$findNewPacks$4	(Lnet/minecraft/server/packs/repository/Pack;)Z
+	lambda$getSelected$3	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/client/gui/screens/packs/PackSelectionModel$Entry;	lambda$getSelected$1	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/client/gui/screens/packs/PackSelectionModel$Entry;
+	lambda$getUnselected$2	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/client/gui/screens/packs/PackSelectionModel$Entry;	lambda$getUnselected$0	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/client/gui/screens/packs/PackSelectionModel$Entry;
+	lambda$new$0	(Lnet/minecraft/server/packs/repository/Pack;)Z
+	lambda$new$1	(Lnet/minecraft/server/packs/repository/Pack;)Z
+c	net/minecraft/client/gui/screens/worldselection/CreateWorldScreen
+	lambda$new$0	(Lnet/minecraft/client/gui/components/AbstractWidget;)V	lambda$new$0	(Lnet/minecraft/client/gui/screens/worldselection/CreateWorldScreen;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+c	net/minecraft/client/gui/screens/worldselection/ExperimentsScreen
+	lambda$init$6	(Lnet/minecraft/client/gui/components/AbstractWidget;)V	lambda$init$6	(Lnet/minecraft/client/gui/screens/worldselection/ExperimentsScreen;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+c	net/minecraft/client/gui/screens/worldselection/WorldOpenFlows
+	lambda$openWorldCheckWorldStemCompatibility$12	(ZLnet/minecraft/server/WorldStem;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Ljava/lang/Runnable;)V	lambda$openWorldCheckWorldStemCompatibility$12	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/WorldStem;Lnet/minecraft/server/packs/repository/PackRepository;Ljava/lang/Runnable;)V
+c	net/minecraft/client/main/Main
+	lambda$main$0	()V
+c	net/minecraft/client/multiplayer/ClientPacketListener
+	lambda$handleLightUpdatePacket$13	(IILnet/minecraft/network/protocol/game/ClientboundLightUpdatePacketData;)V	lambda$handleLightUpdatePacket$12	(IILnet/minecraft/network/protocol/game/ClientboundLightUpdatePacketData;)V
+	lambda$handlePlaceRecipe$12	(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/item/crafting/RecipeHolder;)V	lambda$handlePlaceRecipe$11	(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/item/crafting/RecipeHolder;)V
+	lambda$handleSetPlayerTeamPacket$11	(Lnet/minecraft/world/scores/PlayerTeam;Lnet/minecraft/network/protocol/game/ClientboundSetPlayerTeamPacket$Parameters;)V	lambda$handleSetPlayerTeamPacket$10	(Lnet/minecraft/world/scores/PlayerTeam;Lnet/minecraft/network/protocol/game/ClientboundSetPlayerTeamPacket$Parameters;)V
+	lambda$handleUpdateTags$10	(Lnet/minecraft/world/item/CreativeModeTab;)V
+	lambda$sendCommand$14	(Ljava/time/Instant;JLnet/minecraft/network/chat/LastSeenMessagesTracker$Update;Ljava/lang/String;)Lnet/minecraft/network/chat/MessageSignature;	lambda$sendCommand$13	(Ljava/time/Instant;JLnet/minecraft/network/chat/LastSeenMessagesTracker$Update;Ljava/lang/String;)Lnet/minecraft/network/chat/MessageSignature;
+	lambda$tick$15	(Ljava/util/Optional;)V	lambda$tick$14	(Ljava/util/Optional;)V
+c	net/minecraft/client/multiplayer/MultiPlayerGameMode
+	lambda$startDestroyBlock$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$LeftClickBlock;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;	lambda$startDestroyBlock$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;
+c	net/minecraft/client/multiplayer/SessionSearchTrees
+	lambda$updateCreativeTags$11	(Lnet/minecraft/client/multiplayer/SessionSearchTrees$Key;Ljava/util/List;)V	lambda$updateCreativeTags$11	(Ljava/util/List;)V
+	lambda$updateCreativeTooltips$15	(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/client/multiplayer/SessionSearchTrees$Key;Ljava/util/List;)V	lambda$updateCreativeTooltips$15	(Lnet/minecraft/core/HolderLookup$Provider;Ljava/util/List;)V
+c	net/minecraft/client/particle/ParticleEngine
+	lambda$destroy$14	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;DDDDDD)V	lambda$destroy$13	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;DDDDDD)V
+	lambda$render$13	(Lnet/minecraft/client/particle/ParticleRenderType;)Z
+c	net/minecraft/client/player/LocalPlayer
+	lambda$aiStep$0	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$aiStep$1	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$aiStep$2	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$updateAutoJump$3	(Lnet/minecraft/world/phys/shapes/VoxelShape;)Ljava/util/stream/Stream;	lambda$updateAutoJump$0	(Lnet/minecraft/world/phys/shapes/VoxelShape;)Ljava/util/stream/Stream;
+c	net/minecraft/client/renderer/ItemBlockRenderTypes
+	lambda$createSetFromPredicate$3	(I)[Lnet/minecraft/client/renderer/RenderType;
+	lambda$static$2	(Lit/unimi/dsi/fastutil/objects/Object2ObjectOpenHashMap;)V
+c	net/minecraft/client/renderer/LevelRenderer
+	lambda$addParticle$8	(Lnet/minecraft/core/particles/ParticleOptions;)Ljava/lang/String;	lambda$addParticle$5	(Lnet/minecraft/core/particles/ParticleOptions;)Ljava/lang/String;
+	lambda$addParticle$9	(DDD)Ljava/lang/String;	lambda$addParticle$6	(DDD)Ljava/lang/String;
+	lambda$destroyBlockProgress$12	(J)Ljava/util/SortedSet;	lambda$destroyBlockProgress$9	(J)Ljava/util/SortedSet;
+	lambda$levelEvent$10	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder$Reference;)V	lambda$levelEvent$8	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder$Reference;)V
+	lambda$levelEvent$11	(Lnet/minecraft/util/RandomSource;)Lnet/minecraft/world/phys/Vec3;
+	lambda$renderLevel$3	(Lnet/minecraft/client/particle/ParticleRenderType;)Z
+	lambda$renderLevel$4	(Lnet/minecraft/client/particle/ParticleRenderType;)Z
+	lambda$renderLevel$5	(Lnet/minecraft/client/particle/ParticleRenderType;)Z
+	lambda$renderSectionLayer$6	(Lnet/minecraft/client/renderer/RenderType;)Ljava/lang/String;	lambda$renderSectionLayer$3	(Lnet/minecraft/client/renderer/RenderType;)Ljava/lang/String;
+	lambda$renderShape$7	(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;DDDFFFFDDDDDD)V	lambda$renderShape$4	(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;DDDFFFFDDDDDD)V
+c	net/minecraft/client/renderer/block/model/BlockElement
+	lambda$new$0	(Lnet/minecraft/client/renderer/block/model/BlockElementFace;)V
+c	net/minecraft/client/renderer/chunk/SectionCompiler
+	lambda$compile$0	(Ljava/util/Map;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Lnet/minecraft/client/renderer/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;
+c	net/minecraft/client/renderer/entity/player/PlayerRenderer
+	lambda$setupRotations$0	(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/client/renderer/texture/Stitcher
+	lambda$stitch$3	(Ljava/lang/StringBuilder;Lnet/minecraft/client/renderer/texture/Stitcher$Holder;)V
+	lambda$stitch$4	(Lnet/minecraft/client/renderer/texture/Stitcher$Holder;)Lnet/minecraft/client/renderer/texture/Stitcher$Entry;	lambda$stitch$3	(Lnet/minecraft/client/renderer/texture/Stitcher$Holder;)Lnet/minecraft/client/renderer/texture/Stitcher$Entry;
+c	net/minecraft/client/renderer/texture/atlas/SpriteResourceLoader
+	lambda$create$0	(Ljava/util/Collection;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/server/packs/resources/Resource;Lnet/neoforged/neoforge/client/textures/SpriteContentsConstructor;)Lnet/minecraft/client/renderer/texture/SpriteContents;	lambda$create$0	(Ljava/util/Collection;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/server/packs/resources/Resource;)Lnet/minecraft/client/renderer/texture/SpriteContents;
+c	net/minecraft/client/resources/model/WeightedBakedModel
+	lambda$getQuads$0	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/neoforged/neoforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/util/random/WeightedEntry$Wrapper;)Ljava/util/List;	lambda$getQuads$0	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraft/util/random/WeightedEntry$Wrapper;)Ljava/util/List;
+	lambda$getRenderTypes$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/RandomSource;Lnet/neoforged/neoforge/client/model/data/ModelData;Lnet/minecraft/util/random/WeightedEntry$Wrapper;)Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;
+c	net/minecraft/client/sounds/SoundEngine
+	lambda$play$6	(Lcom/mojang/blaze3d/audio/SoundBuffer;Lnet/minecraft/client/resources/sounds/SoundInstance;Lcom/mojang/blaze3d/audio/Channel;)V	lambda$play$6	(Lcom/mojang/blaze3d/audio/SoundBuffer;Lcom/mojang/blaze3d/audio/Channel;)V
+	lambda$play$7	(Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;Lnet/minecraft/client/resources/sounds/SoundInstance;Lcom/mojang/blaze3d/audio/SoundBuffer;)V	lambda$play$7	(Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;Lcom/mojang/blaze3d/audio/SoundBuffer;)V
+	lambda$play$8	(Lnet/minecraft/client/sounds/AudioStream;Lnet/minecraft/client/resources/sounds/SoundInstance;Lcom/mojang/blaze3d/audio/Channel;)V	lambda$play$8	(Lnet/minecraft/client/sounds/AudioStream;Lcom/mojang/blaze3d/audio/Channel;)V
+	lambda$play$9	(Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;Lnet/minecraft/client/resources/sounds/SoundInstance;Lnet/minecraft/client/sounds/AudioStream;)V	lambda$play$9	(Lnet/minecraft/client/sounds/ChannelAccess$ChannelHandle;Lnet/minecraft/client/sounds/AudioStream;)V
+c	net/minecraft/commands/Commands
+	lambda$createValidator$9	(Lnet/minecraft/commands/Commands$ParseFunction;Ljava/lang/String;)Z	lambda$createValidator$7	(Lnet/minecraft/commands/Commands$ParseFunction;Ljava/lang/String;)Z
+	lambda$fillUsableCommands$7	(Lnet/minecraft/commands/SharedSuggestionProvider;)Z	lambda$fillUsableCommands$5	(Lnet/minecraft/commands/SharedSuggestionProvider;)Z
+	lambda$fillUsableCommands$8	(Lcom/mojang/brigadier/context/CommandContext;)I	lambda$fillUsableCommands$6	(Lcom/mojang/brigadier/context/CommandContext;)I
+	lambda$sendCommands$5	(Lcom/mojang/brigadier/context/CommandContext;)I
+	lambda$sendCommands$6	(Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/suggestion/SuggestionProvider;
+	lambda$validate$10	(Lcom/mojang/brigadier/CommandDispatcher;Lcom/mojang/brigadier/tree/CommandNode;Lcom/mojang/brigadier/tree/CommandNode;Lcom/mojang/brigadier/tree/CommandNode;Ljava/util/Collection;)V	lambda$validate$8	(Lcom/mojang/brigadier/CommandDispatcher;Lcom/mojang/brigadier/tree/CommandNode;Lcom/mojang/brigadier/tree/CommandNode;Lcom/mojang/brigadier/tree/CommandNode;Ljava/util/Collection;)V
+	lambda$validate$11	(Lcom/mojang/brigadier/arguments/ArgumentType;)Z	lambda$validate$9	(Lcom/mojang/brigadier/arguments/ArgumentType;)Z
+	lambda$validate$12	(Lcom/mojang/brigadier/arguments/ArgumentType;)Ljava/lang/String;	lambda$validate$10	(Lcom/mojang/brigadier/arguments/ArgumentType;)Ljava/lang/String;
+c	net/minecraft/core/MappedRegistry
+	lambda$bindTags$9	(Ljava/util/Map;Lnet/minecraft/core/Holder$Reference;)V	lambda$bindTags$8	(Ljava/util/Map;Lnet/minecraft/core/Holder$Reference;)V
+	lambda$bindTags$10	(Ljava/util/Map;Lnet/minecraft/tags/TagKey;Ljava/util/List;)V	lambda$bindTags$9	(Ljava/util/Map;Lnet/minecraft/tags/TagKey;Ljava/util/List;)V
+	lambda$bindTags$11	(Lnet/minecraft/tags/TagKey;)Ljava/lang/String;	lambda$bindTags$10	(Lnet/minecraft/tags/TagKey;)Ljava/lang/String;
+	lambda$bindTags$12	(Ljava/util/Map;Lnet/minecraft/tags/TagKey;Ljava/util/List;)V	lambda$bindTags$11	(Ljava/util/Map;Lnet/minecraft/tags/TagKey;Ljava/util/List;)V
+	lambda$clear$15	(ZLnet/neoforged/neoforge/registries/callback/ClearCallback;)V
+	lambda$createIntrusiveHolder$8	(Ljava/lang/Object;)Lnet/minecraft/core/Holder$Reference;	lambda$createIntrusiveHolder$7	(Ljava/lang/Object;)Lnet/minecraft/core/Holder$Reference;
+	lambda$freeze$7	(Lnet/neoforged/neoforge/registries/callback/BakeCallback;)V
+	lambda$getOrCreateHolderOrThrow$3	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;	lambda$getOrCreateHolderOrThrow$2	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;
+	lambda$getTags$4	(Ljava/util/Map$Entry;)Lcom/mojang/datafixers/util/Pair;	lambda$getTags$3	(Ljava/util/Map$Entry;)Lcom/mojang/datafixers/util/Pair;
+	lambda$register$2	(ILnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/neoforged/neoforge/registries/callback/AddCallback;)V
+	lambda$resetTags$13	(Lnet/minecraft/core/HolderSet$Named;)V	lambda$resetTags$12	(Lnet/minecraft/core/HolderSet$Named;)V
+	lambda$resetTags$14	(Lnet/minecraft/core/Holder$Reference;)V	lambda$resetTags$13	(Lnet/minecraft/core/Holder$Reference;)V
+c	net/minecraft/core/dispenser/ShearsDispenseItemBehavior
+	lambda$tryShearLivingEntity$2	(Lnet/neoforged/neoforge/common/IShearable;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V
+c	net/minecraft/data/DataGenerator
+	lambda$merge$1	(Ljava/lang/String;Lnet/minecraft/data/DataProvider;)V
+c	net/minecraft/data/Main
+	lambda$bindRegistries$2	(Ljava/util/function/BiFunction;Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/DataProvider;	lambda$bindRegistries$1	(Ljava/util/function/BiFunction;Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/DataProvider;
+	lambda$createStandardGenerator$3	(Ljava/util/Collection;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/structures/SnbtToNbt;	lambda$createStandardGenerator$2	(Ljava/util/Collection;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/structures/SnbtToNbt;
+	lambda$createStandardGenerator$4	(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/data/tags/TagsProvider;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/tags/VanillaItemTagsProvider;	lambda$createStandardGenerator$3	(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/data/tags/TagsProvider;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/tags/VanillaItemTagsProvider;
+	lambda$createStandardGenerator$5	(Ljava/util/Collection;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/structures/NbtToSnbt;	lambda$createStandardGenerator$4	(Ljava/util/Collection;Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/structures/NbtToSnbt;
+	lambda$createStandardGenerator$6	(Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/metadata/PackMetadataGenerator;	lambda$createStandardGenerator$5	(Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/metadata/PackMetadataGenerator;
+	lambda$createStandardGenerator$7	(Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/metadata/PackMetadataGenerator;	lambda$createStandardGenerator$6	(Lnet/minecraft/data/PackOutput;)Lnet/minecraft/data/metadata/PackMetadataGenerator;
+	lambda$main$1	(Ljava/lang/String;)Ljava/nio/file/Path;
+c	net/minecraft/data/loot/LootTableProvider
+	lambda$run$3	(Ljava/lang/String;Ljava/lang/String;)V	lambda$run$4	(Ljava/lang/String;Ljava/lang/String;)V
+	lambda$run$4	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;Ljava/util/Map$Entry;)Ljava/util/concurrent/CompletableFuture;	lambda$run$5	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;Ljava/util/Map$Entry;)Ljava/util/concurrent/CompletableFuture;
+	lambda$run$5	(I)[Ljava/util/concurrent/CompletableFuture;	lambda$run$6	(I)[Ljava/util/concurrent/CompletableFuture;
+	lambda$validate$6	(Lnet/minecraft/world/level/storage/loot/ValidationContext;Lnet/minecraft/core/Holder$Reference;)V
+c	net/minecraft/data/recipes/RecipeProvider
+	lambda$colorBlockWithDye$18	(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/Item;)Z	lambda$colorBlockWithDye$3	(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/Item;)Z
+	lambda$generateForEnabledBlockFamilies$17	(Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/BlockFamily;)V	lambda$generateForEnabledBlockFamilies$2	(Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/BlockFamily;)V
+	lambda$generateRecipes$20	(Lnet/minecraft/data/recipes/RecipeBuilder;Lnet/minecraft/data/BlockFamily$Variant;Ljava/lang/String;)V	lambda$generateRecipes$5	(Lnet/minecraft/data/recipes/RecipeBuilder;Lnet/minecraft/data/BlockFamily$Variant;Ljava/lang/String;)V
+	lambda$generateRecipes$21	(Lnet/minecraft/world/level/ItemLike;)Ljava/lang/String;	lambda$generateRecipes$6	(Lnet/minecraft/world/level/ItemLike;)Ljava/lang/String;
+	lambda$generateRecipes$22	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/BlockFamily;Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/data/BlockFamily$Variant;Lnet/minecraft/world/level/block/Block;)V	lambda$generateRecipes$7	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/BlockFamily;Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/data/BlockFamily$Variant;Lnet/minecraft/world/level/block/Block;)V
+	lambda$run$15	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletionStage;	lambda$run$0	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletionStage;
+	lambda$run$16	(I)[Ljava/util/concurrent/CompletableFuture;	lambda$run$1	(I)[Ljava/util/concurrent/CompletableFuture;
+	lambda$static$0	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$8	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$1	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$9	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$2	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$10	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$3	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$11	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$4	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$12	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$5	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$13	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$6	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$14	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$7	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$15	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$8	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$16	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$9	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$17	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$10	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$18	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$11	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$19	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$12	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$20	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$13	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$21	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$static$14	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;	lambda$static$22	(Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/data/recipes/RecipeBuilder;
+	lambda$waxRecipes$19	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;)V	lambda$waxRecipes$4	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/data/recipes/RecipeOutput;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;)V
+c	net/minecraft/data/registries/RegistriesDatapackGenerator
+	lambda$dumpRegistryCap$4	(Lnet/minecraft/core/Holder$Reference;)Z
+	lambda$dumpRegistryCap$5	(Lnet/minecraft/data/PackOutput$PathProvider;Lnet/minecraft/data/CachedOutput;Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/Codec;Lnet/minecraft/core/Holder$Reference;)Ljava/util/concurrent/CompletableFuture;	lambda$dumpRegistryCap$3	(Lnet/minecraft/data/PackOutput$PathProvider;Lnet/minecraft/data/CachedOutput;Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryDataLoader$RegistryData;Lnet/minecraft/core/Holder$Reference;)Ljava/util/concurrent/CompletableFuture;
+	lambda$dumpRegistryCap$6	(I)[Ljava/util/concurrent/CompletableFuture;	lambda$dumpRegistryCap$4	(I)[Ljava/util/concurrent/CompletableFuture;
+	lambda$dumpRegistryCap$7	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/data/CachedOutput;Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/Codec;Lnet/minecraft/core/HolderLookup$RegistryLookup;)Ljava/util/concurrent/CompletableFuture;	lambda$dumpRegistryCap$5	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/data/CachedOutput;Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryDataLoader$RegistryData;Lnet/minecraft/core/HolderLookup$RegistryLookup;)Ljava/util/concurrent/CompletableFuture;
+	lambda$dumpValue$8	(Lnet/minecraft/data/CachedOutput;Ljava/nio/file/Path;Lcom/google/gson/JsonElement;)Ljava/util/concurrent/CompletableFuture;	lambda$dumpValue$6	(Lnet/minecraft/data/CachedOutput;Ljava/nio/file/Path;Lcom/google/gson/JsonElement;)Ljava/util/concurrent/CompletableFuture;
+	lambda$dumpValue$9	(Ljava/nio/file/Path;Lcom/mojang/serialization/DataResult$Error;)Ljava/util/concurrent/CompletableFuture;	lambda$dumpValue$7	(Ljava/nio/file/Path;Lcom/mojang/serialization/DataResult$Error;)Ljava/util/concurrent/CompletableFuture;
+	lambda$new$0	(Ljava/lang/String;)Z
+	lambda$run$1	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryDataLoader$RegistryData;)Ljava/util/stream/Stream;	lambda$run$0	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryDataLoader$RegistryData;)Ljava/util/stream/Stream;
+	lambda$run$2	(I)[Ljava/util/concurrent/CompletableFuture;	lambda$run$1	(I)[Ljava/util/concurrent/CompletableFuture;
+	lambda$run$3	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletionStage;	lambda$run$2	(Lnet/minecraft/data/CachedOutput;Lnet/minecraft/core/HolderLookup$Provider;)Ljava/util/concurrent/CompletionStage;
+c	net/minecraft/gametest/framework/GameTestRegistry
+	lambda$findTestFunction$4	(Ljava/lang/String;Lnet/minecraft/gametest/framework/TestFunction;)Z	lambda$findTestFunction$3	(Ljava/lang/String;Lnet/minecraft/gametest/framework/TestFunction;)Z
+	lambda$getAfterBatchFunction$3	(Lnet/minecraft/server/level/ServerLevel;)V	lambda$getAfterBatchFunction$2	(Lnet/minecraft/server/level/ServerLevel;)V
+	lambda$getBeforeBatchFunction$2	(Lnet/minecraft/server/level/ServerLevel;)V	lambda$getBeforeBatchFunction$1	(Lnet/minecraft/server/level/ServerLevel;)V
+	lambda$getTestFunctionsForClassName$1	(Ljava/lang/String;Lnet/minecraft/gametest/framework/TestFunction;)Z	lambda$getTestFunctionsForClassName$0	(Ljava/lang/String;Lnet/minecraft/gametest/framework/TestFunction;)Z
+	lambda$register$0	(Ljava/util/Set;Lnet/minecraft/gametest/framework/TestFunction;)Z
+	lambda$turnMethodIntoConsumer$5	(Ljava/lang/reflect/Method;Ljava/lang/Object;)V	lambda$turnMethodIntoConsumer$4	(Ljava/lang/reflect/Method;Ljava/lang/Object;)V
+c	net/minecraft/locale/Language
+	lambda$loadFromJson$1	(Ljava/lang/String;Lnet/minecraft/network/chat/Component;)V
+	lambda$loadFromJson$2	(Ljava/util/Map$Entry;Ljava/lang/String;)Lcom/google/gson/JsonParseException;
+	lambda$parseTranslations$0	(Ljava/lang/String;Lnet/minecraft/network/chat/Component;)V
+c	net/minecraft/network/RegistryFriendlyByteBuf
+	lambda$decorator$0	(Lnet/minecraft/core/RegistryAccess;Lnet/neoforged/neoforge/network/connection/ConnectionType;Lio/netty/buffer/ByteBuf;)Lnet/minecraft/network/RegistryFriendlyByteBuf;
+	lambda$decorator$1	(Lnet/minecraft/core/RegistryAccess;Lio/netty/buffer/ByteBuf;)Lnet/minecraft/network/RegistryFriendlyByteBuf;	lambda$decorator$0	(Lnet/minecraft/core/RegistryAccess;Lio/netty/buffer/ByteBuf;)Lnet/minecraft/network/RegistryFriendlyByteBuf;
+c	net/minecraft/network/chat/contents/TranslatableContents
+	lambda$filterAllowedArguments$8	()Ljava/lang/String;	lambda$filterAllowedArguments$0	()Ljava/lang/String;
+	lambda$static$0	(Ljava/lang/Object;)Ljava/lang/Object;	lambda$static$1	(Ljava/lang/Object;)Ljava/lang/Object;
+	lambda$static$1	(Lnet/minecraft/network/chat/Component;)Ljava/lang/Object;	lambda$static$2	(Lnet/minecraft/network/chat/Component;)Ljava/lang/Object;
+	lambda$static$2	(Lcom/mojang/datafixers/util/Either;)Ljava/lang/Object;	lambda$static$3	(Lcom/mojang/datafixers/util/Either;)Ljava/lang/Object;
+	lambda$static$3	(Ljava/lang/Object;)Lcom/mojang/datafixers/util/Either;	lambda$static$4	(Ljava/lang/Object;)Lcom/mojang/datafixers/util/Either;
+	lambda$static$4	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/lang/String;	lambda$static$5	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/lang/String;
+	lambda$static$5	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/util/Optional;	lambda$static$6	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/util/Optional;
+	lambda$static$6	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/util/Optional;	lambda$static$7	(Lnet/minecraft/network/chat/contents/TranslatableContents;)Ljava/util/Optional;
+	lambda$static$7	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$static$8	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+c	net/minecraft/network/codec/ByteBufCodecs$14
+	lambda$decode$0	(Lio/netty/buffer/ByteBuf;)Ljava/lang/String;
+	lambda$encode$1	(Lio/netty/buffer/ByteBuf;Ljava/lang/String;)V
+c	net/minecraft/network/codec/ByteBufCodecs$19
+	lambda$decode$0	(Lnet/minecraft/nbt/Tag;Ljava/lang/String;)Lio/netty/handler/codec/DecoderException;
+	lambda$encode$1	(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException;
+c	net/minecraft/network/codec/ByteBufCodecs$22
+	lambda$encode$0	(Lnet/minecraft/network/codec/StreamCodec;Lio/netty/buffer/ByteBuf;Lnet/minecraft/network/codec/StreamCodec;Ljava/lang/Object;Ljava/lang/Object;)V
+c	net/minecraft/network/codec/ByteBufCodecs$23
+	lambda$encode$0	(Lio/netty/buffer/ByteBuf;Lnet/minecraft/network/codec/StreamCodec;Ljava/lang/Object;)V
+	lambda$encode$1	(Lio/netty/buffer/ByteBuf;Lnet/minecraft/network/codec/StreamCodec;Ljava/lang/Object;)V
+c	net/minecraft/network/codec/ByteBufCodecs$27
+	lambda$holderSetCodec$0	(Lnet/minecraft/resources/ResourceKey;Lnet/neoforged/neoforge/registries/holdersets/HolderSetType;)Lnet/minecraft/network/codec/StreamCodec;
+c	net/minecraft/network/codec/ByteBufCodecs
+	lambda$compoundTagCodec$2	(Lnet/minecraft/nbt/Tag;)Lnet/minecraft/nbt/CompoundTag;	lambda$compoundTagCodec$1	(Lnet/minecraft/nbt/Tag;)Lnet/minecraft/nbt/CompoundTag;
+	lambda$compoundTagCodec$3	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/Tag;	lambda$compoundTagCodec$2	(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/Tag;
+	lambda$static$1	()Lnet/minecraft/nbt/NbtAccounter;	lambda$static$3	()Lnet/minecraft/nbt/NbtAccounter;
+c	net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket
+	lambda$static$2	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/network/codec/StreamCodec;
+	lambda$static$3	(Ljava/util/ArrayList;)V
+c	net/minecraft/resources/FileToIdConverter
+	lambda$listMatchingResourceStacksFromNamespace$3	(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z
+	lambda$listMatchingResourcesFromNamespace$2	(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Z
+c	net/minecraft/resources/HolderSetCodec
+	lambda$decode$4	(Lnet/minecraft/core/HolderGetter;Lnet/minecraft/tags/TagKey;)Lcom/mojang/serialization/DataResult;	lambda$decode$3	(Lnet/minecraft/core/HolderGetter;Lnet/minecraft/tags/TagKey;)Lcom/mojang/serialization/DataResult;
+	lambda$decode$5	(Ljava/util/List;)Lcom/mojang/serialization/DataResult;	lambda$decode$4	(Ljava/util/List;)Lcom/mojang/serialization/DataResult;
+	lambda$decode$6	(Lnet/minecraft/core/HolderGetter;Lcom/mojang/datafixers/util/Either;)Lcom/mojang/serialization/DataResult;
+	lambda$decode$7	(Lcom/mojang/datafixers/util/Pair;Lnet/minecraft/core/HolderSet;)Lcom/mojang/datafixers/util/Pair;	lambda$decode$5	(Lcom/mojang/datafixers/util/Pair;Lnet/minecraft/core/HolderSet;)Lcom/mojang/datafixers/util/Pair;
+	lambda$decode$8	(Lnet/minecraft/core/HolderGetter;Lcom/mojang/datafixers/util/Pair;)Lcom/mojang/serialization/DataResult;	lambda$decode$6	(Lnet/minecraft/core/HolderGetter;Lcom/mojang/datafixers/util/Pair;)Lcom/mojang/serialization/DataResult;
+	lambda$decodeWithoutRegistry$12	(Lnet/minecraft/core/Holder;)Ljava/lang/String;	lambda$decodeWithoutRegistry$10	(Lnet/minecraft/core/Holder;)Ljava/lang/String;
+	lambda$decodeWithoutRegistry$13	(Lcom/mojang/datafixers/util/Pair;)Lcom/mojang/serialization/DataResult;	lambda$decodeWithoutRegistry$11	(Lcom/mojang/datafixers/util/Pair;)Lcom/mojang/serialization/DataResult;
+	lambda$encode$11	(Lnet/minecraft/core/HolderSet;)Ljava/lang/String;	lambda$encode$9	(Lnet/minecraft/core/HolderSet;)Ljava/lang/String;
+	lambda$lookupTag$9	(Lnet/minecraft/tags/TagKey;)Ljava/lang/String;	lambda$lookupTag$7	(Lnet/minecraft/tags/TagKey;)Ljava/lang/String;
+	lambda$lookupTag$10	(Lnet/minecraft/tags/TagKey;)Lcom/mojang/serialization/DataResult;	lambda$lookupTag$8	(Lnet/minecraft/tags/TagKey;)Lcom/mojang/serialization/DataResult;
+	lambda$new$3	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;ZLnet/neoforged/neoforge/registries/holdersets/HolderSetType;)Lcom/mojang/serialization/MapCodec;
+c	net/minecraft/resources/RegistryDataLoader$RegistryData
+	lambda$new$0	(Lnet/neoforged/neoforge/registries/RegistryBuilder;)V
+c	net/minecraft/resources/RegistryDataLoader
+	lambda$loadElementFromResource$13	(Lnet/minecraft/core/WritableRegistry;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/RegistrationInfo;Ljava/lang/Object;)V
+	lambda$loadElementFromResource$14	(Lnet/minecraft/resources/ResourceKey;)V
+c	net/minecraft/resources/RegistryOps
+	lambda$retrieveElement$12	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/RegistryOps$RegistryInfo;)Ljava/util/Optional;	lambda$retrieveElement$6	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/RegistryOps$RegistryInfo;)Ljava/util/Optional;
+	lambda$retrieveElement$13	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;	lambda$retrieveElement$7	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;
+	lambda$retrieveElement$14	(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/DataResult;	lambda$retrieveElement$8	(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/DataResult;
+	lambda$retrieveElement$15	()Ljava/lang/String;	lambda$retrieveElement$9	()Ljava/lang/String;
+	lambda$retrieveElement$16	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/DynamicOps;)Lcom/mojang/serialization/DataResult;	lambda$retrieveElement$10	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/DynamicOps;)Lcom/mojang/serialization/DataResult;
+	lambda$retrieveElement$17	(Ljava/lang/Object;)Lnet/minecraft/core/Holder$Reference;	lambda$retrieveElement$11	(Ljava/lang/Object;)Lnet/minecraft/core/Holder$Reference;
+	lambda$retrieveRegistryLookup$6	()Ljava/lang/String;
+	lambda$retrieveRegistryLookup$7	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;
+	lambda$retrieveRegistryLookup$8	(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/resources/RegistryOps$RegistryInfo;)Lcom/mojang/serialization/DataResult;
+	lambda$retrieveRegistryLookup$9	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;
+	lambda$retrieveRegistryLookup$10	(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/DataResult;
+	lambda$retrieveRegistryLookup$11	(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/DynamicOps;)Lcom/mojang/serialization/DataResult;
+c	net/minecraft/server/Main
+	lambda$main$0	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/core/BlockPos;Ljava/lang/Thread;)Lnet/minecraft/gametest/framework/GameTestServer;
+	lambda$main$1	(Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/nbt/Tag;)Lcom/mojang/serialization/DataResult;
+	lambda$main$2	(Lcom/mojang/serialization/Dynamic;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Ljoptsimple/OptionSpec;Lnet/minecraft/server/WorldLoader$DataLoadContext;)Lnet/minecraft/server/WorldLoader$DataLoadOutput;	lambda$main$0	(Lcom/mojang/serialization/Dynamic;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Ljoptsimple/OptionSpec;Lnet/minecraft/server/WorldLoader$DataLoadContext;)Lnet/minecraft/server/WorldLoader$DataLoadOutput;
+	lambda$main$3	(Lnet/minecraft/server/WorldLoader$InitConfig;Lcom/mojang/serialization/Dynamic;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Ljoptsimple/OptionSpec;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;	lambda$main$1	(Lnet/minecraft/server/WorldLoader$InitConfig;Lcom/mojang/serialization/Dynamic;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Ljoptsimple/OptionSpec;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;
+	lambda$main$4	()Z	lambda$main$2	()Z
+	lambda$main$5	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/server/WorldStem;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Lnet/minecraft/server/Services;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljava/lang/Thread;)Lnet/minecraft/server/dedicated/DedicatedServer;	lambda$main$3	(Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/server/WorldStem;Lnet/minecraft/server/dedicated/DedicatedServerSettings;Lnet/minecraft/server/Services;Ljoptsimple/OptionSet;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljoptsimple/OptionSpec;Ljava/lang/Thread;)Lnet/minecraft/server/dedicated/DedicatedServer;
+c	net/minecraft/server/MinecraftServer
+	lambda$dumpNativeModules$33	(Lnet/minecraft/util/NativeModuleLister$NativeModuleInfo;)Ljava/lang/String;	lambda$dumpNativeModules$31	(Lnet/minecraft/util/NativeModuleLister$NativeModuleInfo;)Ljava/lang/String;
+	lambda$fillSystemReport$18	()Ljava/lang/String;	lambda$fillSystemReport$17	()Ljava/lang/String;
+	lambda$fillSystemReport$19	()Ljava/lang/String;	lambda$fillSystemReport$18	()Ljava/lang/String;
+	lambda$fillSystemReport$20	()Ljava/lang/String;	lambda$fillSystemReport$19	()Ljava/lang/String;
+	lambda$fillSystemReport$21	()Ljava/lang/String;	lambda$fillSystemReport$20	()Ljava/lang/String;
+	lambda$fillSystemReport$22	()Ljava/lang/String;	lambda$fillSystemReport$21	()Ljava/lang/String;
+	lambda$fillSystemReport$23	()Ljava/lang/String;	lambda$fillSystemReport$22	()Ljava/lang/String;
+	lambda$fillSystemReport$24	()Ljava/lang/String;	lambda$fillSystemReport$23	()Ljava/lang/String;
+	lambda$fillSystemReport$25	()Ljava/lang/String;	lambda$fillSystemReport$24	()Ljava/lang/String;
+	lambda$getSelectedPacks$31	(Ljava/util/Collection;Ljava/lang/String;)Z	lambda$getSelectedPacks$30	(Ljava/util/Collection;Ljava/lang/String;)Z
+	lambda$getWorldArray$32	(I)[Lnet/minecraft/server/level/ServerLevel;
+	lambda$reloadResources$26	(Ljava/util/Collection;)Lcom/google/common/collect/ImmutableList;	lambda$reloadResources$25	(Ljava/util/Collection;)Lcom/google/common/collect/ImmutableList;
+	lambda$reloadResources$27	(Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Throwable;)V	lambda$reloadResources$26	(Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Throwable;)V
+	lambda$reloadResources$28	(Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;)Lnet/minecraft/server/MinecraftServer$ReloadableResources;	lambda$reloadResources$27	(Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;)Lnet/minecraft/server/MinecraftServer$ReloadableResources;
+	lambda$reloadResources$29	(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;	lambda$reloadResources$28	(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;
+	lambda$reloadResources$30	(Ljava/util/Collection;Lnet/minecraft/server/MinecraftServer$ReloadableResources;)V	lambda$reloadResources$29	(Ljava/util/Collection;Lnet/minecraft/server/MinecraftServer$ReloadableResources;)V
+	lambda$startMetricsRecordingTick$34	(Ljava/nio/file/Path;)V	lambda$startMetricsRecordingTick$32	(Ljava/nio/file/Path;)V
+	lambda$startMetricsRecordingTick$35	(Ljava/nio/file/Path;)V	lambda$startMetricsRecordingTick$33	(Ljava/nio/file/Path;)V
+	lambda$startRecordingMetrics$36	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V	lambda$startRecordingMetrics$34	(Ljava/util/function/Consumer;Lnet/minecraft/util/profiling/ProfileResults;)V
+	lambda$storeChunkIoError$37	(Lnet/minecraft/world/level/chunk/storage/RegionStorageInfo;)Ljava/lang/String;	lambda$storeChunkIoError$35	(Lnet/minecraft/world/level/chunk/storage/RegionStorageInfo;)Ljava/lang/String;
+	lambda$storeChunkIoError$38	(Lnet/minecraft/world/level/chunk/storage/RegionStorageInfo;Lnet/minecraft/CrashReport;Lnet/minecraft/world/level/ChunkPos;)V	lambda$storeChunkIoError$36	(Lnet/minecraft/world/level/chunk/storage/RegionStorageInfo;Lnet/minecraft/CrashReport;Lnet/minecraft/world/level/ChunkPos;)V
+	lambda$tickChildren$17	(Lnet/minecraft/resources/ResourceKey;)[J
+c	net/minecraft/server/ReloadableServerResources
+	lambda$loadResources$0	(Lnet/minecraft/server/ReloadableServerResources;Lnet/minecraft/server/packs/resources/PreparableReloadListener;)V
+	lambda$loadResources$1	(Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Object;Ljava/lang/Throwable;)V	lambda$loadResources$0	(Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Object;Ljava/lang/Throwable;)V
+	lambda$loadResources$2	(Lnet/minecraft/server/packs/resources/PreparableReloadListener;)V
+	lambda$loadResources$3	(Ljava/util/List;)V
+	lambda$loadResources$4	(Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Void;)Lnet/minecraft/server/ReloadableServerResources;	lambda$loadResources$1	(Lnet/minecraft/server/ReloadableServerResources;Ljava/lang/Object;)Lnet/minecraft/server/ReloadableServerResources;
+	lambda$loadResources$5	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/commands/Commands$CommandSelection;ILnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lnet/minecraft/core/LayeredRegistryAccess;)Ljava/util/concurrent/CompletionStage;	lambda$loadResources$2	(Lnet/minecraft/world/flag/FeatureFlagSet;Lnet/minecraft/commands/Commands$CommandSelection;ILnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Lnet/minecraft/core/LayeredRegistryAccess;)Ljava/util/concurrent/CompletionStage;
+	lambda$updateRegistryTags$6	(Lnet/minecraft/tags/TagManager$LoadResult;)V	lambda$updateRegistryTags$3	(Lnet/minecraft/tags/TagManager$LoadResult;)V
+	lambda$updateRegistryTags$7	(Lnet/minecraft/resources/ResourceKey;Ljava/util/Map$Entry;)Lnet/minecraft/tags/TagKey;	lambda$updateRegistryTags$4	(Lnet/minecraft/resources/ResourceKey;Ljava/util/Map$Entry;)Lnet/minecraft/tags/TagKey;
+	lambda$updateRegistryTags$8	(Ljava/util/Map$Entry;)Ljava/util/List;	lambda$updateRegistryTags$5	(Ljava/util/Map$Entry;)Ljava/util/List;
+c	net/minecraft/server/advancements/AdvancementVisibilityEvaluator
+	lambda$isVisible$0	(Lnet/minecraft/advancements/AdvancementNode;Z)V
+c	net/minecraft/server/commands/DataPackCommand
+	lambda$listEnabledPacks$29	(Lnet/minecraft/server/packs/repository/Pack;)Z
+	lambda$listEnabledPacks$30	()Lnet/minecraft/network/chat/Component;	lambda$listEnabledPacks$29	()Lnet/minecraft/network/chat/Component;
+	lambda$listEnabledPacks$31	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/network/chat/Component;	lambda$listEnabledPacks$30	(Lnet/minecraft/server/packs/repository/Pack;)Lnet/minecraft/network/chat/Component;
+	lambda$listEnabledPacks$32	(Ljava/util/Collection;)Lnet/minecraft/network/chat/Component;	lambda$listEnabledPacks$31	(Ljava/util/Collection;)Lnet/minecraft/network/chat/Component;
+c	net/minecraft/server/commands/ForceLoadCommand
+	lambda$changeForceLoad$15	(ZLnet/minecraft/world/level/ChunkPos;Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/network/chat/Component;	lambda$changeForceLoad$15	(ZLnet/minecraft/world/level/ChunkPos;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/network/chat/Component;
+	lambda$changeForceLoad$16	(ZILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/level/ChunkPos;)Lnet/minecraft/network/chat/Component;	lambda$changeForceLoad$16	(ZILnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/level/ChunkPos;)Lnet/minecraft/network/chat/Component;
+	lambda$listForceLoad$11	(Lnet/minecraft/server/level/ServerLevel;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;	lambda$listForceLoad$11	(Lnet/minecraft/resources/ResourceKey;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;
+	lambda$listForceLoad$12	(ILnet/minecraft/server/level/ServerLevel;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;	lambda$listForceLoad$12	(ILnet/minecraft/resources/ResourceKey;Ljava/lang/String;)Lnet/minecraft/network/chat/Component;
+	lambda$queryForceLoad$10	(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/network/chat/Component;	lambda$queryForceLoad$10	(Lnet/minecraft/world/level/ChunkPos;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/network/chat/Component;
+	lambda$removeAll$14	(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/network/chat/Component;	lambda$removeAll$14	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/network/chat/Component;
+c	net/minecraft/server/commands/SetSpawnCommand
+	lambda$setSpawn$5	(Lnet/minecraft/core/BlockPos;FLnet/minecraft/commands/CommandSourceStack;Ljava/util/Collection;)Lnet/minecraft/network/chat/Component;	lambda$setSpawn$5	(Lnet/minecraft/core/BlockPos;FLjava/lang/String;Ljava/util/Collection;)Lnet/minecraft/network/chat/Component;
+c	net/minecraft/server/level/DistanceManager
+	lambda$addPlayer$8	(J)Lit/unimi/dsi/fastutil/objects/ObjectSet;	lambda$addPlayer$7	(J)Lit/unimi/dsi/fastutil/objects/ObjectSet;
+	lambda$addTicket$6	(J)Lnet/minecraft/util/SortedArraySet;
+	lambda$getTickets$7	(J)Lnet/minecraft/util/SortedArraySet;	lambda$getTickets$6	(J)Lnet/minecraft/util/SortedArraySet;
+c	net/minecraft/server/level/ServerPlayer
+	lambda$awardRecipesByKey$17	(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/stream/Stream;	lambda$awardRecipesByKey$15	(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/stream/Stream;
+	lambda$awardStat$16	(ILnet/minecraft/world/scores/ScoreAccess;)V	lambda$awardStat$14	(ILnet/minecraft/world/scores/ScoreAccess;)V
+	lambda$drop$19	(Lnet/minecraft/world/entity/player/Inventory;I)V	lambda$drop$17	(Lnet/minecraft/world/entity/player/Inventory;I)V
+	lambda$openMenu$15	(Lnet/minecraft/world/MenuProvider;Lnet/minecraft/world/inventory/AbstractContainerMenu;Ljava/util/function/Consumer;Lnet/minecraft/network/RegistryFriendlyByteBuf;)V
+	lambda$sendSystemMessage$18	(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/protocol/Packet;	lambda$sendSystemMessage$16	(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/protocol/Packet;
+	lambda$startSleepInBed$13	(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;
+	lambda$startSleepInBed$14	(Lnet/minecraft/util/Unit;)V	lambda$startSleepInBed$13	(Lnet/minecraft/util/Unit;)V
+c	net/minecraft/server/network/ServerConfigurationPacketListenerImpl
+	lambda$runConfiguration$0	(Lnet/minecraft/server/packs/PackResources;)Ljava/util/stream/Stream;
+c	net/minecraft/server/network/ServerGamePacketListenerImpl$1
+	lambda$onInteraction$0	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;	lambda$onInteraction$0	(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;
+c	net/minecraft/server/network/ServerGamePacketListenerImpl
+	lambda$handleChat$5	(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/PlayerChatMessage;Lnet/minecraft/server/network/FilteredText;)V	lambda$handleChat$5	(Lnet/minecraft/network/chat/PlayerChatMessage;Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/network/FilteredText;)V
+c	net/minecraft/server/packs/OverlayMetadataSection
+	lambda$static$0	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$static$1	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+	lambda$validateOverlayDir$1	(Ljava/lang/String;)Ljava/lang/String;	lambda$validateOverlayDir$0	(Ljava/lang/String;)Ljava/lang/String;
+c	net/minecraft/server/packs/repository/Pack
+	lambda$static$0	(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/Component;
+c	net/minecraft/server/packs/repository/PackRepository
+	lambda$discoverAvailable$2	(Ljava/util/Map;Lnet/minecraft/server/packs/repository/Pack;)V
+	lambda$getAvailableIds$3	(Lnet/minecraft/server/packs/repository/Pack;)Z
+	lambda$getSelectedIds$4	(Lnet/minecraft/server/packs/repository/Pack;)Z
+c	net/minecraft/tags/TagLoader
+	lambda$build$3	(Lnet/minecraft/util/DependencySorter;Lnet/minecraft/resources/ResourceLocation;Ljava/util/List;)V	lambda$build$2	(Lnet/minecraft/util/DependencySorter;Lnet/minecraft/resources/ResourceLocation;Ljava/util/List;)V
+	lambda$build$4	(Lnet/minecraft/resources/ResourceLocation;Ljava/util/Collection;)V	lambda$build$3	(Lnet/minecraft/resources/ResourceLocation;Ljava/util/Collection;)V
+	lambda$build$5	(Ljava/util/Map;Lnet/minecraft/resources/ResourceLocation;Ljava/util/Collection;)V	lambda$build$4	(Ljava/util/Map;Lnet/minecraft/resources/ResourceLocation;Ljava/util/Collection;)V
+	lambda$build$6	(Lnet/minecraft/tags/TagEntry$Lookup;Ljava/util/Map;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/tags/TagLoader$SortingEntry;)V	lambda$build$5	(Lnet/minecraft/tags/TagEntry$Lookup;Ljava/util/Map;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/tags/TagLoader$SortingEntry;)V
+	lambda$load$2	(Ljava/util/List;Ljava/lang/String;Lnet/minecraft/tags/TagEntry;)V
+c	net/minecraft/util/thread/BlockableEventLoop
+	lambda$submitAsync$1	(Ljava/lang/Throwable;)Ljava/util/concurrent/CompletionStage;
+c	net/minecraft/world/damagesource/DamageEffects
+	lambda$new$0	(Lnet/minecraft/sounds/SoundEvent;)Lnet/minecraft/sounds/SoundEvent;
+c	net/minecraft/world/effect/MobEffectInstance
+	lambda$asDetails$2	(Ljava/util/Set;)Z
+	lambda$tickDownDuration$3	(I)I	lambda$tickDownDuration$2	(I)I
+c	net/minecraft/world/entity/Entity
+	lambda$checkFallDamage$3	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	lambda$checkFallDamage$1	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+	lambda$countPlayerPassengers$20	(Lnet/minecraft/world/entity/Entity;)Z	lambda$countPlayerPassengers$13	(Lnet/minecraft/world/entity/Entity;)Z
+	lambda$fillCrashReportCategory$13	()Ljava/lang/String;	lambda$fillCrashReportCategory$6	()Ljava/lang/String;
+	lambda$fillCrashReportCategory$14	()Ljava/lang/String;	lambda$fillCrashReportCategory$7	()Ljava/lang/String;
+	lambda$fillCrashReportCategory$15	()Ljava/lang/String;	lambda$fillCrashReportCategory$8	()Ljava/lang/String;
+	lambda$fillCrashReportCategory$16	()Ljava/lang/String;	lambda$fillCrashReportCategory$9	()Ljava/lang/String;
+	lambda$getDisplayName$17	(Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$getDisplayName$10	(Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$getIndirectPassengers$19	()Ljava/util/Iterator;	lambda$getIndirectPassengers$12	()Ljava/util/Iterator;
+	lambda$isInFluidType$23	(Ljava/util/function/BiPredicate;Lit/unimi/dsi/fastutil/objects/Object2DoubleMap$Entry;)Z
+	lambda$isInFluidType$24	(Ljava/util/function/BiPredicate;Lit/unimi/dsi/fastutil/objects/Object2DoubleMap$Entry;)Z
+	lambda$isInWall$8	(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/core/BlockPos;)Z	lambda$isInWall$2	(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/core/BlockPos;)Z
+	lambda$isVisuallyCrawling$12	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$move$1	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$move$2	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$removePassenger$11	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;)Z	lambda$removePassenger$5	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;)Z
+	lambda$startRiding$9	(Lnet/minecraft/world/entity/Entity;)Z	lambda$startRiding$3	(Lnet/minecraft/world/entity/Entity;)Z
+	lambda$startRiding$10	(Lnet/minecraft/world/entity/Entity;)V	lambda$startRiding$4	(Lnet/minecraft/world/entity/Entity;)V
+	lambda$teleportPassengers$18	(Lnet/minecraft/world/entity/Entity;)V	lambda$teleportPassengers$11	(Lnet/minecraft/world/entity/Entity;)V
+	lambda$updateFluidHeightAndDoFluidPushing$21	(Ljava/lang/Object;)Lnet/minecraft/world/entity/Entity$1InterimCalculation;
+	lambda$updateFluidHeightAndDoFluidPushing$22	(Lnet/neoforged/neoforge/fluids/FluidType;Lnet/minecraft/world/entity/Entity$1InterimCalculation;)V
+	lambda$updateInWaterStateAndDoFluidPushing$5	(Lit/unimi/dsi/fastutil/objects/Object2DoubleMap$Entry;)Z
+	lambda$updateInWaterStateAndDoFluidPushing$6	(Lit/unimi/dsi/fastutil/objects/Object2DoubleMap$Entry;)Ljava/lang/Float;
+	lambda$updateInWaterStateAndDoFluidPushing$7	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$updateSwimming$4	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/world/entity/EntityType$Builder
+	lambda$setShouldReceiveVelocityUpdates$3	(ZLnet/minecraft/world/entity/EntityType;)Z
+	lambda$setTrackingRange$2	(ILnet/minecraft/world/entity/EntityType;)I
+	lambda$setUpdateInterval$1	(ILnet/minecraft/world/entity/EntityType;)I
+c	net/minecraft/world/entity/LivingEntity
+	lambda$addAdditionalSaveData$1	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/BlockPos;)V	lambda$addAdditionalSaveData$0	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/BlockPos;)V
+	lambda$addAdditionalSaveData$2	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/Tag;)V	lambda$addAdditionalSaveData$1	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/Tag;)V
+	lambda$baseTick$0	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+	lambda$checkBedExists$10	(Lnet/minecraft/core/BlockPos;)Ljava/lang/Boolean;	lambda$checkBedExists$7	(Lnet/minecraft/core/BlockPos;)Ljava/lang/Boolean;
+	lambda$collectEquipmentChanges$7	(Lnet/minecraft/world/entity/ai/attributes/AttributeMap;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V	lambda$collectEquipmentChanges$4	(Lnet/minecraft/world/entity/ai/attributes/AttributeMap;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
+	lambda$collectEquipmentChanges$8	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V	lambda$collectEquipmentChanges$5	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
+	lambda$createEquipmentSlotAccess$13	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)Z	lambda$createEquipmentSlotAccess$10	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$dropAllDeathLoot$5	(Lnet/minecraft/world/entity/item/ItemEntity;)V
+	lambda$handleEquipmentChanges$9	(Ljava/util/List;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V	lambda$handleEquipmentChanges$6	(Ljava/util/List;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V
+	lambda$isHolding$6	(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;)Z	lambda$isHolding$3	(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$stopSleeping$11	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;	lambda$stopSleeping$8	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;
+	lambda$stopSleeping$12	(Lnet/minecraft/core/BlockPos;)V	lambda$stopSleeping$9	(Lnet/minecraft/core/BlockPos;)V
+	lambda$tickEffects$3	(Lnet/minecraft/world/effect/MobEffectInstance;)V	lambda$tickEffects$2	(Lnet/minecraft/world/effect/MobEffectInstance;)V
+	lambda$updateSynchronizedMobEffectParticles$4	(Lnet/minecraft/world/effect/MobEffectInstance;)Lnet/neoforged/neoforge/event/entity/living/EffectParticleModificationEvent;
+c	net/minecraft/world/entity/Mob
+	lambda$jumpInFluid$3	(Lnet/neoforged/neoforge/fluids/FluidType;)V
+	lambda$jumpInLiquid$2	(Lnet/minecraft/tags/TagKey;)V
+	lambda$removeAfterChangingDimensions$5	(Lnet/minecraft/world/item/ItemStack;)V	lambda$removeAfterChangingDimensions$3	(Lnet/minecraft/world/item/ItemStack;)V
+	lambda$removeFreeWill$4	(Lnet/minecraft/world/entity/ai/goal/Goal;)Z	lambda$removeFreeWill$2	(Lnet/minecraft/world/entity/ai/goal/Goal;)Z
+c	net/minecraft/world/entity/SpawnPlacements
+	lambda$fireSpawnPlacementEvent$0	(Ljava/util/Map;Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacements$Data;)V
+	lambda$fireSpawnPlacementEvent$1	(Lnet/minecraft/world/entity/EntityType;Lnet/neoforged/neoforge/event/entity/RegisterSpawnPlacementsEvent$MergedSpawnPredicate;)V
+c	net/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder
+	lambda$build$1	(Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder;)V
+c	net/minecraft/world/entity/ai/behavior/CrossbowAttack
+	lambda$checkExtraStartConditions$0	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$crossbowAttack$2	(Lnet/minecraft/world/item/Item;)Z
+	lambda$stop$1	(Lnet/minecraft/world/item/ItemStack;)Z
+c	net/minecraft/world/entity/ai/behavior/Swim
+	lambda$shouldSwim$0	(Lnet/minecraft/world/entity/Mob;Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/world/entity/ai/goal/FloatGoal
+	lambda$canUse$0	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/world/entity/ai/goal/RangedBowAttackGoal
+	lambda$isHoldingBow$0	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$tick$1	(Lnet/minecraft/world/item/Item;)Z
+c	net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal
+	lambda$isHoldingCrossbow$0	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$tick$1	(Lnet/minecraft/world/item/Item;)Z
+c	net/minecraft/world/entity/animal/Fox$FoxFloatGoal
+	lambda$canUse$0	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/world/entity/animal/MushroomCow
+	lambda$addAdditionalSaveData$1	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/Tag;)V	lambda$addAdditionalSaveData$0	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/Tag;)V
+	lambda$readAdditionalSaveData$2	(Lnet/minecraft/world/item/component/SuspiciousStewEffects;)V	lambda$readAdditionalSaveData$1	(Lnet/minecraft/world/item/component/SuspiciousStewEffects;)V
+	lambda$shear$0	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/animal/Parrot
+	lambda$getAmbient$1	(Ljava/util/HashSet;Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceKey;)V
+c	net/minecraft/world/entity/animal/Pig
+	lambda$thunderHit$2	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/animal/frog/Tadpole
+	lambda$ageUp$1	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/animal/horse/SkeletonTrapGoal
+	lambda$tick$0	(Lnet/minecraft/server/level/ServerLevel;)V
+c	net/minecraft/world/entity/decoration/HangingEntity
+	lambda$survives$1	(Lnet/minecraft/core/BlockPos;)Z
+	lambda$survives$2	(Lnet/minecraft/core/BlockPos;)Z	lambda$survives$1	(Lnet/minecraft/core/BlockPos;)Z
+c	net/minecraft/world/entity/monster/AbstractSkeleton
+	lambda$performRangedAttack$1	(Lnet/minecraft/world/item/Item;)Z
+	lambda$reassessWeaponGoal$0	(Lnet/minecraft/world/item/Item;)Z
+c	net/minecraft/world/entity/monster/CrossbowAttackMob
+	lambda$performCrossbowAttack$0	(Lnet/minecraft/world/item/Item;)Z
+c	net/minecraft/world/entity/monster/Husk
+	lambda$doUnderWaterConversion$0	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/Illusioner
+	lambda$performRangedAttack$0	(Lnet/minecraft/world/item/Item;)Z
+c	net/minecraft/world/entity/monster/MagmaCube
+	lambda$jumpInFluid$2	(Lnet/neoforged/neoforge/fluids/FluidType;)Z
+	lambda$jumpInFluid$3	(Lnet/neoforged/neoforge/fluids/FluidType;)V
+	lambda$jumpInLiquid$0	(Lnet/minecraft/tags/TagKey;)Z
+	lambda$jumpInLiquid$1	(Lnet/minecraft/tags/TagKey;)V
+c	net/minecraft/world/entity/monster/Pillager
+	lambda$getArmPose$0	(Lnet/minecraft/world/item/ItemStack;)Z
+c	net/minecraft/world/entity/monster/Skeleton
+	lambda$doFreezeConversion$0	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/Zombie
+	lambda$doUnderWaterConversion$1	(Ljava/lang/Integer;)V
+	lambda$killedEntity$2	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/ZombieVillager
+	lambda$finishConversion$4	(Lnet/minecraft/world/item/ItemStack;)Z	lambda$finishConversion$3	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$tick$3	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/hoglin/Hoglin
+	lambda$customServerAiStep$0	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/piglin/AbstractPiglin
+	lambda$customServerAiStep$0	(Ljava/lang/Integer;)V
+c	net/minecraft/world/entity/monster/piglin/Piglin
+	lambda$getArmPose$0	(Lnet/minecraft/world/item/ItemStack;)Z
+c	net/minecraft/world/entity/monster/piglin/PiglinAi
+	lambda$hasCrossbow$14	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$initRideHoglinActivity$2	(Lnet/minecraft/world/entity/LivingEntity;)Z	lambda$initRideHoglinActivity$2	(Lnet/minecraft/world/entity/monster/piglin/Piglin;)Z
+c	net/minecraft/world/entity/npc/Villager
+	lambda$countFoodPointsInInventory$11	(Lnet/minecraft/world/SimpleContainer;Ljava/util/Map$Entry;)I	lambda$countFoodPointsInInventory$9	(Lnet/minecraft/world/SimpleContainer;Ljava/util/Map$Entry;)I
+	lambda$hasFarmSeeds$12	(Lnet/minecraft/world/item/ItemStack;)Z	lambda$hasFarmSeeds$10	(Lnet/minecraft/world/item/ItemStack;)Z
+	lambda$spawnGolemIfNeeded$13	(JLnet/minecraft/world/entity/npc/Villager;)Z	lambda$spawnGolemIfNeeded$11	(JLnet/minecraft/world/entity/npc/Villager;)Z
+	lambda$thunderHit$9	(Ljava/lang/Integer;)V
+	lambda$wantsToPickUp$10	(Lnet/minecraft/world/level/block/Block;)Z
+c	net/minecraft/world/entity/player/Inventory
+	lambda$add$0	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;
+	lambda$add$1	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;
+	lambda$add$2	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;	lambda$add$0	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;
+c	net/minecraft/world/entity/player/Player
+	lambda$decorateDisplayNameComponent$7	(Ljava/lang/String;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$decorateDisplayNameComponent$6	(Ljava/lang/String;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$hurtCurrentlyUsedShield$5	(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/Item;)V
+	lambda$respawnEntityOnShoulder$6	(Lnet/minecraft/world/entity/Entity;)V	lambda$respawnEntityOnShoulder$5	(Lnet/minecraft/world/entity/Entity;)V
+c	net/minecraft/world/entity/projectile/AbstractArrow
+	lambda$hitBlockEnchantmentEffects$2	(Lnet/minecraft/world/item/Item;)V	lambda$hitBlockEnchantmentEffects$1	(Lnet/minecraft/world/item/Item;)V
+	lambda$tick$1	(Lnet/neoforged/neoforge/fluids/FluidType;Ljava/lang/Double;)Z
+c	net/minecraft/world/entity/raid/Raid$RaiderType
+	lambda$new$0	(Lnet/minecraft/world/entity/EntityType;)Lnet/minecraft/world/entity/EntityType;
+c	net/minecraft/world/entity/vehicle/AbstractMinecart
+	lambda$getDismountLocationForPassenger$1	(Lnet/minecraft/core/BlockPos$MutableBlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;	lambda$getDismountLocationForPassenger$0	(Lnet/minecraft/core/BlockPos$MutableBlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;
+	lambda$getDismountLocationForPassenger$2	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;	lambda$getDismountLocationForPassenger$1	(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;
+	lambda$static$0	(Ljava/util/EnumMap;)V	lambda$static$2	(Ljava/util/EnumMap;)V
+c	net/minecraft/world/entity/vehicle/Boat$Type
+	lambda$new$0	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/Block;
+	lambda$new$1	()Lnet/minecraft/world/item/Item;
+	lambda$new$2	()Lnet/minecraft/world/item/Item;
+	lambda$new$3	()Lnet/minecraft/world/item/Item;
+c	net/minecraft/world/food/FoodProperties$PossibleEffect
+	lambda$new$1	(Lnet/minecraft/world/effect/MobEffectInstance;)Lnet/minecraft/world/effect/MobEffectInstance;
+c	net/minecraft/world/inventory/AnvilMenu
+	lambda$onTake$2	(Lnet/minecraft/world/entity/player/Player;FLnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V	lambda$onTake$2	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V
+c	net/minecraft/world/item/AxeItem
+	lambda$getStripped$0	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/state/BlockState;	lambda$getStripped$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/state/BlockState;
+c	net/minecraft/world/item/CreativeModeTab$Builder
+	lambda$displayItems$2	(Lnet/minecraft/world/item/Item;)Z
+	lambda$displayItems$3	(Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;Lnet/minecraft/world/item/Item;)Z
+	lambda$displayItems$4	(Ljava/util/Collection;Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;Lnet/minecraft/world/item/CreativeModeTab$Output;)V
+c	net/minecraft/world/item/HoeItem
+	lambda$changeIntoState$2	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/context/UseOnContext;)V	lambda$changeIntoState$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/context/UseOnContext;)V
+	lambda$changeIntoStateAndDropItem$3	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/item/context/UseOnContext;)V	lambda$changeIntoStateAndDropItem$2	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/item/context/UseOnContext;)V
+	lambda$useOn$1	(Lnet/minecraft/world/item/context/UseOnContext;)Z
+c	net/minecraft/world/item/Item
+	lambda$modifyDefaultComponentsFrom$0	(Lnet/minecraft/core/component/DataComponentMap$Builder;Ljava/util/Map$Entry;)V
+c	net/minecraft/world/item/ItemDisplayContext
+	lambda$new$0	()Lnet/minecraft/world/item/ItemDisplayContext;
+	lambda$new$1	()Lnet/minecraft/world/item/ItemDisplayContext;
+	lambda$new$2	(Ljava/lang/String;)Lnet/minecraft/world/item/ItemDisplayContext;
+c	net/minecraft/world/item/ItemStack
+	lambda$addAttributeTooltips$21	(Lorg/apache/commons/lang3/mutable/MutableBoolean;Ljava/util/function/Consumer;Lnet/minecraft/world/entity/EquipmentSlotGroup;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V	lambda$addAttributeTooltips$19	(Lorg/apache/commons/lang3/mutable/MutableBoolean;Ljava/util/function/Consumer;Lnet/minecraft/world/entity/EquipmentSlotGroup;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/ai/attributes/AttributeModifier;)V
+	lambda$enchant$22	(Lnet/minecraft/core/Holder;ILnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;)V	lambda$enchant$20	(Lnet/minecraft/core/Holder;ILnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;)V
+	lambda$getDisplayName$23	(Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;	lambda$getDisplayName$21	(Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+	lambda$hurtAndBreak$18	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/Item;)V	lambda$hurtAndBreak$16	(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/Item;)V
+	lambda$lenientOptionalFieldOf$19	(Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;	lambda$lenientOptionalFieldOf$17	(Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;
+	lambda$lenientOptionalFieldOf$20	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;	lambda$lenientOptionalFieldOf$18	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+	lambda$onItemUseFirst$17	(Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+	lambda$static$9	(Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;	lambda$static$11	(Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;
+	lambda$static$10	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;	lambda$static$12	(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+	lambda$useOn$16	(Lnet/minecraft/world/item/context/UseOnContext;Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+	lambda$validateStrict$11	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/Unit;)Lnet/minecraft/world/item/ItemStack;	lambda$validateStrict$9	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/Unit;)Lnet/minecraft/world/item/ItemStack;
+	lambda$validateStrict$12	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;	lambda$validateStrict$10	(Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;
+c	net/minecraft/world/item/Rarity
+	lambda$new$2	(Lnet/minecraft/ChatFormatting;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/Style;
+c	net/minecraft/world/item/crafting/Ingredient
+	lambda$static$0	()Ljava/lang/String;
+	lambda$static$1	(Ljava/util/List;)Lcom/mojang/serialization/DataResult;
+c	net/minecraft/world/item/crafting/RecipeManager
+	lambda$apply$0	(Lnet/minecraft/resources/ResourceLocation;Lcom/google/common/collect/ImmutableMultimap$Builder;Lcom/google/common/collect/ImmutableMap$Builder;Lnet/neoforged/neoforge/common/conditions/WithConditions;)V
+	lambda$apply$1	(Lnet/minecraft/resources/ResourceLocation;)V
+	lambda$getRecipeFor$2	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Z	lambda$getRecipeFor$0	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Z
+	lambda$getRecipesFor$3	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Z	lambda$getRecipesFor$1	(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Z
+	lambda$getRecipesFor$4	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Ljava/lang/String;	lambda$getRecipesFor$2	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/crafting/RecipeHolder;)Ljava/lang/String;
+c	net/minecraft/world/item/crafting/ShapelessRecipe$Serializer
+	lambda$fromNetwork$9	(Lnet/minecraft/network/RegistryFriendlyByteBuf;Lnet/minecraft/world/item/crafting/Ingredient;)Lnet/minecraft/world/item/crafting/Ingredient;	lambda$fromNetwork$10	(Lnet/minecraft/network/RegistryFriendlyByteBuf;Lnet/minecraft/world/item/crafting/Ingredient;)Lnet/minecraft/world/item/crafting/Ingredient;
+	lambda$static$3	(I)[Lnet/minecraft/world/item/crafting/Ingredient;	lambda$static$4	(I)[Lnet/minecraft/world/item/crafting/Ingredient;
+	lambda$static$4	()Ljava/lang/String;	lambda$static$5	()Ljava/lang/String;
+	lambda$static$5	()Ljava/lang/String;	lambda$static$6	()Ljava/lang/String;
+	lambda$static$6	(Ljava/util/List;)Lcom/mojang/serialization/DataResult;	lambda$static$7	(Ljava/util/List;)Lcom/mojang/serialization/DataResult;
+	lambda$static$7	(Lnet/minecraft/world/item/crafting/ShapelessRecipe;)Lnet/minecraft/core/NonNullList;	lambda$static$8	(Lnet/minecraft/world/item/crafting/ShapelessRecipe;)Lnet/minecraft/core/NonNullList;
+	lambda$static$8	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$static$9	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+c	net/minecraft/world/item/enchantment/EnchantmentHelper
+	lambda$enchantItemFromProvider$42	(Lnet/minecraft/world/item/enchantment/providers/EnchantmentProvider;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;)V	lambda$enchantItemFromProvider$43	(Lnet/minecraft/world/item/enchantment/providers/EnchantmentProvider;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/item/enchantment/ItemEnchantments$Mutable;)V
+	lambda$getAvailableEnchantmentResults$41	(ILjava/util/List;Lnet/minecraft/core/Holder;)V	lambda$getAvailableEnchantmentResults$42	(ILjava/util/List;Lnet/minecraft/core/Holder;)V
+c	net/minecraft/world/level/DataPackConfig
+	lambda$addModPacks$3	(Ljava/lang/String;)Z
+c	net/minecraft/world/level/Level
+	lambda$fillReportDetails$3	()Ljava/lang/String;	lambda$fillReportDetails$2	()Ljava/lang/String;
+	lambda$fillReportDetails$4	()Ljava/lang/String;	lambda$fillReportDetails$3	()Ljava/lang/String;
+	lambda$getEntities$1	(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;Ljava/util/List;Lnet/minecraft/world/entity/Entity;)V	lambda$getEntities$0	(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;Ljava/util/List;Lnet/minecraft/world/entity/Entity;)V
+	lambda$getEntities$2	(Ljava/util/function/Predicate;Ljava/util/List;ILnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/util/AbortableIterationConsumer$Continuation;	lambda$getEntities$1	(Ljava/util/function/Predicate;Ljava/util/List;ILnet/minecraft/world/level/entity/EntityTypeTest;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/util/AbortableIterationConsumer$Continuation;
+	lambda$tickBlockEntities$0	(Lnet/minecraft/world/level/block/entity/BlockEntity;)V
+c	net/minecraft/world/level/block/Blocks
+	lambda$bed$50	(Lnet/minecraft/world/item/DyeColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;	lambda$bed$3	(Lnet/minecraft/world/item/DyeColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;
+	lambda$litBlockEmission$48	(ILnet/minecraft/world/level/block/state/BlockState;)I	lambda$litBlockEmission$1	(ILnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$log$51	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;	lambda$log$4	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;
+	lambda$log$52	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;	lambda$log$5	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;
+	lambda$netherStem$53	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;	lambda$netherStem$6	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;
+	lambda$pistonBase$54	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z	lambda$pistonBase$7	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+	lambda$static$1	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$8	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$2	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$9	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$3	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$10	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$4	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$11	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$5	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$12	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$6	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$13	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$7	()Lnet/minecraft/world/level/block/entity/BlockEntityType;	lambda$static$14	()Lnet/minecraft/world/level/block/entity/BlockEntityType;
+	lambda$static$8	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z	lambda$static$15	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+	lambda$static$9	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z	lambda$static$16	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z
+	lambda$static$10	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$17	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$11	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$18	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$12	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$19	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$13	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$20	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$14	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$21	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$15	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$22	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$16	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$23	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$17	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$24	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$18	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$25	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$19	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$26	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$20	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$27	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$21	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$28	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$22	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$29	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$23	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$30	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$24	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$31	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$25	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$32	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$26	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z	lambda$static$33	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z
+	lambda$static$27	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$34	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$28	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z	lambda$static$35	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Z
+	lambda$static$29	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$36	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$30	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$37	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$31	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$38	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$32	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$39	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$33	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$40	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$34	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$41	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$35	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$42	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$36	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$43	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$37	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$44	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$38	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$45	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$39	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$46	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$40	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$47	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$41	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z	lambda$static$48	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+	lambda$static$42	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$49	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$43	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$50	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$44	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$51	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$45	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$52	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$46	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$53	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$static$47	(Lnet/minecraft/world/level/block/state/BlockState;)I	lambda$static$54	(Lnet/minecraft/world/level/block/state/BlockState;)I
+	lambda$waterloggedMapColor$49	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;	lambda$waterloggedMapColor$2	(Lnet/minecraft/world/level/material/MapColor;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/MapColor;
+c	net/minecraft/world/level/block/DetectorRailBlock
+	lambda$getAnalogOutputSignal$2	(Lnet/minecraft/world/entity/Entity;)Z
+c	net/minecraft/world/level/block/FenceGateBlock
+	lambda$new$6	()Lnet/minecraft/sounds/SoundEvent;
+	lambda$new$7	()Lnet/minecraft/sounds/SoundEvent;
+	lambda$static$0	(Lnet/minecraft/world/level/block/FenceGateBlock;)Ljava/util/Optional;	lambda$static$0	(Lnet/minecraft/world/level/block/FenceGateBlock;)Lnet/minecraft/world/level/block/state/properties/WoodType;
+	lambda$static$1	(Lnet/minecraft/world/level/block/FenceGateBlock;Lnet/minecraft/sounds/SoundEvent;)Z
+	lambda$static$2	(Lnet/minecraft/world/level/block/FenceGateBlock;)Ljava/util/Optional;
+	lambda$static$3	(Lnet/minecraft/world/level/block/FenceGateBlock;Lnet/minecraft/sounds/SoundEvent;)Z
+	lambda$static$4	(Lnet/minecraft/world/level/block/FenceGateBlock;)Ljava/util/Optional;
+	lambda$static$5	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$static$1	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+c	net/minecraft/world/level/block/FlowerPotBlock
+	lambda$new$2	()Lnet/minecraft/world/level/block/FlowerPotBlock;
+	lambda$new$3	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/Block;
+	lambda$new$4	()Lnet/minecraft/world/level/block/Block;
+	lambda$useItemOn$5	()Lnet/minecraft/world/level/block/Block;
+c	net/minecraft/world/level/block/SpongeBlock
+	lambda$removeWaterBreadthFirstSearch$1	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z	lambda$removeWaterBreadthFirstSearch$1	(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z
+c	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity
+	lambda$getFuel$0	(Ljava/util/Map;ILnet/minecraft/tags/TagKey;)V
+	lambda$getFuel$1	(Ljava/util/Map;ILnet/minecraft/world/item/Item;)V
+	lambda$getFuel$2	(Ljava/util/Map;Lcom/mojang/datafixers/util/Either;I)V
+	lambda$getRecipesToAwardAndPopExperience$5	(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Lit/unimi/dsi/fastutil/objects/Object2IntMap$Entry;Lnet/minecraft/world/item/crafting/RecipeHolder;)V	lambda$getRecipesToAwardAndPopExperience$2	(Ljava/util/List;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;Lit/unimi/dsi/fastutil/objects/Object2IntMap$Entry;Lnet/minecraft/world/item/crafting/RecipeHolder;)V
+	lambda$getTotalCookTime$4	(Lnet/minecraft/world/item/crafting/RecipeHolder;)Ljava/lang/Integer;	lambda$getTotalCookTime$1	(Lnet/minecraft/world/item/crafting/RecipeHolder;)Ljava/lang/Integer;
+	lambda$saveAdditional$3	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/resources/ResourceLocation;Ljava/lang/Integer;)V	lambda$saveAdditional$0	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/resources/ResourceLocation;Ljava/lang/Integer;)V
+c	net/minecraft/world/level/block/state/BlockBehaviour$Properties
+	lambda$dropsLike$10	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/resources/ResourceKey;
+	lambda$lootFrom$11	(Ljava/util/function/Supplier;)Lnet/minecraft/resources/ResourceKey;
+	lambda$offsetType$12	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;	lambda$offsetType$10	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;
+	lambda$offsetType$13	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;	lambda$offsetType$11	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;
+c	net/minecraft/world/level/block/state/BlockBehaviour
+	lambda$new$0	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/resources/ResourceKey;
+	lambda$new$1	()Lnet/minecraft/resources/ResourceKey;
+	lambda$onExplosionHit$3	(Ljava/util/function/BiConsumer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V	lambda$onExplosionHit$1	(Ljava/util/function/BiConsumer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V
+	lambda$simpleCodec$2	(Ljava/util/function/Function;Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$simpleCodec$0	(Ljava/util/function/Function;Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+c	net/minecraft/world/level/chunk/ChunkAccess
+	lambda$findBlockLightSources$3	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z
+	lambda$findBlocks$4	(Ljava/util/function/Predicate;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z
+	lambda$findBlocks$5	(Ljava/util/function/BiPredicate;Lnet/minecraft/world/level/block/state/BlockState;)Z
+	lambda$getNoiseBiome$6	(III)Ljava/lang/String;	lambda$getNoiseBiome$3	(III)Ljava/lang/String;
+c	net/minecraft/world/level/levelgen/DebugLevelSource
+	lambda$initValidStates$2	(Lnet/minecraft/world/level/block/Block;)Ljava/util/stream/Stream;
+c	net/minecraft/world/level/levelgen/feature/treedecorators/AlterGroundDecorator
+	lambda$place$2	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/neoforged/neoforge/event/level/AlterGroundEvent$StateProvider;Lnet/minecraft/core/BlockPos;)V	lambda$place$2	(Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context;Lnet/minecraft/core/BlockPos;)V
+c	net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate
+	lambda$addEntitiesToWorld$5	(Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/Entity;)V
+c	net/minecraft/world/level/portal/PortalShape
+	lambda$createPortalBlocks$1	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V	lambda$createPortalBlocks$2	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V
+	lambda$findCollisionFreePosition$2	(DLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;	lambda$findCollisionFreePosition$3	(DLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+	lambda$findEmptyPortalShape$0	(Lnet/minecraft/world/level/portal/PortalShape;)Z	lambda$findEmptyPortalShape$1	(Lnet/minecraft/world/level/portal/PortalShape;)Z
+c	net/minecraft/world/level/saveddata/SavedData
+	lambda$save$0	(Lnet/minecraft/nbt/CompoundTag;Ljava/io/File;)V
+c	net/minecraft/world/level/storage/DimensionDataStorage
+	lambda$readTagFromDisk$0	(Ljava/lang/String;)V
+	lambda$save$1	(Ljava/lang/String;Lnet/minecraft/world/level/saveddata/SavedData;)V	lambda$save$0	(Ljava/lang/String;Lnet/minecraft/world/level/saveddata/SavedData;)V
+c	net/minecraft/world/level/storage/loot/LootDataType
+	lambda$createLootTableValidator$5	(Lnet/minecraft/world/level/storage/loot/ValidationContext;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/storage/loot/LootTable;)V	lambda$createLootTableValidator$2	(Lnet/minecraft/world/level/storage/loot/ValidationContext;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/storage/loot/LootTable;)V
+	lambda$createSimpleValidator$4	(Lnet/minecraft/world/level/storage/loot/ValidationContext;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/storage/loot/LootContextUser;)V	lambda$createSimpleValidator$1	(Lnet/minecraft/world/level/storage/loot/ValidationContext;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/storage/loot/LootContextUser;)V
+	lambda$deserialize$1	(Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/serialization/DataResult$Error;)V	lambda$deserialize$0	(Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/serialization/DataResult$Error;)V
+	lambda$deserialize$2	(Lnet/minecraft/resources/ResourceLocation;Ljava/lang/Object;)V
+	lambda$deserialize$3	(Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/serialization/DynamicOps;Ljava/util/Optional;)Ljava/lang/Object;
+	lambda$new$0	(Ljava/lang/Object;Lnet/minecraft/resources/ResourceLocation;)V
+c	net/minecraft/world/level/storage/loot/LootPool
+	lambda$addRandomItem$8	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/List;Lorg/apache/commons/lang3/mutable/MutableInt;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntry;)V	lambda$addRandomItem$6	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/List;Lorg/apache/commons/lang3/mutable/MutableInt;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntry;)V
+	lambda$static$5	(Ljava/lang/String;)Z
+	lambda$static$6	(Lnet/minecraft/world/level/storage/loot/LootPool;)Ljava/util/Optional;
+	lambda$static$7	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;	lambda$static$5	(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;
+c	net/minecraft/world/level/storage/loot/LootTable
+	lambda$addPool$7	(Lnet/minecraft/world/level/storage/loot/LootPool;Lnet/minecraft/world/level/storage/loot/LootPool;)Z
+	lambda$getPool$6	(Ljava/lang/String;Lnet/minecraft/world/level/storage/loot/LootPool;)Z

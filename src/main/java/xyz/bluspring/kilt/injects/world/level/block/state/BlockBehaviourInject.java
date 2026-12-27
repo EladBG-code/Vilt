@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block.state;
 
 import java.util.function.BiConsumer;
@@ -76,16 +77,21 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
         return original.call(instance, explosion);
     }
 
+    @Unique
+    private static boolean kilt$explodesInItsOwnWay(BlockState state) {
+        return KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "onBlockExploded", BlockState.class, Level.class, BlockPos.class, Explosion.class);
+    }
+
     @Inject(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
     private void kilt$tryUseNeoBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer, CallbackInfo ci) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "onBlockExploded")) {
+        if (kilt$explodesInItsOwnWay(state)) {
             state.onBlockExploded(level, pos, explosion);
         }
     }
 
     @WrapOperation(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
     private boolean kilt$avoidCallIfOverridden(Level instance, BlockPos pos, BlockState newState, int flags, Operation<Boolean> original, @Local(argsOnly = true) BlockState state) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "onBlockExploded"))
+        if (kilt$explodesInItsOwnWay(state))
             return false;
 
         return original.call(instance, pos, newState, flags);
@@ -93,7 +99,7 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
 
     @WrapOperation(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;wasExploded(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Explosion;)V"))
     private void kilt$avoidCallIfOverridden(Block instance, Level level, BlockPos pos, Explosion explosion, Operation<Void> original, @Local(argsOnly = true) BlockState state) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "onBlockExploded"))
+        if (kilt$explodesInItsOwnWay(state))
             return;
 
         original.call(instance, level, pos, explosion);
@@ -145,11 +151,18 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
             return this.isAir;
         }
 
-        @Inject(method = "isAir", at = @At("HEAD"), cancellable = true)
-        private void kilt$checkIsAirViaBlock(CallbackInfoReturnable<Boolean> cir) {
-            if (KiltHelper.INSTANCE.hasMethodOverride(this.getBlock().getClass(), IBlockExtension.class, "isAir", BlockState.class)) {
-                cir.setReturnValue(this.getBlock().isAir(this.asState()));
+        // Kilt: The game asks this for nearly every block it looks at, so each state looks only once whether its block has an
+        //       answer of its own. 0 is not looked yet, 1 is no and 2 is yes.
+        @Unique
+        private byte kilt$blockDecidesIsAir;
+
+        @ModifyReturnValue(method = "isAir", at = @At("RETURN"))
+        private boolean kilt$checkIsAirViaBlock(boolean original) {
+            if (this.kilt$blockDecidesIsAir == 0) {
+                this.kilt$blockDecidesIsAir = (byte) (KiltHelper.INSTANCE.hasMethodOverride(this.getBlock().getClass(), BlockBehaviour.class, "isAir", BlockState.class) ? 2 : 1);
             }
+
+            return this.kilt$blockDecidesIsAir == 2 ? this.getBlock().isAir(this.asState()) : original;
         }
 
         @ModifyReturnValue(method = "getMapColor", at = @At("RETURN"))

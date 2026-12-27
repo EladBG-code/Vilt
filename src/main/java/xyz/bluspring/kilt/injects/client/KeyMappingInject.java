@@ -9,8 +9,6 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.resources.language.I18n;
@@ -27,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
+import xyz.bluspring.kilt.mixin.KeyMappingAccessor;
 
 import java.util.Map;
 import java.util.Set;
@@ -34,25 +33,28 @@ import java.util.Set;
 @Mixin(KeyMapping.class)
 public abstract class KeyMappingInject implements IKeyMappingExtension {
     @Shadow private InputConstants.Key key;
-    @Shadow @Final private static Map<InputConstants.Key, KeyMapping> MAP;
-    @Unique private static final KeyMappingLookup FORGE_MAP = new KeyMappingLookup();
+    // The game's own map has the same name in the source, but another one while the game runs. Mods look for this one.
+    private static final KeyMappingLookup MAP = new KeyMappingLookup();
     @Mutable @Shadow @Final private String name;
     @Mutable @Shadow @Final private InputConstants.Key defaultKey;
     @Mutable @Shadow @Final private String category;
     @Mutable @Shadow @Final private static Map<String, KeyMapping> ALL;
     @Mutable @Shadow @Final private static Set<String> CATEGORIES;
     @Shadow @Final private static Map<String, Integer> CATEGORY_SORT_ORDER;
+    @Shadow private int clickCount;
     @Unique private KeyModifier keyModifierDefault = KeyModifier.NONE;
     @Unique private KeyModifier keyModifier = KeyModifier.NONE;
     @Unique private IKeyConflictContext keyConflictContext = KeyConflictContext.UNIVERSAL;
 
-    /**
-     * Mods load on other threads than the game's, and make their keys there while the game goes over all the keys that there are.
-     */
+    @Shadow
+    public abstract void setDown(boolean down);
+
+    // Mods make their keys while they load, and several mods load at the same time.
     @Inject(method = "<clinit>", at = @At("TAIL"))
-    private static void kilt$acceptKeysFromAnyThread(CallbackInfo ci) {
+    private static void kilt$allowSeveralThreads(CallbackInfo ci) {
         ALL = Maps.newConcurrentMap();
         CATEGORIES = Sets.newConcurrentHashSet();
+        KeyMappingAccessor.kilt$setMapByKey(Maps.newConcurrentMap());
     }
 
     @CreateInitializer
@@ -83,8 +85,8 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
             this.keyModifier = KeyModifier.NONE;
 
         ALL.put(description, (KeyMapping) (Object) this);
-        FORGE_MAP.put(keyCode, (KeyMapping) (Object) this);
         MAP.put(keyCode, (KeyMapping) (Object) this);
+        KeyMappingAccessor.kilt$getMapByKey().put(keyCode, (KeyMapping) (Object) this);
         CATEGORIES.add(category);
     }
 
@@ -123,12 +125,12 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
 
     @Inject(method = "resetMapping", at = @At("HEAD"))
     private static void kilt$resetForgeMap(CallbackInfo ci) {
-        FORGE_MAP.clear();
+        MAP.clear();
     }
 
     @Inject(method = "resetMapping", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
     private static void kilt$registerMappingToForgeMap(CallbackInfo ci, @Local KeyMapping mapping) {
-        FORGE_MAP.put(mapping.getKey(), mapping);
+        MAP.put(mapping.getKey(), mapping);
     }
 
     @WrapMethod(method = "getTranslatedKeyMessage")
@@ -146,54 +148,35 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
         return original && this.isConflictContextAndModifierActive();
     }
 
-    @WrapMethod(method = "click")
-    private static void kilt$wrapKeyClick(InputConstants.Key key, Operation<Void> original, @Share("currentMap") LocalRef<KeyMapping> currentMap) {
-        var keys = FORGE_MAP.getAll(key);
-        for (KeyMapping keyMapping : keys) {
-            currentMap.set(keyMapping);
-            original.call(key);
-        }
-        if (FORGE_MAP.kilt$isEmpty()) {
-            original.call(key);
-        }
-    }
-
+    // Several mappings can have the same key. The game goes on with the last of them, so that what mods do in these two methods
+    // happens once for each key, as it does in NeoForge.
     @WrapOperation(method = "click", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-    private static <K, V> V kilt$useForgeMappingIfPossibleForClick(Map<K, V> instance, K o, Operation<V> original, @Share("currentMap") LocalRef<KeyMapping> currentMap) {
-        if (currentMap.get() != null) {
-            return (V) currentMap.get();
+    private static Object kilt$clickAll(Map<InputConstants.Key, KeyMapping> instance, Object key, Operation<Object> original) {
+        var mappings = MAP.getAll((InputConstants.Key) key);
+
+        for (int i = 0; i < mappings.size() - 1; i++) {
+            ((KeyMappingInject) (Object) mappings.get(i)).clickCount++;
         }
 
-        //noinspection MixinExtrasOperationParameters
-        return original.call(instance, o);
-    }
-
-    @WrapMethod(method = "set")
-    private static void kilt$wrapKeySet(InputConstants.Key key, boolean held, Operation<Void> original, @Share("currentMap") LocalRef<KeyMapping> currentMap) {
-        var keys = FORGE_MAP.getAll(key);
-        for (KeyMapping keyMapping : keys) {
-            currentMap.set(keyMapping);
-            original.call(key, held);
-        }
-        if (FORGE_MAP.kilt$isEmpty()) {
-            original.call(key, held);
-        }
+        return mappings.isEmpty() ? null : mappings.getLast();
     }
 
     @WrapOperation(method = "set", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-    private static <K, V> V kilt$useForgeMappingIfPossible(Map<K, V> instance, K o, Operation<V> original, @Share("currentMap") LocalRef<KeyMapping> currentMap) {
-        if (currentMap.get() != null) {
-            return (V) currentMap.get();
+    private static Object kilt$setAll(Map<InputConstants.Key, KeyMapping> instance, Object key, Operation<Object> original, @Local(argsOnly = true) boolean held) {
+        // A key that is let go is let go in all mappings: the key they need beside it, such as Ctrl, may have been pressed or let go in the meantime.
+        var mappings = MAP.getAll((InputConstants.Key) key, !held);
+
+        for (int i = 0; i < mappings.size() - 1; i++) {
+            mappings.get(i).setDown(held);
         }
 
-        //noinspection MixinExtrasOperationParameters
-        return original.call(instance, o);
+        return mappings.isEmpty() ? null : mappings.getLast();
     }
 
     // Kilt-exclusive injects
     @Inject(method = "<init>(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V", at = @At("TAIL"))
     private void kilt$addKeyValueInForgeMap(String name, InputConstants.Type type, int keyCode, String category, CallbackInfo ci) {
-        FORGE_MAP.put(this.key, (KeyMapping) (Object) this);
+        MAP.put(this.key, (KeyMapping) (Object) this);
     }
 
     @NotNull
@@ -233,8 +216,9 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
 
     @Override
     public void setKeyModifierAndCode(KeyModifier keyModifier, InputConstants.Key keyCode) {
-        MAP.remove(this.key);
-        FORGE_MAP.remove((KeyMapping) (Object) this);
+        var mapByKey = KeyMappingAccessor.kilt$getMapByKey();
+        mapByKey.remove(this.key, (KeyMapping) (Object) this);
+        MAP.remove((KeyMapping) (Object) this);
 
         if (keyModifier == null || keyModifier.matches(keyCode))
             keyModifier = KeyModifier.NONE;
@@ -242,7 +226,7 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
         this.key = keyCode;
         this.keyModifier = keyModifier;
 
+        mapByKey.put(keyCode, (KeyMapping) (Object) this);
         MAP.put(keyCode, (KeyMapping) (Object) this);
-        FORGE_MAP.put(keyCode, (KeyMapping) (Object) this);
     }
 }
