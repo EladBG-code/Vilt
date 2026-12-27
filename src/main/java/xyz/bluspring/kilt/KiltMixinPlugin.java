@@ -17,6 +17,7 @@ import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import xyz.bluspring.kilt.helpers.mixin.AddedMembers;
 import xyz.bluspring.kilt.helpers.mixin.GameMethod;
 import xyz.bluspring.kilt.helpers.mixin.LateInjectors;
 import xyz.bluspring.kilt.helpers.mixin.MixinExtensionHelper;
@@ -41,6 +42,7 @@ public class KiltMixinPlugin implements IMixinConfigPlugin {
 
         ExtensionRegistrar.register(new KiltMixinModifier());
         ExtensionRegistrar.register(new GameMethod());
+        ExtensionRegistrar.register(new AddedMembers());
 
         // Initialize MixinSquared for Forge mods
         MixinSquaredBootstrap.init();
