@@ -24,6 +24,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.EffectCure;
@@ -53,20 +54,23 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.injections.world.entity.LivingEntityInjection;
+import xyz.bluspring.kilt.loader.KiltLoader;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -78,10 +82,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -91,6 +98,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -104,6 +113,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @Shadow public abstract boolean isAlive();
     @Shadow @Nullable protected Player lastHurtByPlayer;
+    @Shadow protected int lastHurtByPlayerTime;
     @Shadow public abstract ItemStack getItemInHand(InteractionHand hand);
     @Shadow @Final private Map<MobEffect, MobEffectInstance> activeEffects;
     @Shadow protected abstract void onEffectRemoved(MobEffectInstance effectInstance);
@@ -127,6 +137,18 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @Override
     public Stack<DamageContainer> kilt$getDamageContainers() {
         return this.damageContainers;
+    }
+
+    @Unique private float kilt$ownMagicDamage = Float.NaN;
+
+    @Override
+    public float kilt$getOwnMagicDamage() {
+        return this.kilt$ownMagicDamage;
+    }
+
+    @Override
+    public void kilt$setOwnMagicDamage(float damage) {
+        this.kilt$ownMagicDamage = damage;
     }
 
     @ModifyReturnValue(method = "createLivingAttributes", at = @At("RETURN"))
@@ -343,8 +365,11 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     private void kilt$pushNewDamageContainer(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         damageContainers.push(new DamageContainer(source, amount));
 
-        if (CommonHooks.onEntityIncomingDamage((LivingEntity) (Object) this, damageContainers.peek()))
+        if (CommonHooks.onEntityIncomingDamage((LivingEntity) (Object) this, damageContainers.peek())) {
+            // NeoForge leaves it lying there. It is no pop(), because mods look for the end of a hit by that.
+            damageContainers.removeElementAt(damageContainers.size() - 1);
             cir.setReturnValue(false);
+        }
     }
 
     @ModifyVariable(method = "hurt", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;noActionTime:I", shift = At.Shift.AFTER), argsOnly = true)
@@ -356,9 +381,10 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         return container.getNewDamage();
     }
 
-    @ModifyExpressionValue(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
-    private boolean kilt$checkIsDamageBlocked(boolean original, @Share("shieldEvent") LocalRef<LivingShieldBlockEvent> shieldEvent) {
-        shieldEvent.set(CommonHooks.onDamageBlock((LivingEntity) (Object) this, damageContainers.peek(), original));
+    // Around the call and not behind it: the shield event of Porting Lib has to begin with NeoForge's answer.
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isDamageSourceBlocked(Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+    private boolean kilt$checkIsDamageBlocked(LivingEntity instance, DamageSource source, Operation<Boolean> original, @Share("shieldEvent") LocalRef<LivingShieldBlockEvent> shieldEvent) {
+        shieldEvent.set(CommonHooks.onDamageBlock((LivingEntity) (Object) this, damageContainers.peek(), original.call(instance, source)));
 
         return shieldEvent.get().getBlocked();
     }
@@ -369,26 +395,21 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     }
 
     @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtCurrentlyUsedShield(F)V"))
-    private void kilt$checkShouldHurtCurrentShield(LivingEntity instance, float damageAmount, Operation<Void> original, @Share("shieldEvent") LocalRef<LivingShieldBlockEvent> shieldEvent) {
-        damageContainers.peek().setBlockedDamage(shieldEvent.get());
-
-        if (damageAmount != shieldEvent.get().getOriginalBlockedDamage()) {
+    private void kilt$checkShouldHurtCurrentShield(LivingEntity instance, float damageAmount, Operation<Void> original, @Local(argsOnly = true) float amount, @Share("shieldEvent") LocalRef<LivingShieldBlockEvent> shieldEvent) {
+        if (damageAmount != amount) {
             original.call(instance, damageAmount); // Ensure modded damage goes through instead of ours.
         } else if (shieldEvent.get().shieldDamage() > 0) {
             original.call(instance, shieldEvent.get().shieldDamage());
         }
     }
 
-    @Definition(id = "f", local = @Local(type = float.class, ordinal = 2))
-    @Definition(id = "amount", local = @Local(type = float.class, ordinal = 0, argsOnly = true))
-    @Expression("f = @(amount)")
-    @ModifyExpressionValue(method = "hurt", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private float kilt$modifyTotalBlockedDamage(float original, @Share("shieldEvent") LocalRef<LivingShieldBlockEvent> shieldEvent) {
-        if (original != shieldEvent.get().getOriginalBlockedDamage()) {
-            return original;
+    @ModifyVariable(method = "hurt", at = @At(value = "STORE", ordinal = 1), ordinal = 2, order = 1100) // after Porting Lib, which puts in the number of its own event
+    private float kilt$modifyTotalBlockedDamage(float blocked, @Local(argsOnly = true) float amount) {
+        if (blocked != amount) {
+            return blocked;
         }
 
-        return shieldEvent.get().getBlockedDamage();
+        return damageContainers.peek().getBlockedDamage();
     }
 
     @Definition(id = "amount", local = @Local(type = float.class, ordinal = 0, argsOnly = true))
@@ -424,6 +445,17 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         damageContainers.peek().setReduction(DamageContainer.Reduction.INVULNERABILITY, this.lastHurt);
     }
 
+    // The container counts, unless a mod for Fabric has put in another number than the game's.
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V", ordinal = 0))
+    private void kilt$hurtByRestOfContainer(LivingEntity instance, DamageSource source, float damage, Operation<Void> original, @Local(argsOnly = true) float amount) {
+        original.call(instance, source, damage == amount - this.lastHurt ? damageContainers.peek().getNewDamage() : damage);
+    }
+
+    @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V", ordinal = 1))
+    private void kilt$hurtByContainer(LivingEntity instance, DamageSource source, float damage, Operation<Void> original, @Local(argsOnly = true) float amount) {
+        original.call(instance, source, damage == amount ? damageContainers.peek().getNewDamage() : damage);
+    }
+
     @Definition(id = "invulnerableTime", field = "Lnet/minecraft/world/entity/LivingEntity;invulnerableTime:I")
     @Expression("this.invulnerableTime = @(20)")
     @ModifyExpressionValue(method = "hurt", at = @At("MIXINEXTRAS:EXPRESSION"))
@@ -437,30 +469,23 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         return container.getPostAttackInvulnerabilityTicks();
     }
 
-    @Inject(method = "hurt", at = @At("HEAD"))
-    private void kilt$storeInitialExpectedAmount(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Share("expectedAmount") LocalFloatRef expectedAmount) {
-        expectedAmount.set(amount);
-    }
-
-    @Definition(id = "amount", local = @Local(type = float.class, ordinal = 0, argsOnly = true))
-    @Expression("amount = ?")
-    @Inject(method = "hurt", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
-    private void kilt$updateExpectedAmount(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Share("expectedAmount") LocalFloatRef expectedAmount) {
-        expectedAmount.set(amount);
-    }
-
     @ModifyVariable(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;getEntity()Lnet/minecraft/world/entity/Entity;"), argsOnly = true)
-    private float kilt$updateLocalAmountWithContainer(float original, @Share("expectedAmount") LocalFloatRef expectedAmount) {
-        DamageContainer container = damageContainers.peek();
-
-		if (original != expectedAmount.get()) {
-			return original;
-		}
-
-        return container.getNewDamage();
+    private float kilt$updateLocalAmountWithContainer(float original) {
+        return damageContainers.peek().getNewDamage();
     }
 
-    // TODO: implement TamableAnimal instanceof check
+    // In NeoForge every tamed animal fights for its owner, not only wolves.
+    @Definition(id = "Wolf", type = Wolf.class)
+    @Expression("? instanceof Wolf")
+    @ModifyExpressionValue(method = "hurt", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$creditOwnerOfTamedAnimal(boolean isWolf, @Local(ordinal = 0) Entity attacker) {
+        if (!isWolf && attacker instanceof TamableAnimal animal && animal.isTame()) {
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = animal.getOwner() instanceof Player owner ? owner : null;
+        }
+
+        return isWolf;
+    }
 
     @Inject(method = "hurt", at = @At("TAIL"))
     private void kilt$popDamageContainer(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
@@ -570,57 +595,68 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @Expression("this instanceof ServerPlayer")
     @Inject(method = "getDamageAfterMagicAbsorb", at = @At("MIXINEXTRAS:EXPRESSION"))
     private void kilt$reduceEffectDamageInContainer(DamageSource damageSource, float damageAmount, CallbackInfoReturnable<Float> cir, @Local(ordinal = 3) float reduced) {
-        this.damageContainers.peek().setReduction(DamageContainer.Reduction.MOB_EFFECTS, reduced);
+        if (!this.damageContainers.isEmpty()) // a mod for Fabric may ask without a hit
+            this.damageContainers.peek().setReduction(DamageContainer.Reduction.MOB_EFFECTS, reduced);
     }
 
     @ModifyExpressionValue(method = "getDamageAfterMagicAbsorb", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterMagicAbsorb(FF)F"))
     private float kilt$reduceEnchantDamageInContainer(float original) {
-        this.damageContainers.peek().setReduction(DamageContainer.Reduction.ENCHANTMENTS, this.damageContainers.peek().getNewDamage() - original);
+        if (!this.damageContainers.isEmpty())
+            this.damageContainers.peek().setReduction(DamageContainer.Reduction.ENCHANTMENTS, this.damageContainers.peek().getNewDamage() - original);
+
         return original;
     }
 
-    // Kilt: I want you all to know that I really, really, *really* don't like the damage containers system.
-    //       It's so terribly convoluted, and it doesn't even make the code particularly extendable.
-    //       And it honestly makes the mod compatibility so much more annoying, because dear god I'm so
-    //       bloody worried about mixins that are actually using this that we're basically forced to overwrite.
+    @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
+    private float kilt$rememberOwnMagicDamage(float left) {
+        this.kilt$ownMagicDamage = left;
+        return left;
+    }
+
+    // NeoForge keeps the damage in a container and has rewritten this method around it. The game hands a number from step to step, and mods
+    // for Fabric change it on the way. So here both go along: each step begins with the number and ends with what the container has left.
 
     @Inject(method = "actuallyHurt", at = @At("HEAD"))
-    private void kilt$storeOriginalDamage(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("originalDamage") LocalFloatRef originalDamage, @Local(argsOnly = true) LocalFloatRef damageRef) {
-        originalDamage.set(damageAmount);
-        damageRef.set(this.damageContainers.peek().getNewDamage()); // Kilt: just directly use ours, i guess.
+    private void kilt$makeMissingContainer(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("ownContainer") LocalBooleanRef ownContainer) {
+        // NeoForge expects the one of hurt(), but a mod for Fabric may come here without it.
+        if (this.damageContainers.isEmpty()) {
+            this.damageContainers.push(new DamageContainer(damageSource, damageAmount));
+            ownContainer.set(true);
+        }
     }
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kilt$tryReduceWithArmorAbsorb(LivingEntity instance, DamageSource damageSource, float damageAmount, Operation<Float> original) {
-        DamageContainer container = this.damageContainers.peek();
+        DamageContainer container = this.kilt$containerWith(damageAmount);
+        container.setReduction(DamageContainer.Reduction.ARMOR, damageAmount - original.call(instance, damageSource, damageAmount));
 
-        var reduced = original.call(instance, damageSource, container.getNewDamage());
-        container.setReduction(DamageContainer.Reduction.ARMOR, container.getNewDamage() - reduced);
-
-        return reduced;
+        return container.getNewDamage();
     }
 
     @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kilt$tryReduceWithMagicAbsorb(LivingEntity instance, DamageSource damageSource, float damageAmount, Operation<Float> original) {
-        return original.call(instance, damageSource, this.damageContainers.peek().getNewDamage());
+        DamageContainer container = this.kilt$containerWith(damageAmount);
+
+        this.kilt$setOwnMagicDamage(Float.NaN);
+        this.kilt$followMagicDamage(original.call(instance, damageSource, damageAmount));
+
+        return CommonHooks.onLivingDamagePre((LivingEntity) (Object) this, container);
     }
 
-    @Inject(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
-    private void kilt$callLivingPreDamageEvent(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("damage") LocalFloatRef damageRef) {
-        damageRef.set(CommonHooks.onLivingDamagePre((LivingEntity) (Object) this, this.damageContainers.peek()));
-    }
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
+    private float kilt$doAbsorptionModification(float left, float none, Operation<Float> original, @Local(ordinal = 1) float damage) {
+        DamageContainer container = this.kilt$containerWith(damage);
+        container.setReduction(DamageContainer.Reduction.ABSORPTION, damage - original.call(left, none));
 
-    @Redirect(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
-    private float kilt$doAbsorptionModification(float a, float b) {
-        return this.damageContainers.peek().getNewDamage();
+        return container.getNewDamage();
     }
 
     @Definition(id = "damageAmount", local = @Local(type = float.class, ordinal = 0, argsOnly = true))
     @Definition(id = "f", local = @Local(type = float.class, ordinal = 1))
     @Expression("f - damageAmount")
     @ModifyExpressionValue(method = "actuallyHurt", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private float kilt$useAbsorbedDamage(float original, @Share("damage") LocalFloatRef damageRef) {
-        return Math.min(damageRef.get(), this.damageContainers.peek().getReduction(DamageContainer.Reduction.ABSORPTION));
+    private float kilt$useAbsorbedDamage(float original, @Local(ordinal = 1) float damage) {
+        return Math.min(damage, this.damageContainers.peek().getReduction(DamageContainer.Reduction.ABSORPTION));
     }
 
     @ModifyArg(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setAbsorptionAmount(F)V"))
@@ -628,21 +664,34 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         return Math.max(absorptionAmount, 0);
     }
 
+    // Absorption has paid its part already. The game takes it a second time, which NeoForge has removed: a mod may have saved some of it.
+    @WrapWithCondition(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setAbsorptionAmount(F)V", ordinal = 1))
+    private boolean kilt$keepRestOfAbsorption(LivingEntity instance, float absorptionAmount) {
+        return false;
+    }
+
     @Inject(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;gameEvent(Lnet/minecraft/core/Holder;)V", shift = At.Shift.AFTER))
     private void kilt$callDamageTaken(DamageSource damageSource, float damageAmount, CallbackInfo ci) {
         this.onDamageTaken(this.damageContainers.peek());
     }
 
-    @Inject(method = "actuallyHurt", at = @At("TAIL"))
+    // Also when nothing is left of the hit, where the game stops earlier
+    @Inject(method = "actuallyHurt", at = @At("RETURN"), slice = @Slice(from = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F")))
     private void kilt$callLivingPostDamageEvent(DamageSource damageSource, float damageAmount, CallbackInfo ci) {
         CommonHooks.onLivingDamagePost((LivingEntity) (Object) this, this.damageContainers.peek());
     }
 
-    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;)V", at = @At("HEAD"), cancellable = true)
-    private void kilt$checkStackSwing(InteractionHand hand, CallbackInfo ci) {
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void kilt$dropOwnContainer(DamageSource damageSource, float damageAmount, CallbackInfo ci, @Share("ownContainer") LocalBooleanRef ownContainer) {
+        if (ownContainer.get())
+            this.damageContainers.pop();
+    }
+
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"), cancellable = true)
+    private void kilt$checkStackSwing(InteractionHand hand, boolean updateSelf, CallbackInfo ci) {
         var stack = this.getItemInHand(hand);
 
-        if (!stack.isEmpty() && stack.onEntitySwing((LivingEntity) (Object) this))
+        if (!stack.isEmpty() && stack.onEntitySwing((LivingEntity) (Object) this, hand))
             ci.cancel();
     }
 
