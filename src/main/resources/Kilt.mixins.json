@@ -75,6 +75,7 @@
     "workarounds.avoid_creative_tab_duplicates.CreativeModeTabItemDisplayBuilderMixin",
     "workarounds.avoid_feature_cycles.BiomeGenerationSettings$PlainBuilderMixin",
     "workarounds.datamap_fallbacks.BaseMappedRegistryMixin",
+    "workarounds.fabric_ingredient_types.CraftingHelperMixin",
     "workarounds.fix_deferred_registry_crashes.IDataComponentHolderExtensionMixin",
     "workarounds.fluid_type.IClientFluidTypeExtensionsMixin",
     "workarounds.late_tab_entries.BuildCreativeModeTabContentsEventMixin",
