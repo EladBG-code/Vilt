@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap
 
 import net.fabricmc.loader.api.FabricLoader
@@ -26,6 +27,15 @@ class KiltInsnConflictRemapProvider : InsnConflictRemapProvider {
             "net/minecraft/server/level/ServerEntity", KiltRemapper.remapClass("net/minecraft/server/level/ServerEntity") ->
                 when (name) {
                     "sendPairingData" -> return $$"neoforge$sendPairingData"
+                }
+
+            // Porting Lib has a method of the same name and type here, for its own kind of parts.
+            "net/minecraft/world/level/Level", KiltRemapper.remapClass("net/minecraft/world/level/Level"),
+            "net/minecraft/server/level/ServerLevel", KiltRemapper.remapClass("net/minecraft/server/level/ServerLevel"),
+            "net/minecraft/client/multiplayer/ClientLevel", KiltRemapper.remapClass("net/minecraft/client/multiplayer/ClientLevel"),
+            "net/neoforged/neoforge/common/extensions/ILevelExtension" ->
+                when (name) {
+                    "getPartEntities" -> return $$"kilt$getPartEntities"
                 }
 
             "net/minecraft/world/item/alchemy/PotionBrewing", KiltRemapper.remapClass("net/minecraft/world/item/alchemy/PotionBrewing") -> {
