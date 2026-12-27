@@ -21,6 +21,7 @@
     "cctweaked.ComputerCraftMixin",
     "cctweaked.PlatformHelperImplMixin",
     "emi.EmiAgnosFabricMixin",
+    "emi.EmiAgnosMixin",
     "everycompat.EveryCompatForgeMixin",
     "explorers_compass.ExplorersCompassMixin",
     "geckolib.GeckoLibClientMixin",
