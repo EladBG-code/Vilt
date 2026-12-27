@@ -35,6 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.helpers.mixin.Extends;
 import xyz.bluspring.kilt.injections.world.level.LevelInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -83,7 +84,7 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
         posRef.set(pos.immutable());
 
         if (this.captureBlockSnapshots && !this.isClientSide) {
-            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get()));
+            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get(), flags));
             this.capturedBlockSnapshots.add(blockSnapshot.get());
         }
 
@@ -171,7 +172,7 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
     @Expression("this.getGameRules().getBoolean(RULE_MOBGRIEFING)")
     @ModifyExpressionValue(method = "explode(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/level/ExplosionDamageCalculator;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;ZLnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/Holder;)Lnet/minecraft/world/level/Explosion;", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanEntityGrief(boolean original, @Local(argsOnly = true) Entity entity) {
-        return original || EventHooks.canEntityGrief((Level) (Object) this, entity);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief((Level) (Object) this, entity), (Level) (Object) this);
     }
 
     /*@Inject(method = "explode(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/level/ExplosionDamageCalculator;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;ZLnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/Holder;)Lnet/minecraft/world/level/Explosion;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Explosion;explode()V"), cancellable = true) // Kilt: handled by Porting Lib

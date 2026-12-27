@@ -6,8 +6,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,7 +31,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.FurnaceFuels;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.level.block.entity.AbstractFurnaceBlockEntityInjection;
 
 import java.util.Map;
@@ -74,16 +74,23 @@ public abstract class AbstractFurnaceBlockEntityInject implements AbstractFurnac
     }
 
     @ModifyReturnValue(method = "getBurnDuration", at = @At("RETURN"))
-    private int kilt$tryUseCustomFuel(int original, @Local(argsOnly = true) ItemStack stack) {
-        if (original != 0) {
-            return original;
-        }
-        return stack.getBurnTime(recipeType);
+    private int kilt$askItemHowLong(int original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(this.recipeType);
     }
 
     @ModifyReturnValue(method = "isFuel", at = @At("RETURN"))
-    private static boolean kilt$checkIsCustomFuel(boolean original, @Local(argsOnly = true) ItemStack stack) {
-        return original || stack.getBurnTime(null) > 0;
+    private static boolean kilt$askItemWhetherFuel(boolean original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(null) > 0;
+    }
+
+    @ModifyExpressionValue(method = "canPlaceItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;isFuel(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$askItemWhetherFuelHere(boolean original, @Local(argsOnly = true) ItemStack stack) {
+        return stack.getBurnTime(this.recipeType) > 0;
+    }
+
+    @Inject(method = "getFuel", at = @At("TAIL"))
+    private static void kilt$rememberMinecraftsFuels(CallbackInfoReturnable<Map<Item, Integer>> cir) {
+        FurnaceFuels.remember(cir.getReturnValue());
     }
 
     @CreateStatic
@@ -128,6 +135,11 @@ public abstract class AbstractFurnaceBlockEntityInject implements AbstractFurnac
         return result;
     }
 
+    @Forwarder(first = true)
+    private static boolean kilt$forwardCanBurn(RegistryAccess registryAccess, @Nullable RecipeHolder<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+        return canBurn(registryAccess, recipe, inventory, maxStackSize, kilt$currentFurnace.get());
+    }
+
     // Minecraft's recipes for furnaces give one item each. NeoForge's can give more.
     @ModifyExpressionValue(method = "canBurn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getCount()I"))
     private static int kilt$countWholeResult(int count, @Local(ordinal = 0) ItemStack result) {
@@ -152,11 +164,6 @@ public abstract class AbstractFurnaceBlockEntityInject implements AbstractFurnac
         this.litTime = tag.getInt("BurnTime");
         this.cookingProgress = tag.getInt("CookTime");
         this.cookingTotalTime = tag.getInt("CookTimeTotal");
-    }
-
-    @Inject(method = {"canBurn", "burn"}, at = @At("HEAD"))
-    private static void kilt$setupCurrentFurnaceParam(RegistryAccess registryAccess, RecipeHolder<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize, CallbackInfoReturnable<Boolean> cir, @Share(value = "currentFurnace", namespace = "kilt") LocalRef<AbstractFurnaceBlockEntity> currentFurnace) {
-        currentFurnace.set(kilt$currentFurnace.get());
     }
 
     @WrapOperation(
@@ -184,6 +191,11 @@ public abstract class AbstractFurnaceBlockEntityInject implements AbstractFurnac
         var result = burn(registryAccess, recipe, inventory, maxStackSize);
         kilt$currentFurnace.remove();
         return result;
+    }
+
+    @Forwarder(first = true)
+    private static boolean kilt$forwardBurn(RegistryAccess registryAccess, @Nullable RecipeHolder<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+        return burn(registryAccess, recipe, inventory, maxStackSize, kilt$currentFurnace.get());
     }
 
     @Mixin(targets = "net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity$1")

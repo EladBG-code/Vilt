@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.level.storage.loot;
 
 import java.util.Optional;
@@ -20,5 +21,9 @@ public interface LootDataTypeInjection<T> {
 
     default BiConsumer<T, ResourceLocation> idSetter() {
         throw KiltHelper.createMixinException(LootDataTypeInjection.class, "idSetter");
+    }
+
+    default void kilt$setLoading(@Nullable T defaultValue, BiConsumer<T, ResourceLocation> idSetter) {
+        throw KiltHelper.createMixinException(LootDataTypeInjection.class, "kilt$setLoading");
     }
 }

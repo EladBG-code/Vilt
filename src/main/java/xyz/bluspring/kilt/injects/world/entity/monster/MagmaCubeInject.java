@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.monster;
 
 import java.util.function.BooleanSupplier;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -48,6 +50,11 @@ public abstract class MagmaCubeInject extends Slime {
 
         this.kilt$isLava = null;
         this.kilt$onSuper = null;
+    }
+
+    @Forwarder("jumpInLiquid")
+    private void kilt$forwardJumpInLiquid(TagKey<Fluid> fluidTag) {
+        this.jumpInLiquidInternal(() -> fluidTag == FluidTags.LAVA, () -> super.jumpInLiquid(fluidTag));
     }
 
     @Definition(id = "fluidTag", local = @Local(type = TagKey.class, argsOnly = true))

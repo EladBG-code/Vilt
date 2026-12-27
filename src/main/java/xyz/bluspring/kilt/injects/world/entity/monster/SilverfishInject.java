@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.monster;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -13,6 +14,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(Silverfish.class)
 public abstract class SilverfishInject extends Monster {
@@ -28,7 +30,7 @@ public abstract class SilverfishInject extends Monster {
 
         @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefingEvent(boolean original) {
-            return original && EventHooks.canEntityGrief(this.mob.level(), this.mob);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(this.mob.level(), this.mob), this.mob.level());
         }
     }
 
@@ -38,7 +40,7 @@ public abstract class SilverfishInject extends Monster {
 
         @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefingEvent(boolean original) {
-            return original && EventHooks.canEntityGrief(this.silverfish.level(), this.silverfish);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(this.silverfish.level(), this.silverfish), this.silverfish.level());
         }
     }
 }

@@ -160,6 +160,8 @@ final class InlinedCall {
                 variable.var += this.firstSlot;
             else if (copy instanceof IincInsnNode increment)
                 increment.var += this.firstSlot;
+            else if (copy instanceof MethodInsnNode call)
+                AddedStatics.callClass(call);
             code.add(copy);
         }
         code.add(done);

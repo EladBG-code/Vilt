@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.monster;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -25,6 +26,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(EnderMan.class)
 public abstract class EnderManInject extends Monster {
@@ -57,7 +59,7 @@ public abstract class EnderManInject extends Monster {
 
         @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefing(boolean original) {
-            return original || EventHooks.canEntityGrief(this.enderman.level(), this.enderman);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(this.enderman.level(), this.enderman), this.enderman.level());
         }
 
         @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/EnderMan$EndermanLeaveBlockGoal;canPlaceBlock(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Z"))
@@ -77,7 +79,7 @@ public abstract class EnderManInject extends Monster {
 
         @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
         private boolean kilt$checkMobGriefing(boolean original) {
-            return original || EventHooks.canEntityGrief(this.enderman.level(), this.enderman);
+            return MobGriefing.decide(original, EventHooks.canEntityGrief(this.enderman.level(), this.enderman), this.enderman.level());
         }
     }
 }

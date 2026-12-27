@@ -60,6 +60,15 @@ object KiltMixinModifications {
             remapMethodsTo = listOf("startSleepInBed(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;")
         ),
 
+        // Fix Expandability's EntityMixin (it comes with Artifacts)
+        // It keeps a player who doesn't swim from being pushed by a fluid. NeoForge pushes for one fluid after the other, in a lambda. Here
+        // the same call pushes for all of them together. The mod also names the lambda as other versions of NeoForge do.
+        NameRemappingAnnotationModifier(
+            owner = "net/minecraft/world/entity/Entity",
+            methods = listOf($$"lambda$updateFluidHeightAndDoFluidPushing$22", $$"lambda$updateFluidHeightAndDoFluidPushing$22(Lnet/neoforged/neoforge/fluids/FluidType;Lnet/minecraft/world/entity/Entity$1InterimCalculation;)V"),
+            remapMethodsTo = listOf("updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z")
+        ),
+
         // Fix Blueprint's PlayerRendererMixin https://github.com/team-abnormals/blueprint/blob/1.21.x/src/main/java/com/teamabnormals/blueprint/core/mixin/client/PlayerRendererMixin.java#L20
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/renderer/entity/player/PlayerRenderer",
@@ -70,40 +79,11 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes KubeJS's MinecraftServerMixin
-        // https://github.com/KubeJS-Mods/KubeJS/blob/8f62bc159b7132f43570b0e55713177eb382a220/src/main/java/dev/latvian/mods/kubejs/core/mixin/MinecraftServerMixin.java#L144-L147
-        NameRemappingAnnotationModifier(
-            "net/minecraft/server/MinecraftServer",
-            methods = listOf($$"lambda$reloadResources$29", $$"lambda$reloadResources$29(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;"),
-            remapMethodsTo = listOf($$"lambda$reloadResources$28(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;")
-        ),
-
         // Fixes Lodestone's GuiMixin
         NameRemappingAnnotationModifier(
             "net/minecraft/client/gui/Gui",
             methods = listOf("renderHotbar", "renderHotbar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"),
             remapMethodsTo = listOf("renderHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V") // good enough tm
-        ),
-
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V"
-                ))
-            )
         ),
 
         // Fixes SWEM's BlockBehaviourMixin
@@ -257,11 +237,22 @@ object KiltMixinModifications {
             remapMethodsTo = listOf($$"kilt$initItemStackWithTagWorkaround")
         ),
 
-        // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
-        NameRemappingAnnotationModifier(
+        // Fixes Little Tiles' MinecraftMixin
+        InjectedShareAccessModifier(
             owner = "net/minecraft/client/Minecraft",
-            methods = listOf($$"*(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V", $$"lambda$new$7", $$"lambda$new$7(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V"),
-            remapMethodsTo = listOf($$"method_29339(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V")
+            methods = listOf("startUseItem", "startUseItem()V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
+            )
+        ),
+
+        // Fixes Forbidden & Arcanus' ScreenMixin (which should really be renamed to GuiGraphicsMixin tbh)
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/client/gui/GuiGraphics",
+            methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
+            )
         ),
 
         // Fixes Hexerei's KeyboardHandlerMixin
@@ -323,18 +314,6 @@ object KiltMixinModifications {
                         )
                     )
                 )
-            )
-        ),
-
-        // Fixes Reliquified Artifacts' AbstractFurnaceBlockEntityMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity",
-            methods = listOf(
-                "canBurn", "canBurn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z",
-                "burn", "burn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z"
-            ),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;", 0) to Share(value = "currentFurnace", namespace = "kilt")
             )
         ),
 
@@ -926,14 +905,13 @@ object KiltMixinModifications {
         modifier.mappedOwner = owner
 
         if (modifier is MethodBasedModifier) {
-            modifier.mappedMethods = modifier.methods.map {
-                (if (it.contains("(")) {
-                    val name = it.replaceAfter("(", "").removeSuffix("(")
-                    val descriptor = it.removePrefix(name)
-                    val mappedDesc = KiltRemapper.remapDescriptor(descriptor)
+            // The converter gave the mods' mixins their names, so the same way leads to the same names here. A name alone means the method that the
+            // row also gives with its descriptor, if Minecraft has that one.
+            modifier.mappedMethods = modifier.methods.map { method ->
+                fun remap(target: String) = MixinRemapper.remapTargetString(target, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
 
-                    "${KiltRemapper.mojMappedMethods[name]?.get(modifier.owner)?.firstOrNull { m -> m.second == mappedDesc }?.first ?: name}$mappedDesc"
-                } else KiltRemapper.mojMappedMethods[it]?.get(modifier.owner)?.firstOrNull()?.first ?: it)
+                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") }?.let { remap(it).substringBefore("(") }
+                if (meant == null || meant == method) remap(method) else meant
             }
         }
 

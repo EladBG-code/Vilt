@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers
 
 import com.google.common.collect.HashMultimap

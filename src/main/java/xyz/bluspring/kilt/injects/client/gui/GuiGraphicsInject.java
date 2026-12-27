@@ -9,13 +9,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Either;
 import kotlin.collections.CollectionsKt;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.ItemDecoratorHandler;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.extensions.IGuiGraphicsExtension;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2ic;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,6 +29,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.client.gui.GuiGraphicsInjection;
 import xyz.bluspring.kilt.injections.client.gui.screens.inventory.tooltip.TooltipRenderUtilInjection;
 import xyz.bluspring.kilt.workarounds.WrappedClientTooltipComponent;
@@ -124,18 +128,22 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
         this.tooltipStack = ItemStack.EMPTY;
     }
 
-    // Kilt: We're using fields rather than @Share here, because we enter a separate method (lambda) within renderTooltipInternal.
-    @Unique private RenderTooltipEvent.Pre kilt$preEvent;
-    @Unique private List<ClientTooltipComponent> kilt$components;
-
-    @Inject(method = "renderTooltipInternal", at = @At("HEAD"))
-    private void kilt$storeComponents(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
-        this.kilt$components = components;
+    @Override
+    public void renderComponentTooltipFromElements(Font font, List<Either<FormattedText, TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack) {
+        this.tooltipStack = stack;
+        List<ClientTooltipComponent> components = ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, guiWidth(), guiHeight(), font);
+        this.renderTooltipInternal(font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
+        this.tooltipStack = ItemStack.EMPTY;
     }
 
+    // Kilt: We're using fields rather than @Share here, because we enter a separate method (lambda) within renderTooltipInternal.
+    @Unique private RenderTooltipEvent.Pre kilt$preEvent;
+    @Unique private RenderTooltipEvent.Color kilt$colorEvent;
+
     @Inject(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 0, shift = At.Shift.AFTER), cancellable = true)
-    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
+    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci, @Share(value = "preEvent", namespace = "kilt") LocalRef<RenderTooltipEvent.Pre> preEvent) {
         kilt$preEvent = ClientHooks.onRenderTooltipPre(this.tooltipStack, (GuiGraphics) (Object) this, mouseX, mouseY, guiWidth(), guiHeight(), components, font, tooltipPositioner);
+        preEvent.set(kilt$preEvent); // Kilt: For mixin modifiers
 
         if (kilt$preEvent.isCanceled())
             ci.cancel();
@@ -163,12 +171,18 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
             args.set(3, kilt$preEvent.getY());
     }
 
+    @Inject(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
+    private void kilt$callTooltipColorEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci, @Local Vector2ic position) {
+        this.kilt$colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, (GuiGraphics) (Object) this, position.x(), position.y(), this.kilt$preEvent.getFont(), components);
+    }
+
     @WrapOperation(method = "method_51743", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil;renderTooltipBackground(Lnet/minecraft/client/gui/GuiGraphics;IIIII)V"))
     private void kilt$useForgeColorBackgroundModifyIfApplicable(GuiGraphics guiGraphics, int x, int y, int width, int height, int z, Operation<Void> original) {
-        var colorEvent = ClientHooks.onRenderTooltipColor(this.tooltipStack, guiGraphics, x, y, this.kilt$preEvent.getFont(), this.kilt$components);
+        var colorEvent = this.kilt$colorEvent;
 
         // prioritize rendering the original instead
-        if (colorEvent.getBackgroundStart() == colorEvent.getOriginalBackgroundStart() &&
+        if (!OpenHandler.isOpen() &&
+            colorEvent.getBackgroundStart() == colorEvent.getOriginalBackgroundStart() &&
             colorEvent.getBackgroundEnd() == colorEvent.getOriginalBackgroundEnd() &&
             colorEvent.getBorderStart() == colorEvent.getOriginalBorderStart() &&
             colorEvent.getBorderEnd() == colorEvent.getOriginalBorderEnd()

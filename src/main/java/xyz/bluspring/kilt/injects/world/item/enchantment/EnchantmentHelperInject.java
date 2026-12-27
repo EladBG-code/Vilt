@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item.enchantment;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.item.enchantment.EnchantmentHelperInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -84,6 +86,11 @@ public abstract class EnchantmentHelperInject implements EnchantmentHelperInject
         } finally {
             kilt$currentSlot.set(null);
         }
+    }
+
+    @Forwarder
+    private static float kilt$forwardDropChance(ServerLevel level, LivingEntity entity, DamageSource source, float equipmentDropChance) {
+        return processEquipmentDropChance(level, entity, source, equipmentDropChance, kilt$currentSlot.get());
     }
 
     @WrapOperation(method = "processEquipmentDropChance", at = @At(value = "INVOKE", target = "Lorg/apache/commons/lang3/mutable/MutableFloat;floatValue()F"))

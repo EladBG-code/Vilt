@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.chunk;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.client.renderer.chunk.SectionRenderDispatcherInjection;
 
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
@@ -64,12 +66,12 @@ public abstract class SectionRenderDispatcherInject {
             private SectionRenderDispatcher.RenderSection field_20839;
             @Unique private List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers = List.of();
 
-            public RebuildTaskInject(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
+            public RebuildTaskInject(SectionRenderDispatcher.RenderSection section, double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
             }
 
             @CreateInitializer
-            public RebuildTaskInject(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority, List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers) {
-                this(distAtCreation, region, isHighPriority);
+            public RebuildTaskInject(SectionRenderDispatcher.RenderSection section, double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority, List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers) {
+                this(section, distAtCreation, region, isHighPriority);
                 this.additionalRenderers = additionalRenderers;
             }
 
@@ -80,6 +82,9 @@ public abstract class SectionRenderDispatcherInject {
 
             @WrapOperation(method = "doTask", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/SectionCompiler;compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;"))
             private SectionCompiler.Results kilt$addAdditionalRenderersToCompile(SectionCompiler instance, SectionPos sectionPos, RenderChunkRegion region, VertexSorting vertexSorting, SectionBufferBuilderPack sectionBufferBuilderPack, Operation<SectionCompiler.Results> original) {
+                if (OpenHandler.isOpen())
+                    return instance.compile(sectionPos, region, vertexSorting, sectionBufferBuilderPack, this.additionalRenderers);
+
                 try {
                     instance.kilt$setAdditionalRenderers(this.additionalRenderers);
                     return original.call(instance, sectionPos, region, vertexSorting, sectionBufferBuilderPack);

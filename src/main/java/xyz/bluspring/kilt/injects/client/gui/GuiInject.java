@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
@@ -67,6 +68,11 @@ public abstract class GuiInject implements GuiInjection {
 
     @Unique public int leftHeight;
     @Unique public int rightHeight;
+
+    // Vilt: Vanilla draws the food and the air from where the hearts begin, NeoForge from rightHeight. This is the way between the two.
+    @Unique private int kilt$rightSideShift;
+    // Vilt: Vanilla draws the air before the mount's hearts, NeoForge after them. This is the part of rightHeight that the air took.
+    @Unique private int kilt$airHeight;
 
     @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;<init>(Lnet/minecraft/client/Minecraft;)V"))
     private void kilt$storeLayerManager(Minecraft minecraft, CallbackInfo ci) {
@@ -229,6 +235,7 @@ public abstract class GuiInject implements GuiInjection {
     private void kilt$callGuiRenderEvents(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Operation<Void> original) {
         this.leftHeight = 39;
         this.rightHeight = 39;
+        this.kilt$airHeight = 0;
 
         if (NeoForge.EVENT_BUS.post(new RenderGuiEvent.Pre(guiGraphics, deltaTracker)).isCanceled()) {
             return;
@@ -352,7 +359,8 @@ public abstract class GuiInject implements GuiInjection {
 
     @ModifyExpressionValue(method = "renderPlayerHealth", at = @At(value = "CONSTANT", args = "intValue=39"))
     private int kilt$tryShiftByLeftHeight(int original) {
-        int diff = 39 - original;
+        this.kilt$rightSideShift = this.leftHeight - this.rightHeight;
+        int diff = original - 39;
         return this.leftHeight + diff;
     }
 
@@ -375,19 +383,26 @@ public abstract class GuiInject implements GuiInjection {
 
     @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderFood(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;II)V"))
     private void kilt$tryRenderFoodWithRightHeight(Gui instance, GuiGraphics guiGraphics, Player player, int y, int x, Operation<Void> original) {
-        original.call(instance, guiGraphics, player, y, x);
+        original.call(instance, guiGraphics, player, y + this.kilt$rightSideShift, x);
         this.rightHeight += 10;
+    }
+
+    @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"), index = 2)
+    private int kilt$renderAirWithRightHeight(int y) {
+        return y + this.kilt$rightSideShift;
     }
 
     @Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;disableBlend()V", shift = At.Shift.AFTER))
     private void kilt$incrementRightHeightAfterAir(GuiGraphics guiGraphics, CallbackInfo ci) {
         this.rightHeight += 10;
+        this.kilt$airHeight = 10;
     }
 
     @ModifyExpressionValue(method = "renderVehicleHealth", at = @At(value = "CONSTANT", args = "intValue=39"))
     private int kilt$tryRenderVehicleHealthWithRightHeight(int original) {
-        int diff = 39 - original;
-        return this.rightHeight + diff;
+        int diff = original - 39;
+        // Vilt: the air is already drawn, and Vanilla left room for the mount's hearts under it.
+        return this.rightHeight - this.kilt$airHeight + diff;
     }
 
     @Inject(method = "renderVehicleHealth", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I")) // Kilt: this isn't the right injection point, but close enough.

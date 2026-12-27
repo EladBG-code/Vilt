@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMaps
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap
 import kotlinx.coroutines.*
@@ -31,7 +32,9 @@ import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.LdcInsnNode
 import org.slf4j.LoggerFactory
+import org.spongepowered.asm.mixin.refmap.ReferenceMapper
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
@@ -45,7 +48,6 @@ import xyz.bluspring.kilt.loader.remap.resource.ManifestResourceRemapper
 import xyz.bluspring.kilt.util.CaseInsensitiveStringHashSet
 import xyz.bluspring.kilt.util.ClassNameHashSet
 import xyz.bluspring.kilt.util.KiltHelper
-import xyz.bluspring.kilt.workarounds.ModifiedCloneWorkaroundLoader
 import xyz.bluspring.knit.loader.mod.ModDefinition
 import xyz.bluspring.knit.loader.util.collect
 import xyz.bluspring.knit.loader.util.concurrent
@@ -71,7 +73,7 @@ object KiltRemapper {
     // it remaps all the mods following the remapper changes.
     // this can update by like 12 versions in 1 update, so don't worry too much about it.
     // Kilt's own number, and in the last two digits Vilt's, so that each can count on without meeting the other.
-    const val REMAPPER_VERSION = 270_05
+    const val REMAPPER_VERSION = 270_07
     const val MC_MAPPED_JAR_VERSION = 9
 
     // Kilt JVM flags
@@ -148,7 +150,6 @@ object KiltRemapper {
             EnvironmentRemapper,
             EnvironmentLambdaFixer,
             RemoveModulesFixer,
-            ModifiedCloneWorkaroundLoader,
             ReflectionFixer,
             GLVersionSpecifierFixer,
         )
@@ -186,50 +187,37 @@ object KiltRemapper {
 
         // Magical field references that are required because otherwise the remapper will deadlock
         val mojIntermediaryMapping = devMojIntermediaryMapping
-        val forceProductionRemap = forceProductionRemap
         val mappingResolver = mappingResolver
+        val isNamedOtherwise = !forceProductionRemap && mappingResolver.currentRuntimeNamespace != "intermediary"
         val mojMappedFields = mojMappedFields
         val mojMappedMethods = mojMappedMethods
 
-        runBlocking {
-            launch(Dispatchers.IO) {
-                mojIntermediaryMapping.classes.asFlow().concurrent().collect {
-                    it.fields.asFlow().concurrent().collect { f ->
-                        val map = mojMappedFields.getOrPut(f.original) {
-                            Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
-                        }
-                        val mapped = if (!forceProductionRemap)
-                            mappingResolver.mapFieldName(
-                                "intermediary",
-                                it.mapped.replace("/", "."),
-                                f.mapped,
-                                f.mappedDescriptor
-                            )
-                        else
-                            f.mapped
+        // One after another, because two methods of a class that have the same name go into one set, and the set can lose one of them if both are put in
+        // at the same moment.
+        for (type in mojIntermediaryMapping.classes) {
+            val owner = type.mapped.replace("/", ".")
 
-                        map[f.parent.original] = mapped
-                    }
+            for (field in type.fields) {
+                val mapped = if (isNamedOtherwise)
+                    mappingResolver.mapFieldName("intermediary", owner, field.mapped, field.mappedDescriptor)
+                else
+                    field.mapped
 
-                    it.methods.asFlow().concurrent().collect { f ->
-                        val map = mojMappedMethods.getOrPut(f.original) {
-                            Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
-                        }
-                        val mapped = if (!forceProductionRemap)
-                            mappingResolver.mapMethodName(
-                                "intermediary",
-                                it.mapped.replace("/", "."),
-                                f.mapped,
-                                f.mappedDescriptor
-                            )
-                        else
-                            f.mapped
+                mojMappedFields.getOrPut(field.original) {
+                    Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
+                }[type.original] = mapped
+            }
 
-                        map.computeIfAbsent(f.parent.original) { mutableSetOf() }
-                            .add(mapped to f.mappedDescriptor)
-                    }
-                }
-            }.join()
+            for (method in type.methods) {
+                val mapped = if (isNamedOtherwise)
+                    mappingResolver.mapMethodName("intermediary", owner, method.mapped, method.mappedDescriptor)
+                else
+                    method.mapped
+
+                mojMappedMethods.getOrPut(method.original) {
+                    Object2ReferenceMaps.synchronize(Object2ReferenceOpenHashMap())
+                }.getOrPut(type.original) { mutableSetOf() }.add(mapped to method.mappedDescriptor)
+            }
         }
     }
 
@@ -443,9 +431,6 @@ object KiltRemapper {
                 for (entry in jar.stream()) {
                     if (entry.name.endsWith(".mixin.json") || entry.name.endsWith(".mixins.json")) {
                         mixinConfigs.add(entry.name)
-                    } else if (entry.name.endsWith(".refmap.json")) {
-                        // Search for more refmaps too, because they're probably defined in class too.
-                        refmaps.add(entry.name)
                     }
                 }
 
@@ -469,7 +454,7 @@ object KiltRemapper {
                             mixinClasses.add("$mixinPackage.${it.asString}")
                     }
 
-                    runCatching { json.get("refmap")!!.asString }.onSuccess { refmaps.add(it) }
+                    refmaps.add(findRefmap(json, jar))
                 }
             }
 
@@ -696,6 +681,24 @@ object KiltRemapper {
             logger.error("Ran into some errors during the remapping process, cannot continue!")
             throw exception
         }
+    }
+
+    /**
+     * The refmap that Mixin reads for a mixin config: the one that the config gives, or else the one that its plugin gives.
+     *
+     * Mods that are made for several loaders can have others too, left over from the building. Mixin never sees what is in them.
+     */
+    private fun findRefmap(config: JsonObject, jar: JarFile): String {
+        (config.get("refmap") as? JsonPrimitive)?.let { return it.asString }
+
+        val plugin = (config.get("plugin") as? JsonPrimitive)?.let { jar.getJarEntry("${it.asString.replace('.', '/')}.class") }
+        val given = plugin?.let { entry ->
+            val classNode = ClassNode(Opcodes.ASM9)
+            jar.getInputStream(entry).use { ClassReader(it) }.accept(classNode, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+            classNode.methods.firstOrNull { it.name == "getRefMapperConfig" }?.instructions?.firstNotNullOfOrNull { (it as? LdcInsnNode)?.cst as? String }
+        }
+
+        return given ?: ReferenceMapper.DEFAULT_RESOURCE
     }
 
     @JvmOverloads
