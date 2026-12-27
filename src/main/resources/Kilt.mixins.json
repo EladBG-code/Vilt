@@ -83,6 +83,8 @@
     "data.registries.VanillaRegistriesAccessor",
     "debug.ChunkSkyLightSourcesMixin",
     "dev.MappedRegistryMixin",
+    "optimization.block_shapes.SupportTypeMixin",
+    "optimization.block_shapes.VoxelShapeMixin",
     "resources.RegistryOpsAccessor",
     "server.level.TicketAccessor",
     "workarounds.XpOrbTargetingEventAccessor",
