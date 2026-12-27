@@ -321,11 +321,25 @@ final class OpenedMethod {
         return all;
     }
 
-    /** Takes the locals of the handlers out of the answer to a question about the method's locals. */
+    /**
+     * Takes the locals of the handlers out of the answer to a question about the method's locals. One of a type that the
+     * method itself has nowhere there can stay: NeoForge has it in the method, and a mixin that asks for it means that one.
+     */
     void hideNewLocals(LocalVariableNode[] locals) {
-        for (InlinedCall call : this.openCalls()) {
-            for (int slot = call.firstSlot; slot < call.endSlot && slot < locals.length; slot++)
+        List<InlinedCall> open = this.openCalls();
+        Set<String> types = new HashSet<>();
+        for (int slot = 0; slot < locals.length; slot++) {
+            if (locals[slot] != null && !isNewSlot(open, slot))
+                types.add(locals[slot].desc);
+        }
+
+        for (int slot = 0; slot < locals.length; slot++) {
+            if (locals[slot] != null && isNewSlot(open, slot) && !types.add(locals[slot].desc))
                 locals[slot] = null;
         }
+    }
+
+    private static boolean isNewSlot(List<InlinedCall> open, int slot) {
+        return open.stream().anyMatch(call -> slot >= call.firstSlot && slot < call.endSlot);
     }
 }
