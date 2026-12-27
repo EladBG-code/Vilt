@@ -137,6 +137,8 @@
     "debug.PoseStackMixin",
     "workarounds.fix_bundle_noop.ClientPacketListenerMixin",
     "workarounds.method_remap_workaround.ClientCommonPacketListenerImplMixin",
+    "workarounds.models_after_client_setup.ClientModLoaderMixin",
+    "workarounds.models_after_client_setup.ModelManagerMixin",
     "workarounds.named_draw_layers.LayeredDrawMixin",
     "workarounds.opengl_bump.WindowMixin"
   ],
