@@ -301,7 +301,8 @@ object KiltRemapper {
                 if (file.extension != "jar" && file.extension != "tmp")
                     return@forEach
 
-                val mod = modLoadingQueue.firstOrNull { file.nameWithoutExtension.startsWith(it.id) }
+                // With the ID alone, the file of createaddition would be taken for one of create, and converted again each time.
+                val mod = modLoadingQueue.firstOrNull { file.nameWithoutExtension.startsWith("${it.id}_${REMAPPER_VERSION}_") }
 
                 if (mod == null) {
                     markedForDeletion.add(file)
