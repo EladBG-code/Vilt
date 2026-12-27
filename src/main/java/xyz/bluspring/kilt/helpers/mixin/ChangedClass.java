@@ -9,6 +9,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -150,7 +151,7 @@ final class ChangedClass {
         this.ready.put(info, injector);
         MixinFields.injectors(injector.mixin).add(info);
         if (injector.isLate())
-            ((LateApplyingInjectorInfo) info).wrap(new LateStep(injector, (LateApplyingInjectorInfo) info));
+            this.wrapLateSteps(injector, step -> this.run(info, step));
     }
 
     private static boolean isContent(@Nullable InjectorGroupInfo group) {
@@ -178,24 +179,20 @@ final class ChangedClass {
         injector.putAside();
     }
 
-    /** What MixinExtras does for its own injectors only after all other mixins. */
-    private final class LateStep implements LateApplyingInjectorInfo {
-        private final LateInjector injector;
-        private final LateApplyingInjectorInfo info;
-
-        private LateStep(LateInjector injector, LateApplyingInjectorInfo info) {
-            this.injector = injector;
-            this.info = info;
-        }
-
+    /**
+     * What MixinExtras does for its own injectors only after all other mixins.
+     *
+     * @param runner runs a step. Nothing that goes wrong may get past it, since MixinExtras would never empty its queue.
+     */
+    private record LateSteps(LateInjector injector, LateApplyingInjectorInfo info, Consumer<Runnable> runner) implements LateApplyingInjectorInfo {
         @Override
         public void lateInject() {
-            ChangedClass.this.run((InjectionInfo) this.info, this.info::lateInject);
+            this.runner.accept(this.info::lateInject);
         }
 
         @Override
         public void latePostInject() {
-            ChangedClass.this.run((InjectionInfo) this.info, this.info::latePostInject);
+            this.runner.accept(this.info::latePostInject);
         }
 
         @Override
@@ -212,6 +209,11 @@ final class ChangedClass {
         public String toString() {
             return this.injector.toString();
         }
+    }
+
+    private void wrapLateSteps(LateInjector injector, Consumer<Runnable> runner) {
+        LateApplyingInjectorInfo info = (LateApplyingInjectorInfo) injector.info;
+        info.wrap(new LateSteps(injector, info, runner));
     }
 
     /** Does what is left to do once all mixins have changed the class. */
@@ -296,6 +298,8 @@ final class ChangedClass {
 
         found.removeIf(injector -> !this.attempt(injector, injector.info::preInject));
         for (LateInjector injector : found) {
+            if (injector.isLate())
+                this.wrapLateSteps(injector, step -> this.attempt(injector, step));
             injector.isApplied = this.attempt(injector, () -> {
                 injector.info.inject();
                 injector.info.postInject();
@@ -373,17 +377,22 @@ final class ChangedClass {
         injectors.forEach(this::find);
     }
 
-    /** Runs a step of an injector, and puts everything back if it fails. */
+    /** Runs a step of an injector, and puts everything back if it fails. The steps after one that has failed are not run. */
     private boolean attempt(LateInjector injector, Runnable step) {
+        if (injector.problem != null)
+            return false;
+
         List<Snapshot> before = injector.places().keySet().stream().map(target -> new Snapshot(this.node, target)).toList();
         try {
             step.run();
-            return true;
         } catch (RuntimeException | MixinError e) {
-            before.forEach(Snapshot::restore);
             injector.problem = e;
-            return false;
         }
+
+        // It can also be a step within this one that has failed.
+        if (injector.problem != null)
+            before.forEach(Snapshot::restore);
+        return injector.problem == null;
     }
 
     private static void check(ClassNode owner, MethodNode method) throws AnalyzerException {
