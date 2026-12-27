@@ -37,8 +37,7 @@ object RecompiledLocalsBuilder {
 
                     for (method in readClass(mojang, entry.name).methods) {
                         val patchedMethod = patchedMethods[method.name + method.desc] ?: continue
-                        val types = (locals(method) + locals(patchedMethod)).map { it.desc }.toSortedSet()
-                            .filter { slotOrder(method, it) != slotOrder(patchedMethod, it) }
+                        val types = reorderedTypes(method, patchedMethod)
 
                         if (types.isNotEmpty())
                             lines.append("\tm\t${method.name}\t${method.desc}\t${types.joinToString("\t")}\n")
@@ -48,6 +47,12 @@ object RecompiledLocalsBuilder {
         }
 
         project.file("src/main/resources/recompiled_locals.txt").writeText(lines.toString())
+    }
+
+    /** The types whose locals stand in another order after the patch. */
+    fun reorderedTypes(method: MethodNode, patchedMethod: MethodNode): List<String> {
+        return (locals(method) + locals(patchedMethod)).map { it.desc }.toSortedSet()
+            .filter { slotOrder(method, it) != slotOrder(patchedMethod, it) }
     }
 
     private fun readClass(jar: JarFile, name: String): ClassNode {
