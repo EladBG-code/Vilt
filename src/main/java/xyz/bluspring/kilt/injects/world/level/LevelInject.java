@@ -1,4 +1,5 @@
 // TRACKED HASH: 7ec032f8735b23aa563858eb4a3555caa9c5d7ff
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level;
 
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -181,6 +183,14 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
     @Inject(method = "removeBlockEntity", at = @At("TAIL"))
     public void kilt$updateNeighbourOutputSignalsForRemoval(BlockPos pos, CallbackInfo ci) {
         this.updateNeighbourForOutputSignal(pos, this.getBlockState(pos).getBlock());
+    }
+
+    // The dragon's parts are among the part entities added below, so vanilla must not add them as well.
+    @Definition(id = "EnderDragon", type = EnderDragon.class)
+    @Expression("? instanceof EnderDragon")
+    @ModifyExpressionValue(method = {"method_31593", "method_47576"}, at = @At("MIXINEXTRAS:EXPRESSION"))
+    private static boolean kilt$leaveOutDragonParts(boolean original) {
+        return false;
     }
 
     @Inject(method = "getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", at = @At("TAIL"))

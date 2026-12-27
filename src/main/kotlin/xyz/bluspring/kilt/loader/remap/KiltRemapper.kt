@@ -71,7 +71,7 @@ object KiltRemapper {
     // it remaps all the mods following the remapper changes.
     // this can update by like 12 versions in 1 update, so don't worry too much about it.
     // Kilt's own number, and in the last two digits Vilt's, so that each can count on without meeting the other.
-    const val REMAPPER_VERSION = 270_01
+    const val REMAPPER_VERSION = 270_02
     const val MC_MAPPED_JAR_VERSION = 9
 
     // Kilt JVM flags

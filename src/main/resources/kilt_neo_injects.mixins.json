@@ -466,6 +466,7 @@
         "world.level.ExplosionDamageCalculatorInject",
         "world.level.ExplosionInject",
         "world.level.ForcedChunksSavedDataInject",
+        "world.level.LevelBlockUpdateInject",
         "world.level.LevelInject",
         "world.level.LevelReaderInject",
         "world.level.LevelSettingsInject",
