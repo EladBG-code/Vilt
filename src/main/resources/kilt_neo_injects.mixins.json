@@ -64,6 +64,7 @@
         "data.loot.LootTableProviderInject",
         "data.recipes.RecipeOutputInject",
         "data.recipes.RecipeProviderInject",
+        "data.recipes.RecipeProviderInject$FileOutputInject",
         "data.recipes.ShapedRecipeBuilderInject",
         "data.recipes.ShapelessRecipeBuilderInject",
         "data.recipes.SimpleCookingRecipeBuilderInject",

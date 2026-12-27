@@ -1,4 +1,5 @@
 // TRACKED HASH: de027ad643273d383b040eb1533f1634a1ff65cd
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.data;
 
 import net.minecraft.WorldVersion;
@@ -34,6 +35,17 @@ public class DataGeneratorInject implements DataGeneratorInjection {
     }
 
     @Override
+    public DataGenerator.PackGenerator getBuiltinDatapack(boolean run, String namespace, String path) {
+        var packPath = this.vanillaPackOutput.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(namespace).resolve("datapacks").resolve(path);
+        return ((DataGenerator) (Object) this).new PackGenerator(run, namespace + '_' + path, new PackOutput(packPath));
+    }
+
+    @Override
+    public DataGenerator.PackGenerator getPackGenerator(boolean run, String providerPrefix, String path) {
+        return ((DataGenerator) (Object) this).new PackGenerator(run, providerPrefix, this.getPackOutput(path));
+    }
+
+    @Override
     public Map<String, DataProvider> getProvidersView() {
         return this.providersView;
     }
@@ -64,5 +76,20 @@ public class DataGeneratorInject implements DataGeneratorInjection {
             this.providersToRun.put(id, provider);
 
         return provider;
+    }
+
+    @Override
+    public void merge(DataGenerator other) {
+        var otherProvidersToRun = ((DataGeneratorInject) (Object) other).providersToRun;
+
+        otherProvidersToRun.forEach((id, provider) -> {
+            if (!this.allProviderIds.add(id))
+                throw new IllegalStateException("Duplicate provider: " + id);
+
+            this.providersToRun.put(id, provider);
+        });
+
+        otherProvidersToRun.clear();
+        ((DataGeneratorInject) (Object) other).allProviderIds.clear();
     }
 }

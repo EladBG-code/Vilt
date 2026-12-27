@@ -47,7 +47,8 @@
         ],
         "mm_kilt:early_risers": [
             "xyz.bluspring.kilt.loader.asm.KiltEarlyRiser",
-            "xyz.bluspring.kilt.loader.asm.DragonPartEarlyRiser"
+            "xyz.bluspring.kilt.loader.asm.DragonPartEarlyRiser",
+            "xyz.bluspring.kilt.loader.asm.DataProviderEarlyRiser"
         ],
         "mixinsquared-adjuster": [
             "xyz.bluspring.kilt.loader.mixin.KiltAnnotationAdjuster"

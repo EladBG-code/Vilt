@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.data.recipes;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,13 +29,12 @@ public abstract class SimpleCookingRecipeBuilderInject<T extends AbstractCooking
         throw new UnsupportedOperationException("Implemented via mixin");
     }
 
-    @Unique
-    private ItemStack resultStack;
+    @Unique private ItemStack stackResult;
     @Unique private boolean kilt$hasResultStack = false;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$createResultStack(RecipeCategory category, CookingBookCategory bookCategory, ItemLike result, Ingredient ingredient, float experience, int cookingTime, AbstractCookingRecipe.Factory<T> factory, CallbackInfo ci) {
-        this.resultStack = new ItemStack(result);
+        this.stackResult = new ItemStack(result);
     }
 
     public SimpleCookingRecipeBuilderInject(RecipeCategory category, CookingBookCategory bookCategory, ItemLike result, Ingredient ingredient, float experience, int cookingTime, AbstractCookingRecipe.Factory<T> factory) {}
@@ -42,13 +42,13 @@ public abstract class SimpleCookingRecipeBuilderInject<T extends AbstractCooking
     @CreateInitializer
     public SimpleCookingRecipeBuilderInject(RecipeCategory category, CookingBookCategory bookCategory, ItemStack result, Ingredient ingredient, float experience, int cookingTime, AbstractCookingRecipe.Factory<T> factory) {
         this(category, bookCategory, result.getItem(), ingredient, experience, cookingTime, factory);
-        this.resultStack = result;
+        this.stackResult = result;
         this.kilt$hasResultStack = true;
     }
 
     @Override
     public void kilt$setResultStack(ItemStack result) {
-        this.resultStack = result;
+        this.stackResult = result;
         this.kilt$hasResultStack = true;
     }
 
@@ -90,7 +90,7 @@ public abstract class SimpleCookingRecipeBuilderInject<T extends AbstractCooking
     @WrapOperation(method = "save", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack kilt$tryUseResultStack(ItemLike item, Operation<ItemStack> original) {
         if (this.kilt$hasResultStack) {
-            return this.resultStack;
+            return this.stackResult;
         }
 
         return original.call(item);

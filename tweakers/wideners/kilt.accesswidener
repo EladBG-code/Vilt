@@ -63,5 +63,7 @@ accessible method net/minecraft/client/renderer/block/model/ItemOverrides$BakedO
 accessible class net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher
 accessible method net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher <init> (IF)V
 
+accessible method net/minecraft/data/DataGenerator$PackGenerator <init> (Lnet/minecraft/data/DataGenerator;ZLjava/lang/String;Lnet/minecraft/data/PackOutput;)V
+
 # Workarounds needed for certain complex systems, such as ModifiedCloneWorkaroundLoader
 accessible class net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal$CrossbowState
