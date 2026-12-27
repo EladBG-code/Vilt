@@ -11,6 +11,7 @@ import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModLoadingContext
 import net.neoforged.fml.event.IModBusEvent
+import net.neoforged.fml.loading.StringUtils
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo
 import net.neoforged.neoforgespi.language.*
 import net.neoforged.neoforgespi.locating.ForgeFeature
@@ -50,6 +51,22 @@ class NeoForgeMod(
     val shouldScan: Boolean = true,
 ) : KnitMod(definition), IModInfo {
     private val forgeDependencies = this.definition.dependencies.map { ForgeModDependency(it) }.toMutableList()
+
+    // What mods.toml says of this mod alone, its entry in [[mods]]. The rest is about all of the mods in the file.
+    private val ownConfig: IConfigurable? = this.modConfig.getConfigList("mods")
+        .firstOrNull { it.getConfigElement<String>("modId").orElse(null) == this.definition.id }
+
+    // NeoForge answers from the mod's own entry. FML makes its ModFileInfo from this one too, and asks for what the file
+    // says, so that comes second.
+    private val ownConfigThenFile = object : IConfigurable {
+        override fun <T : Any> getConfigElement(vararg key: String): Optional<T> {
+            return ownConfig?.getConfigElement<T>(*key)?.takeIf { it.isPresent } ?: modConfig.getConfigElement(*key)
+        }
+
+        override fun getConfigList(vararg key: String): List<IConfigurable> {
+            return modConfig.getConfigList(*key)
+        }
+    }
 
     var container: ModContainer by fallback {
         val activeContainer = ModLoadingContext.get().activeContainer
@@ -169,16 +186,18 @@ class NeoForgeMod(
         return forgeDependencies
     }
 
-    override fun getForgeFeatures(): MutableList<ForgeFeature.Bound> {
-        return mutableListOf()
+    override fun getForgeFeatures(): List<ForgeFeature.Bound> {
+        return this.modConfig.getConfigElement<Map<String, Any>>("features", this.modId).orElse(emptyMap())
+            .map { (name, bound) -> ForgeFeature.Bound(name, bound.toString(), this) }
     }
 
     override fun getNamespace(): String {
-        return this.modConfig.getConfigElement<String>("namespace").orElse(this.modId)
+        return this.ownConfig?.getConfigElement<String>("namespace")?.orElse(null) ?: this.modId
     }
 
-    override fun getModProperties(): MutableMap<String, Any> {
-        return mutableMapOf()
+    // What the mod tells other mods, such as the features of a library that it needs switched on.
+    override fun getModProperties(): Map<String, Any> {
+        return this.modConfig.getConfigElement<Map<String, Any>>("modproperties", this.modId).orElse(emptyMap())
     }
 
     override fun getUpdateURL(): Optional<URL> {
@@ -186,19 +205,19 @@ class NeoForgeMod(
     }
 
     override fun getModURL(): Optional<URL> {
-        return Optional.empty()
+        return Optional.ofNullable(this.ownConfig?.getConfigElement<String>("modUrl")?.orElse(null)).map(StringUtils::toURL)
     }
 
     override fun getLogoFile(): Optional<String> {
-        return Optional.ofNullable(definition.icon)
+        return Optional.of(definition.icon).filter { it.isNotEmpty() }
     }
 
     override fun getLogoBlur(): Boolean {
-        return false
+        return this.ownConfigThenFile.getConfigElement<Boolean>("logoBlur").orElse(true)
     }
 
     override fun getConfig(): IConfigurable {
-        return modConfig
+        return ownConfigThenFile
     }
 
     // Event Bus
