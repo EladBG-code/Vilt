@@ -61,14 +61,17 @@ public abstract class ServerPlayerGameModeInject {
 
 	// Kilt: onLeftClickBlock handled by Porting Lib
 
-	@WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;canAttackBlock(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z"))
+	// Later than others, so that Porting Lib's event for Fabric mods is inside this one. That one asks the item only when the
+	// hand holds one, and as long as this one was inside it, no mod could refuse a block that is broken with an empty hand.
+	@WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;canAttackBlock(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z"), order = 1050)
 	private boolean kilt$handleFireBlockBreakEvent(Item instance, BlockState state, Level level, BlockPos pos, Player player, Operation<Boolean> original) {
-		if (player instanceof ServerPlayer serverPlayer) {
-			var event = CommonHooks.kilt$fireBlockBreak(level, this.gameModeForPlayer, serverPlayer, pos, state, stack -> original.call(instance, state, level, pos, player));
-			return !event.isCanceled();
+		boolean allowed = original.call(instance, state, level, pos, player);
+		if (!(player instanceof ServerPlayer serverPlayer)) {
+			return allowed;
 		}
 
-		return original.call(instance, state, level, pos, player);
+		var event = CommonHooks.kilt$fireBlockBreak(level, this.gameModeForPlayer, serverPlayer, pos, state, stack -> allowed);
+		return !event.isCanceled() && (allowed || !serverPlayer.getMainHandItem().isEmpty());
 	}
 
 	@WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
