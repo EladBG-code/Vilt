@@ -1,9 +1,9 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.multiplayer;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,6 +12,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -50,8 +51,6 @@ import net.minecraft.world.phys.BlockHitResult;
 @Mixin(MultiPlayerGameMode.class)
 public abstract class MultiPlayerGameModeInject {
     @Shadow @Final private Minecraft minecraft;
-
-    @Shadow private ItemStack destroyingItem;
 
     @Shadow private GameType localPlayerMode;
 
@@ -132,9 +131,15 @@ public abstract class MultiPlayerGameModeInject {
 
     // Kilt: block reach handled by other mods
 
-    @ModifyReturnValue(method = "sameDestroyTarget", at = @At("RETURN"))
-    private boolean kilt$checkShouldCauseBlockBreakReset(boolean original) {
-        return original && !this.destroyingItem.shouldCauseBlockBreakReset(this.minecraft.player.getMainHandItem());
+    // Kilt: Go by the stacks that are compared here, not by the hand: a mod may have put another stack in their place,
+    //       to let you go on breaking after you change the item (Break Free).
+    @WrapOperation(method = "sameDestroyTarget", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isSameItemSameComponents(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$checkShouldCauseBlockBreakReset(ItemStack stack, ItemStack destroyingItem, Operation<Boolean> original) {
+        if (KiltHelper.INSTANCE.hasMethodOverride(destroyingItem.getItem().getClass(), IItemExtension.class, "shouldCauseBlockBreakReset", ItemStack.class, ItemStack.class)) {
+            return !destroyingItem.shouldCauseBlockBreakReset(stack);
+        }
+
+        return original.call(stack, destroyingItem) || !destroyingItem.shouldCauseBlockBreakReset(stack);
     }
 
     @Inject(method = "performUseItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;", ordinal = 0, shift = At.Shift.AFTER), cancellable = true)
