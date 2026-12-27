@@ -1,6 +1,9 @@
 // TRACKED HASH: 66608c9c6edf5ebf79f290052253701c1e738d8e
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -36,12 +39,21 @@ public abstract class KeyMappingInject implements IKeyMappingExtension {
     @Mutable @Shadow @Final private String name;
     @Mutable @Shadow @Final private InputConstants.Key defaultKey;
     @Mutable @Shadow @Final private String category;
-    @Shadow @Final private static Map<String, KeyMapping> ALL;
-    @Shadow @Final private static Set<String> CATEGORIES;
+    @Mutable @Shadow @Final private static Map<String, KeyMapping> ALL;
+    @Mutable @Shadow @Final private static Set<String> CATEGORIES;
     @Shadow @Final private static Map<String, Integer> CATEGORY_SORT_ORDER;
     @Unique private KeyModifier keyModifierDefault = KeyModifier.NONE;
     @Unique private KeyModifier keyModifier = KeyModifier.NONE;
     @Unique private IKeyConflictContext keyConflictContext = KeyConflictContext.UNIVERSAL;
+
+    /**
+     * Mods load on other threads than the game's, and make their keys there while the game goes over all the keys that there are.
+     */
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void kilt$acceptKeysFromAnyThread(CallbackInfo ci) {
+        ALL = Maps.newConcurrentMap();
+        CATEGORIES = Sets.newConcurrentHashSet();
+    }
 
     @CreateInitializer
     public KeyMappingInject(String description, IKeyConflictContext keyConflictContext, final InputConstants.Type inputType, final int keyCode, String category) {
