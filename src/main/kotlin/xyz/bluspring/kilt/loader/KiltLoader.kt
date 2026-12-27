@@ -62,7 +62,6 @@ import xyz.bluspring.kilt.shaded.cichlidmc.tinyjson.TinyJson
 import xyz.bluspring.kilt.util.DistUtil
 import xyz.bluspring.kilt.util.KiltHelper
 import xyz.bluspring.kilt.util.buildGraph
-import xyz.bluspring.kilt.workarounds.ModifiedCloneWorkaroundLoader
 import xyz.bluspring.knit.loader.KnitLoader
 import xyz.bluspring.knit.loader.KnitModLoader
 import xyz.bluspring.knit.loader.mod.ModDefinition
@@ -694,7 +693,6 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         // Load Java coremods, this should be handled before access transformers so we don't mess with access modifier stuff.
         // Although, people probably shouldn't be relying on that.
         CoreModLoader.loadJavaCoreMods()
-        ModifiedCloneWorkaroundLoader.load() // Init this after coremods so the post transforms always run after.
 
         // Load all of the Forge access transformers
         AccessTransformerLoader.runTransformers()

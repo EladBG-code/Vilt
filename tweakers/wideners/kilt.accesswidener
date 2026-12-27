@@ -72,6 +72,3 @@ accessible method net/minecraft/data/HashCache$ProviderCacheBuilder <init> (Ljav
 accessible method net/minecraft/client/renderer/texture/Stitcher$Holder <init> (Lnet/minecraft/client/renderer/texture/Stitcher$Entry;II)V
 accessible method net/minecraft/server/MinecraftServer doRunTask (Lnet/minecraft/server/TickTask;)V
 accessible method net/minecraft/server/level/ServerChunkCache$MainThreadExecutor pollTask ()Z
-
-# Workarounds needed for certain complex systems, such as ModifiedCloneWorkaroundLoader
-accessible class net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal$CrossbowState
