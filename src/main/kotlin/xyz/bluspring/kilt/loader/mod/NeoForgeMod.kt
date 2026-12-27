@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mod
 
 import cpw.mods.jarhandling.SecureJar
@@ -33,6 +34,7 @@ import java.util.*
 import java.util.function.Supplier
 import java.util.jar.JarFile
 import java.util.jar.Manifest
+import kotlin.io.path.isDirectory
 import kotlin.io.path.toPath
 
 class NeoForgeMod(
@@ -73,6 +75,8 @@ class NeoForgeMod(
 
     val coreMods = mutableListOf<CoreMod>()
 
+    // The directories that FML looks in for this mod's files before it asks the mod's jar. The jar itself must not be
+    // one of them: its root would then be the jar file, on another file system than everything else in the mod.
     val paths: MutableList<Path>
         get() = mutableListOf<Path>().apply {
             this.add(this@NeoForgeMod.modFile?.toPath() ?: Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath())
@@ -81,6 +85,8 @@ class NeoForgeMod(
                 this.add(Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath().resolve("../../java/test"))
                 this.add(Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath().resolve("../../../resources/test"))
             }
+
+            this.removeIf { !it.isDirectory() }
         }
 
     fun getSecureJar(): Supplier<SecureJar> {
