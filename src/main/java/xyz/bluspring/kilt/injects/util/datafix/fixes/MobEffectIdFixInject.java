@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.util.datafix.fixes;
 
 import java.util.Optional;
@@ -31,7 +32,7 @@ public abstract class MobEffectIdFixInject {
 
     @WrapOperation(method = "updateSuspiciousStewEntry(Lcom/mojang/serialization/Dynamic;Lcom/mojang/serialization/Dynamic;)Lcom/mojang/serialization/Dynamic;", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/fixes/MobEffectIdFix;updateMobEffectIdField(Lcom/mojang/serialization/Dynamic;Ljava/lang/String;Lcom/mojang/serialization/Dynamic;Ljava/lang/String;)Lcom/mojang/serialization/Dynamic;"))
     private static <T> Dynamic<T> kilt$updateSuspiciousStewMobEffectIdConsideringForge(Dynamic<T> oldDynamic, String oldName, Dynamic<T> newDynamic, String newName, Operation<Dynamic<T>> original) {
-        var forgeField = oldDynamic.get("forge:id").result();
+        var forgeField = oldDynamic.get("forge:effect_id").result();
 
         if (forgeField.isPresent()) {
             return setFieldIfPresent(newDynamic, newName, forgeField);
