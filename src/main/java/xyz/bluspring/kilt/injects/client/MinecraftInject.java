@@ -1,4 +1,5 @@
 // TRACKED HASH: 8a008dde196be8f110c6df462a387035cbfd879c
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -195,7 +196,7 @@ public abstract class MinecraftInject implements MinecraftInjection, IMinecraftE
     }
 
     @Inject(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;", ordinal = 0), cancellable = true)
-    private void kilt$callForgeUseInputEvent(CallbackInfo ci, @Share("inputEvent") LocalRef<InputEvent.InteractionKeyMappingTriggered> inputEvent, @Local InteractionHand hand) {
+    private void kilt$callForgeUseInputEvent(CallbackInfo ci, @Share(value = "inputEvent", namespace = "kilt") LocalRef<InputEvent.InteractionKeyMappingTriggered> inputEvent, @Local InteractionHand hand) {
         inputEvent.set(ClientHooks.onClickInput(1, this.options.keyUse, hand));
 
         if (inputEvent.get().isCanceled()) {
@@ -207,7 +208,7 @@ public abstract class MinecraftInject implements MinecraftInjection, IMinecraftE
     }
 
     @ModifyExpressionValue(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/InteractionResult;shouldSwing()Z"))
-    private boolean kilt$onlySwingHandIfNeeded(boolean original, @Share("inputEvent") LocalRef<InputEvent.InteractionKeyMappingTriggered> inputEvent) {
+    private boolean kilt$onlySwingHandIfNeeded(boolean original, @Share(value = "inputEvent", namespace = "kilt") LocalRef<InputEvent.InteractionKeyMappingTriggered> inputEvent) {
         return original && (inputEvent.get() == null || inputEvent.get().shouldSwingHand());
     }
 

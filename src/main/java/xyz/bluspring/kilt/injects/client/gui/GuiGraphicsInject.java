@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import kotlin.collections.CollectionsKt;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -131,8 +132,9 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
     @Unique private RenderTooltipEvent.Color kilt$colorEvent;
 
     @Inject(method = "renderTooltipInternal", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z", ordinal = 0, shift = At.Shift.AFTER), cancellable = true)
-    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci) {
+    private void kilt$callPreTooltipRenderEvent(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner tooltipPositioner, CallbackInfo ci, @Share(value = "preEvent", namespace = "kilt") LocalRef<RenderTooltipEvent.Pre> preEvent) {
         kilt$preEvent = ClientHooks.onRenderTooltipPre(this.tooltipStack, (GuiGraphics) (Object) this, mouseX, mouseY, guiWidth(), guiHeight(), components, font, tooltipPositioner);
+        preEvent.set(kilt$preEvent); // Kilt: For mixin modifiers
 
         if (kilt$preEvent.isCanceled())
             ci.cancel();

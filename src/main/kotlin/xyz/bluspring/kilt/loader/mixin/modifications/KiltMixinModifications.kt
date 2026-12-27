@@ -236,6 +236,24 @@ object KiltMixinModifications {
             remapMethodsTo = listOf($$"kilt$initItemStackWithTagWorkaround")
         ),
 
+        // Fixes Little Tiles' MinecraftMixin
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/client/Minecraft",
+            methods = listOf("startUseItem", "startUseItem()V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
+            )
+        ),
+
+        // Fixes Forbidden & Arcanus' ScreenMixin (which should really be renamed to GuiGraphicsMixin tbh)
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/client/gui/GuiGraphics",
+            methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
+            paramToShareMapping = mapOf(
+                ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
+            )
+        ),
+
         // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/Minecraft",
