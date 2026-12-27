@@ -1,7 +1,7 @@
 // TRACKED HASH: d5cb56b0b25a2fa35c8362c0cab8c890e3322c9b
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
-import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,6 +12,7 @@ import net.neoforged.fml.common.asm.enumextension.ExtensionInfo;
 import net.neoforged.fml.common.asm.enumextension.IExtensibleEnum;
 import net.neoforged.fml.common.asm.enumextension.ReservedConstructor;
 import net.neoforged.neoforge.client.RecipeBookManager;
+import net.neoforged.neoforge.common.util.Lazy;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,8 +30,10 @@ public class RecipeBookCategoriesInject implements IExtensibleEnum {
     @Mutable
     public static Map<RecipeBookCategories, List<RecipeBookCategories>> AGGREGATE_CATEGORIES;
 
-    @Unique
-    private Supplier<List<ItemStack>> kilt$itemIconsSupplier;
+    @Shadow @Final
+    private List<ItemStack> itemIcons;
+
+    private Supplier<List<ItemStack>> itemIconsSupplier;
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void kilt$useForgeRecipeCategories(CallbackInfo ci) {
@@ -43,13 +46,17 @@ public class RecipeBookCategoriesInject implements IExtensibleEnum {
     @CreateInitializer
     private RecipeBookCategoriesInject(String name, int ordinal, Supplier<List<ItemStack>> itemIconsSupplier) {
         this(name, ordinal);
-        this.kilt$itemIconsSupplier = itemIconsSupplier;
+        this.itemIconsSupplier = Lazy.of(itemIconsSupplier);
+    }
+
+    @Inject(method = "<init>(Ljava/lang/String;I[Lnet/minecraft/world/item/ItemStack;)V", at = @At("TAIL"))
+    private void kilt$supplyOwnIcons(String name, int ordinal, ItemStack[] itemStacks, CallbackInfo ci) {
+        this.itemIconsSupplier = () -> this.itemIcons;
     }
 
     @ModifyReturnValue(method = "getIconItems", at = @At("RETURN"))
     public List<ItemStack> kilt$init(List<ItemStack> original) {
-        if (kilt$itemIconsSupplier != null) return kilt$itemIconsSupplier.get();
-        return original;
+        return this.itemIconsSupplier == null ? original : this.itemIconsSupplier.get();
     }
 
     @WrapMethod(method = "getCategories", order = 1050)
