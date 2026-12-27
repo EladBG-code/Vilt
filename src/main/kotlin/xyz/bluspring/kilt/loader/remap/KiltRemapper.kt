@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMaps
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap
 import kotlinx.coroutines.*
@@ -31,7 +32,9 @@ import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.LdcInsnNode
 import org.slf4j.LoggerFactory
+import org.spongepowered.asm.mixin.refmap.ReferenceMapper
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.loader.KiltFlags
 import xyz.bluspring.kilt.loader.KiltLoader
@@ -430,9 +433,6 @@ object KiltRemapper {
                 for (entry in jar.stream()) {
                     if (entry.name.endsWith(".mixin.json") || entry.name.endsWith(".mixins.json")) {
                         mixinConfigs.add(entry.name)
-                    } else if (entry.name.endsWith(".refmap.json")) {
-                        // Search for more refmaps too, because they're probably defined in class too.
-                        refmaps.add(entry.name)
                     }
                 }
 
@@ -456,7 +456,7 @@ object KiltRemapper {
                             mixinClasses.add("$mixinPackage.${it.asString}")
                     }
 
-                    runCatching { json.get("refmap")!!.asString }.onSuccess { refmaps.add(it) }
+                    refmaps.add(findRefmap(json, jar))
                 }
             }
 
@@ -683,6 +683,24 @@ object KiltRemapper {
             logger.error("Ran into some errors during the remapping process, cannot continue!")
             throw exception
         }
+    }
+
+    /**
+     * The refmap that Mixin reads for a mixin config: the one that the config gives, or else the one that its plugin gives.
+     *
+     * Mods that are made for several loaders can have others too, left over from the building. Mixin never sees what is in them.
+     */
+    private fun findRefmap(config: JsonObject, jar: JarFile): String {
+        (config.get("refmap") as? JsonPrimitive)?.let { return it.asString }
+
+        val plugin = (config.get("plugin") as? JsonPrimitive)?.let { jar.getJarEntry("${it.asString.replace('.', '/')}.class") }
+        val given = plugin?.let { entry ->
+            val classNode = ClassNode(Opcodes.ASM9)
+            jar.getInputStream(entry).use { ClassReader(it) }.accept(classNode, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+            classNode.methods.firstOrNull { it.name == "getRefMapperConfig" }?.instructions?.firstNotNullOfOrNull { (it as? LdcInsnNode)?.cst as? String }
+        }
+
+        return given ?: ReferenceMapper.DEFAULT_RESOURCE
     }
 
     @JvmOverloads
