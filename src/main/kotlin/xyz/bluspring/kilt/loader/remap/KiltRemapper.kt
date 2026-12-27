@@ -472,7 +472,7 @@ object KiltRemapper {
                             val data = jar.getInputStream(entry).use { remapper.transform(entry.name, it) }
 
                             if (data != null) {
-                                jarOutputStream.putNextEntry(entry)
+                                jarOutputStream.putNextEntry(changedEntry(entry))
                                 jarOutputStream.write(data)
                                 jarOutputStream.closeEntry()
                             }
@@ -588,7 +588,7 @@ object KiltRemapper {
                         remappedNode.accept(writer)
 
                         synchronized(jarOutputStream) {
-                            jarOutputStream.putNextEntry(entry)
+                            jarOutputStream.putNextEntry(changedEntry(entry))
                             jarOutputStream.write(writer.toByteArray())
                             jarOutputStream.closeEntry()
                         }
@@ -627,7 +627,7 @@ object KiltRemapper {
 
                 json.add("data", dataMap)
 
-                jarOutputStream.putNextEntry(entry)
+                jarOutputStream.putNextEntry(changedEntry(entry))
                 jarOutputStream.write(gson.toJson(json).toByteArray(Charsets.UTF_8))
                 jarOutputStream.closeEntry()
             }
@@ -870,6 +870,14 @@ object KiltRemapper {
         logger.info("Remapped Minecraft to $mappingName. (took ${System.currentTimeMillis() - startTime} ms)")
 
         return mojFile
+    }
+
+    /**
+     * The entry for a file that is written with other contents than it had. A mod can hold its files without compression, and then the
+     * old entry insists on the old size and checksum.
+     */
+    private fun changedEntry(entry: JarEntry): JarEntry {
+        return JarEntry(entry.name).apply { time = entry.time }
     }
 
     @JvmOverloads
