@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.asm
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap
@@ -181,7 +182,9 @@ object EnumExtensionLoader {
         }
     }
 
-    private fun fixSize(nodes: InsnList) {
+    /** Code that is added to an enum can leave the list of instructions with the length from before it. */
+    @JvmStatic
+    fun fixSize(nodes: InsnList) {
         val notedSize = nodes.size()
         var index = 0
         var actualSize = -1

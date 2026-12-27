@@ -1,9 +1,12 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.resources;
 
+import com.google.gson.JsonElement;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
@@ -12,6 +15,7 @@ import net.minecraft.core.*;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.resources.Resource;
 import net.neoforged.neoforge.common.conditions.ConditionalOps;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
@@ -25,6 +29,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.resources.RegistryDataLoaderInjection;
+import xyz.bluspring.kilt.workarounds.resource.LoaderConditions;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -37,6 +42,11 @@ public abstract class RegistryDataLoaderInject implements RegistryDataLoaderInje
     @Inject(method= "<clinit>", at = @At("TAIL"))
     private static void kilt$grabNetworkableRegistries(CallbackInfo ci) {
         SYNCHRONIZED_REGISTRIES = DataPackRegistriesHooks.grabNetworkableRegistries(SYNCHRONIZED_REGISTRIES);
+    }
+
+    @ModifyExpressionValue(method = "loadElementFromResource", at = @At(value = "INVOKE", target = "Lcom/google/gson/JsonParser;parseReader(Ljava/io/Reader;)Lcom/google/gson/JsonElement;", remap = false))
+    private static JsonElement kilt$keepConditionsOfOwnLoader(JsonElement file, @Local(argsOnly = true) Resource resource) {
+        return LoaderConditions.keepOwn(file, resource.sourcePackId());
     }
 
     @ModifyReceiver(method = "loadElementFromResource", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Decoder;parse(Lcom/mojang/serialization/DynamicOps;Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;"))

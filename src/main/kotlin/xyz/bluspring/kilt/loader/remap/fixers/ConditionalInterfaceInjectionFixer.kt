@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers
 
 import org.objectweb.asm.signature.SignatureReader
@@ -22,7 +23,9 @@ object ConditionalInterfaceInjectionFixer : GenericClassFixer {
                     val reader = SignatureReader(classNode.signature)
                     val writer = SignatureWriter()
                     reader.accept(writer)
+                    writer.visitInterface()
                     writer.visitClassType(className)
+                    writer.visitEnd()
                     classNode.signature = writer.toString()
                 }
             }

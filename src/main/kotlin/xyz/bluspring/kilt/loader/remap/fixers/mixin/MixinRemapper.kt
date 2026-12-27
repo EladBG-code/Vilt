@@ -172,7 +172,7 @@ object MixinRemapper {
                     // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
                     // passes over those that a target doesn't have.
                     val names = classTargets
-                        .filter { target -> findMethod(target, MixinHelpers.findMemberData(methodValue).member, null, remapper) != null }
+                        .filter { target -> findMethod(target, findMemberData(methodValue).member, null, remapper) != null }
                         .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
                         .distinct()
 
@@ -467,7 +467,7 @@ object MixinRemapper {
         }
 
 
-        val (classDescriptor, member, descriptor, isField, isMethod) = MixinHelpers.findMemberData(value)
+        val (classDescriptor, member, descriptor, isField, isMethod) = findMemberData(value)
         val mappedClassDescriptor = KiltRemapper.remapDescriptor(classDescriptor)
         val className = classDescriptor.removeSurrounding("L", ";")
 
@@ -605,6 +605,16 @@ object MixinRemapper {
 
     private fun String.breakpoint(): String {
         return this
+    }
+
+    /** Splits a target. Seam takes a name that begins with an L for a class, as in `LOGGER:Lorg/slf4j/Logger;`. */
+    fun findMemberData(value: String): MixinHelpers.MemberData {
+        val isClassFirst = value.getOrNull(value.indexOfAny(charArrayOf(';', ':', '('))) == ';'
+        if (!value.startsWith("L") || isClassFirst)
+            return MixinHelpers.findMemberData(value)
+
+        val data = MixinHelpers.findMemberData("_$value")
+        return data.copy(member = data.member.removePrefix("_"))
     }
 
     /**

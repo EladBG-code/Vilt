@@ -6,6 +6,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
@@ -18,6 +19,7 @@ import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 @Pseudo
 @Mixin(value = CommonProxy.class, remap = false)
 public abstract class CommonProxyMixin {
+    @Unique
     @CreateStatic
     private static @Nullable IItemHandler findItemHandler(Accessor<?> accessor) {
         if (accessor instanceof EntityAccessor entity)

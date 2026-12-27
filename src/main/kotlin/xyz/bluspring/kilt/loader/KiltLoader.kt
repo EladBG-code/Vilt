@@ -27,7 +27,6 @@ import net.neoforged.fml.loading.FMLPaths
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo
 import net.neoforged.fml.loading.moddiscovery.NightConfigWrapper
 import net.neoforged.fml.loading.modscan.ModClassVisitor
-import net.neoforged.fml.loading.toposort.TopologicalSort
 import net.neoforged.neoforgespi.Environment
 import net.neoforged.neoforgespi.language.IModInfo
 import net.neoforged.neoforgespi.language.IModLanguageLoader
@@ -52,6 +51,7 @@ import xyz.bluspring.kilt.loader.asm.coremod.CoreModLoader
 import xyz.bluspring.kilt.loader.mod.FoundModFile
 import xyz.bluspring.kilt.loader.mod.KiltEnvironment
 import xyz.bluspring.kilt.loader.mod.NeoForgeMod
+import xyz.bluspring.kilt.loader.mod.NeoForgeModOrder
 import xyz.bluspring.kilt.loader.mod.NeoForgeModVersion
 import xyz.bluspring.kilt.loader.mod.NeoForgeVersionConstraint
 import xyz.bluspring.kilt.loader.mod.PackedArtifact
@@ -61,7 +61,6 @@ import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.shaded.cichlidmc.tinyjson.TinyJson
 import xyz.bluspring.kilt.util.DistUtil
 import xyz.bluspring.kilt.util.KiltHelper
-import xyz.bluspring.kilt.util.buildGraph
 import xyz.bluspring.knit.loader.KnitLoader
 import xyz.bluspring.knit.loader.KnitModLoader
 import xyz.bluspring.knit.loader.mod.ModDefinition
@@ -227,6 +226,12 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             return emptyList()
         }
 
+        // NeoForge mods that use Fabric's API may bring a copy of Fabric's loader. The real one is running already, and the game
+        // stops when the same classes come from two places.
+        if (packedIn != null && jarFile.getEntry("net/fabricmc/loader/api/FabricLoader.class") != null) {
+            return emptyList()
+        }
+
         // Try to load manifest from JAR file, because it's required for some stuff in Forge mods.
         val manifest = try {
             jarFile.getInputStream(jarFile.getEntry("META-INF/MANIFEST.MF")).use { Manifest(it) }
@@ -235,6 +240,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
 
         val definitions = mutableListOf<ModDefinition>()
+        val parentId = packedIn?.definitions?.firstOrNull()?.id
         val modsTomlEntry = jarFile.getEntry("META-INF/neoforge.mods.toml")
 
         val modType = manifest?.mainAttributes?.getValue("FMLModType")
@@ -244,12 +250,12 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             // Load all mod definitions from the TOML.
             jarFile.getInputStream(modsTomlEntry)
                 .use {
-                    definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest))
+                    definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest, parentId))
                 }
         } else if (packedIn != null || modType != null) {
             // Load JiJ'd libraries
             // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
-            definitions.add(createCustomMod(path, manifest, artifact))
+            definitions.add(createCustomMod(path, manifest, artifact, parentId))
         } else {
             // If no mods.toml even exists, just skip it, unless it's JiJ'd.
             return emptyList()
@@ -305,7 +311,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     }
 
     // This is used specifically for JiJ'd mods that don't store mods.toml files.
-    private fun createCustomMod(modFile: Path, manifest: Manifest?, artifact: PackedArtifact? = null): ModDefinition {
+    private fun createCustomMod(modFile: Path, manifest: Manifest?, artifact: PackedArtifact? = null, parentId: String? = null): ModDefinition {
         return ModDefinition(
             modFile,
             // Two versions of one library have to share an ID, or both of them would load.
@@ -314,6 +320,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             description = "This is a JIJ'd (Jar-in-Jar) mod that doesn't contain a mods.toml file, but has been loaded anyway.",
             version = NeoForgeModVersion(artifact?.version ?: DefaultArtifactVersion("0.0.0")),
             license = "All Rights Reserved",
+            parentId = parentId,
 
             additionalData = mapOf(
                 "manifest" to manifest,
@@ -426,10 +433,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 ?.map { ModDefinition.MixinConfig(it) }
                 ?: emptyList()).toMutableSet()
 
+            // The mods that a mixin config is made for, if there are any.
+            val mixinRequiredMods = mutableMapOf<String, List<String>>()
+
             for (mixinConfig in mainConfig.getConfigList("mixins")) {
-                mixinConfigs.add(ModDefinition.MixinConfig(
-                    mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
-                ))
+                val name = mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
+
+                mixinConfigs.add(ModDefinition.MixinConfig(name))
+                mixinRequiredMods[name] = mixinConfig.getConfigElement<List<String>>("requiredMods").orElse(emptyList())
             }
 
             val dependencyOverrides = config.dependencyOverrides[modId]
@@ -476,7 +487,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 license = toml.get("license"),
 
                 dependencies = dependencies,
-                mixinConfigs = mixinConfigs.toList(),
+                mixinConfigs = mixinConfigs.toMutableList(), // See removeUnneededMixins
                 path = path,
 
                 // Sets the parent ID of the mod definition
@@ -495,6 +506,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                     "config" to mainConfig,
                     "loader" to modLoader,
                     "accessTransformers" to accessTransformerFiles.toList(),
+                    "mixinRequiredMods" to mixinRequiredMods,
                 ),
 
                 loaderCustomData = mapOf(
@@ -552,22 +564,6 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
     }
 
-    // Copied from HashMap::hash
-    fun hash(key: Any?): Int {
-        val h: Int
-        return if (key == null) 0 else (key.hashCode().also { h = it }) xor (h ushr 16)
-    }
-
-    /**
-     * NeoForge mods are sorted based on the order of keys in a hash map.
-     * See: https://github.com/neoforged/FancyModLoader/blob/1.21.1/loader/src/main/java/net/neoforged/fml/loading/UniqueModListBuilder.java#L43
-     * This won't sort the mods in exactly the same order, but it will be close enough to hopefully resolve most issues caused by mods not explicitly denoting their dependencies.
-     * Users can always explicitly override this order with dependency overrides.
-     */
-    fun getNeoForgeNaturalOrder(): Comparator<NeoForgeMod> {
-        return Comparator.comparing { hash(it.modId) }
-    }
-
     override fun finishModScanning() {
         // Validate the compatibility bridges
         val failedException = RuntimeException("Failed to load mod compatibility bridges between Fabric and NeoForge mods!")
@@ -594,13 +590,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             KnitLoader.instance.displayError("Vilt: Failed to load mod compatibility bridges!", failedException)
         }
 
-        val graph = this.mods.buildGraph()
-        val sorted = TopologicalSort.topologicalSort(graph, getNeoForgeNaturalOrder())
-
         // Sort the mods, otherwise stuff breaks.
+        // Users can always explicitly override this order with dependency overrides.
+        val sorted = NeoForgeModOrder.sort(this.mods)
         val modsRef = this.mods as MutableList<NeoForgeMod>
         modsRef.clear()
         modsRef.addAll(sorted)
+
+        removeUnneededMixins()
 
         if (this.hasMod("embeddium")) {
             KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
@@ -620,6 +617,19 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
 
         EnumExtensionLoader.applyEnumExtensions()
+    }
+
+    /**
+     * A mod may have mixins that are only for the case that some other mod is there. Without that mod they have nothing to change.
+     */
+    private fun removeUnneededMixins() {
+        for (mod in this.mods) {
+            val requiredMods = mod.definition.additionalData["mixinRequiredMods"] as? Map<String, List<String>> ?: continue
+
+            (mod.definition.mixinConfigs as MutableList<ModDefinition.MixinConfig>).removeIf { mixinConfig ->
+                requiredMods[mixinConfig.config]?.any { !hasMod(it) && !modExistsNatively(getNativeModId(it, KnitLoader.instance.nativeModLoaderName)) } == true
+            }
+        }
     }
 
     override suspend fun createModContainers(definitions: Collection<ModDefinition>): Collection<NeoForgeMod> {

@@ -2,9 +2,11 @@
 package xyz.bluspring.kilt.injects.world.level.storage.loot;
 
 import com.google.common.collect.Lists;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.serialization.Codec;
 import io.github.fabricators_of_create.porting_lib.loot.extensions.LootTableExtensions;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.ResourceLocation;
@@ -16,8 +18,10 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -44,6 +48,17 @@ public abstract class LootTableInject implements LootTableInjection, LootTableEx
     @Shadow public abstract void getRandomItems(LootContext context, Consumer<ItemStack> output);
 
     @Unique private boolean isFrozen = false;
+
+    // Gives a name to each pool that has none, so that a mod can find it: "main", or "pool0", "pool1" and so on.
+    @ModifyExpressionValue(method = "method_53274", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;listOf()Lcom/mojang/serialization/Codec;", ordinal = 0, remap = false))
+    private static Codec<List<LootPool>> kilt$namePools(Codec<List<LootPool>> original) {
+        return CommonHooks.lootPoolsCodec(LootPool::setName);
+    }
+
+    @ModifyExpressionValue(method = "method_53274", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;listOf()Lcom/mojang/serialization/Codec;", ordinal = 1, remap = false))
+    private static Codec<List<LootItemFunction>> kilt$checkFunctionConditions(Codec<List<LootItemFunction>> original) {
+        return ConditionalOps.decodeListWithElementConditions(LootItemFunctions.ROOT_CODEC);
+    }
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$createPoolsList(LootContextParamSet paramSet, Optional<ResourceLocation> randomSequence, List<LootPool> pools, List<LootItemFunction> functions, CallbackInfo ci) {
