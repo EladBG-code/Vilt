@@ -1,36 +1,27 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.util
 
+/** An iterator over what [modifier] makes of each element. The elements it gives null for are left out. */
 class IteratorWrapper<T>(private val original: MutableIterator<T>, private val modifier: (T?) -> T?) : MutableIterator<T> {
-    private var nextCached: T? = null
+    private var upcoming: T? = null
 
     override fun next(): T {
-        if (this.nextCached != null) {
-            val value = this.nextCached!!
-            this.nextCached = null
-            return value
-        }
+        if (!this.hasNext())
+            throw NoSuchElementException()
 
-        if (original.hasNext())
-            return original.next()
-
-        throw NoSuchElementException()
+        val value = this.upcoming!!
+        this.upcoming = null
+        return value
     }
 
     override fun hasNext(): Boolean {
-        if (original.hasNext()) {
-            val value = original.next()
-            this.nextCached = modifier.invoke(value)
+        while (this.upcoming == null && this.original.hasNext())
+            this.upcoming = this.modifier(this.original.next())
 
-            return if (this.nextCached == null)
-                original.hasNext()
-            else
-                true
-        }
-
-        return false
+        return this.upcoming != null
     }
 
     override fun remove() {
-        original.remove()
+        this.original.remove()
     }
 }

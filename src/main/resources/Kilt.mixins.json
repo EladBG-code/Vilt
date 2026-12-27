@@ -74,6 +74,7 @@
     "data.registries.VanillaRegistriesAccessor",
     "debug.ChunkSkyLightSourcesMixin",
     "dev.MappedRegistryMixin",
+    "locale.LanguageAccessor",
     "resources.RegistryOpsAccessor",
     "server.level.TicketAccessor",
     "workarounds.avoid_creative_tab_duplicates.CreativeModeTabItemDisplayBuilderMixin",
