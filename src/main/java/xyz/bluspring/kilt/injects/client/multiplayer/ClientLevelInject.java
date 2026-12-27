@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.neoforged.neoforge.client.ColorResolverManager;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelDataManager;
 import net.neoforged.neoforge.client.model.lighting.QuadLighter;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -84,8 +85,7 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
 
     @Inject(method = "setBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler;retainKnownServerState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/player/LocalPlayer;)V", shift = At.Shift.AFTER))
     private void kilt$retainCurrentSnapshot(BlockPos pos, BlockState state, int flags, int recursionLeft, CallbackInfoReturnable<Boolean> cir, @Share("snapshot") LocalRef<BlockSnapshot> snapshotRef) {
-        // Kilt TODO: impl
-//        this.blockStatePredictionHandler.retainSnapshot(snapshotRef.get());
+        this.blockStatePredictionHandler.retainSnapshot(pos, snapshotRef.get());
     }
 
     @Inject(at = @At("TAIL"), method = "<init>")
@@ -196,6 +196,11 @@ public abstract class ClientLevelInject extends Level implements ClientLevelInje
     @Override
     public ModelDataManager getModelDataManager() {
         return modelDataManager;
+    }
+
+    @Override
+    public ModelData getModelData(BlockPos pos) {
+        return this.modelDataManager.getAt(pos);
     }
 
     @Unique
