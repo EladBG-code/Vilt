@@ -8,6 +8,7 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.MethodNode
 import xyz.bluspring.kilt.loader.remap.KiltEnhancedRemapper
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.loader.remap.MixinRefmap
@@ -99,6 +100,8 @@ object MixinRemapper {
             return annotationNode
         }
 
+        val descriptorHint = methodDesc.takeIf { annotationNode.desc == MixinTypes.INJECT.descriptor }
+
         fun tryRemapMixinRefmap(value: String, isTarget: Boolean = true): String {
             // Do NOT remap this - this typically indicates MixinSquared or other extensions.
             if (value.startsWith("@"))
@@ -115,7 +118,7 @@ object MixinRemapper {
 
                 value
             } else {
-                val mapped = remapTargetString(value, classTargets, remapper, isTarget, if (annotationNode.desc == MixinTypes.INJECT.descriptor) methodDesc else null)
+                val mapped = remapTargetString(value, classTargets, remapper, isTarget, descriptorHint)
 
                 if (refmap != null) {
                     mixinMapping[value] = mapped
@@ -157,6 +160,18 @@ object MixinRemapper {
                         return targets.toList()
                     }
                 } else {
+                    if (classTargets.size > 1 && !methodValue.startsWith("@") && !mixinMapping.contains(methodValue)) {
+                        // What has one name in Mojang's names can have another in each of the mixin's targets. Mixin takes them all, and
+                        // passes over those that a target doesn't have.
+                        val names = classTargets
+                            .filter { target -> findMethods(target, MixinHelpers.findMemberData(methodValue).member, remapper).isNotEmpty() }
+                            .map { target -> remapTargetString(methodValue, listOf(target), remapper, false, descriptorHint) }
+                            .distinct()
+
+                        if (names.size > 1)
+                            return names
+                    }
+
                     return listOf(tryRemapMixinRefmap(methodValue, false))
                 }
             }
@@ -669,6 +684,11 @@ object MixinRemapper {
 
     private fun String.breakpoint(): String {
         return this
+    }
+
+    /** The methods of that name in the class itself, in the order in which Mixin goes through them. */
+    private fun findMethods(className: String, name: String, remapper: KiltEnhancedRemapper): List<MethodNode> {
+        return getAllTargetClassNodes(remapper, listOf(className)).flatMap { it.methods }.filter { it.name == name }
     }
 
     /**
