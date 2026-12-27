@@ -2,15 +2,21 @@
 // Changed for Vilt, 25 December 2026.
 package xyz.bluspring.kilt.injects.world.item.crafting;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
@@ -25,11 +31,16 @@ import xyz.bluspring.kilt.injections.world.item.crafting.IngredientInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 import xyz.bluspring.kilt.workarounds.resource.FabricCustomIngredientWrapper;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.FabricIngredient;
@@ -52,7 +63,7 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
     @Shadow
     public IngredientInject(Ingredient.Value[] values) {}
 
-    //@Unique @Nullable private ICustomIngredient customIngredient;
+    @Nullable private ICustomIngredient customIngredient;
 
     @Shadow
     @Final
@@ -115,21 +126,17 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
         return false;
     }
 
-    /*
-    @WrapOperation(method = "equals", at = @At(value = "INVOKE", target = "Ljava/util/Arrays;equals([Ljava/lang/Object;[Ljava/lang/Object;)Z"))
-    private boolean kilt$checkIsCustomIngredientEqual(Object[] a, Object[] a2, Operation<Boolean> original, @Local Ingredient ingredient) {
-        return Objects.equals(this.customIngredient, ingredient.neoforge$getCustomIngredient()) && original.call(a, a2);
+    @ModifyReturnValue(method = "equals", at = @At("RETURN"))
+    private boolean kilt$compareCustomIngredients(boolean original, Object other) {
+        // The values of a custom ingredient are always empty, so by them alone every custom ingredient equals every other one.
+        return original && Objects.equals(this.getCustomIngredient(), ((Ingredient) other).getCustomIngredient());
     }
 
-    // TODO: make this more mod-compatible
     @Override
     public int hashCode() {
-        if (this.customIngredient != null)
-            return this.customIngredient.hashCode();
-
-        return Arrays.hashCode(this.values);
+        ICustomIngredient customIngredient = this.getCustomIngredient();
+        return customIngredient != null ? customIngredient.hashCode() : Arrays.hashCode(this.values);
     }
-    */
 
     // FIXME: this probably breaks with an accessor, watch over this!
     @Override
@@ -141,12 +148,10 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
         return this.values;
     }
 
-    /*
     @Override
     public boolean isSimple() {
-        return this.customIngredient == null || this.customIngredient.isSimple();
+        return !this.requiresTesting();
     }
-    */
 
     @Intrinsic(displace = true)
     public CustomIngredient kilt$f$getCustomIngredient() {
@@ -158,6 +163,9 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
     }
 
     public ICustomIngredient kilt$i$getCustomIngredient() {
+        if (this.customIngredient != null)
+            return this.customIngredient;
+
         var customIngredient = ((FabricIngredient) this).getCustomIngredient();
 
         if (customIngredient instanceof ICustomIngredient neoIngredient)
@@ -173,12 +181,12 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
         return ((FabricIngredient) this).getCustomIngredient() != null;
     }
 
-    /*
     @Override
     public void kilt$setCustomIngredient(ICustomIngredient customIngredient) {
         this.customIngredient = customIngredient;
     }
 
+    /*
     @Override
     public boolean isCustom() {
         return this.customIngredient != null;
@@ -218,6 +226,9 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
 
     @Mixin(Ingredient.ItemValue.class)
     public abstract static class ItemValueInject {
+        @CreateStatic
+        private static final MapCodec<Ingredient.ItemValue> MAP_CODEC = MapCodec.assumeMapUnsafe(Ingredient.ItemValue.CODEC);
+
         @Shadow
         public abstract ItemStack item();
 
@@ -229,11 +240,26 @@ public abstract class IngredientInject implements IngredientInjection, FabricIng
 
     @Mixin(Ingredient.TagValue.class)
     public abstract static class TagValueInject {
+        @CreateStatic
+        private static final MapCodec<Ingredient.TagValue> MAP_CODEC = MapCodec.assumeMapUnsafe(Ingredient.TagValue.CODEC);
 
+        @Shadow
+        public abstract TagKey<Item> tag();
+
+        @ModifyReturnValue(method = "getItems", at = @At("RETURN"))
+        private Collection<ItemStack> kilt$nameEmptyTag(Collection<ItemStack> original) {
+            if (!original.isEmpty())
+                return original;
+
+            // NeoForge's mods take the first item of an ingredient without asking whether there is one.
+            ItemStack stack = new ItemStack(Blocks.BARRIER);
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal("Empty Tag: " + this.tag().location()));
+
+            return new ArrayList<>(List.of(stack));
+        }
     }
 
     @Mixin(Ingredient.Value.class)
-    public interface ValueInject {
-
+    public interface ValueInject extends IngredientInjection.ValueInjection {
     }
 }
