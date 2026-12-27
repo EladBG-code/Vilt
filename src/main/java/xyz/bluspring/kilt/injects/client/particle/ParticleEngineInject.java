@@ -1,6 +1,6 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.particle;
 
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +31,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.Kilt;
+import xyz.bluspring.kilt.helpers.RegistryMap;
 import xyz.bluspring.kilt.injections.client.particle.ParticleEngineInjection;
+import xyz.bluspring.kilt.mixin.client.particle.ParticleEngineAccessor;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -46,7 +48,6 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,14 +65,25 @@ public abstract class ParticleEngineInject implements ParticleEngineInjection {
     @Unique private @Nullable Frustum kilt$clippingHelper;
     @Unique private Predicate<ParticleRenderType> kilt$renderTypePredicate;
 
-    // Used by some Forge mods, so we need to patch it, but unfortunately also means we're storing this data twice.
-    @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
-    @Unique private final Map<ResourceLocation, ParticleProvider<?>> kilt$providers = new HashMap<>();
+    // The game's own field has the same name in the source, but another one while the game runs. Mods look for this one.
+    private Map<ResourceLocation, ParticleProvider<?>> providers;
 
-    @WrapOperation(method = {"register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V", "register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration;)V"}, at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;put(ILjava/lang/Object;)Ljava/lang/Object;", remap = false))
-    private <T extends ParticleOptions> Object kilt$registerToForgeProviders(Int2ObjectMap<?> instance, int i, Object o, Operation<Object> original, @Local(argsOnly = true) ParticleType<T> particleType) {
-        this.kilt$providers.put(BuiltInRegistries.PARTICLE_TYPE.getKey(particleType), (ParticleProvider<?>) o);
-        return original.call(instance, i, o);
+    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleEngine;registerProviders()V"))
+    private void kilt$createProviders(ClientLevel level, TextureManager textureManager, CallbackInfo ci) {
+        var providers = ((ParticleEngineAccessor) this).kilt$getProvidersByNumber();
+        this.providers = RegistryMap.byName(BuiltInRegistries.PARTICLE_TYPE, providers::get, (provider, number) -> {
+            if (provider == null)
+                providers.remove(number);
+            else
+                providers.put(number, provider);
+        });
+    }
+
+    // A mod can have particles in a registry of its own, and then the game has no number for them.
+    @WrapOperation(method = "makeParticle", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;get(I)Ljava/lang/Object;", remap = false))
+    private <T extends ParticleOptions> Object kilt$getProviderByName(Int2ObjectMap<ParticleProvider<?>> instance, int number, Operation<Object> original, @Local(argsOnly = true) T options) {
+        var provider = this.providers.get(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
+        return provider == null ? original.call(instance, number) : provider;
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
@@ -180,6 +192,6 @@ public abstract class ParticleEngineInject implements ParticleEngineInjection {
 
     @Override
     public Map<ResourceLocation, ParticleProvider<?>> kilt$getProviders() {
-        return this.kilt$providers;
+        return this.providers;
     }
 }
