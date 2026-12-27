@@ -1,4 +1,5 @@
 // TRACKED HASH: 2ea7001a7c90b80f52417cae8858b9c1cbe2be58
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,6 +29,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 
 import java.util.List;
 
@@ -52,6 +54,11 @@ public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
         kilt$renderType.remove();
 
         return result;
+    }
+
+    @Forwarder(first = true)
+    private List<BakedQuad> kilt$forwardGetQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return this.getQuads(state, side, rand, kilt$modelData.get(), kilt$renderType.get());
     }
 
     @WrapOperation(method = "method_33461", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;getQuads(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
