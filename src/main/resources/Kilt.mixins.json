@@ -130,8 +130,6 @@
     "compat.iris.HumanoidArmorLayerMixin",
     "compat.modmenu.FabricModMixin",
     "compat.modmenu.ModListEntryMixin",
-    "compat.owo.ShaderInstanceMixin",
-    "compat.ratatouille.ShaderInstanceMixin",
     "compat.sodium.AuxiliaryLightManagerMixin",
     "compat.sodium.FabricBlockAccessMixin",
     "compat.sodium.FabricLevelAccessMixin",
