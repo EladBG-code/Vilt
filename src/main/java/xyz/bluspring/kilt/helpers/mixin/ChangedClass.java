@@ -48,9 +48,6 @@ final class ChangedClass {
 
     private static final String OWN_CLASSES = "xyz.bluspring.kilt.";
 
-    /** NeoForge's own loading screen. Vilt has no code in it and shows Minecraft's, which mods change too. */
-    private static final String LOADING_SCREEN = "net/neoforged/neoforge/client/loading/NeoForgeLoadingOverlay";
-
     /** The names Mixin gives to handlers, such as {@code wrapOperation$zza000$mod$name}. */
     private static final Pattern HANDLER = Pattern.compile("[a-zA-Z]+\\$[a-z]{3}[0-9a-z]{3}\\$.+");
 
@@ -409,7 +406,7 @@ final class ChangedClass {
     private static void report(LateInjector injector) {
         String target = KiltRemapper.INSTANCE.unmapClass(injector.mixin.getTargetClassRef()).replace('/', '.');
         String problem = injector.problem == null ? "It found no place in the code." : injector.problem.getMessage();
-        if (injector.required() <= injector.found() && injector.problem == null || injector.isInGroup() || injector.mixin.getTargetClassRef().equals(LOADING_SCREEN))
+        if (injector.required() <= injector.found() && injector.problem == null || injector.isInGroup())
             LOGGER.debug("Left out the change {} to {}. {}", injector, target, problem);
         else if (isOwn(injector))
             LOGGER.error("Vilt's own change {} to {} is left out, most likely because another mod changed the same code. NeoForge mods may miss it. {}", injector, target, problem);
