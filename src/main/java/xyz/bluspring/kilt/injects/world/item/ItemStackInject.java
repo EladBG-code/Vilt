@@ -110,24 +110,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
 
     @Override
     public InteractionResult onItemUseFirst(UseOnContext context) {
-        this.kilt$callback = c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, c);
         var e = NeoForge.EVENT_BUS.post(new UseItemOnBlockEvent(context, UseItemOnBlockEvent.UsePhase.ITEM_BEFORE_BLOCK));
         if (e.isCanceled()) return e.getCancellationResult().result();
-        var result = this.useOn(context);
-        this.kilt$callback = null;
-        return result;
+        return this.onItemUse(context, c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, context));
+    }
+
+    // Kilt: Minecraft's useOn is what NeoForge has in here, so everything that mods change in it counts for this too.
+    private InteractionResult onItemUse(UseOnContext context, Function<UseOnContext, InteractionResult> callback) {
+        var previous = this.kilt$callback;
+        this.kilt$callback = callback;
+
+        try {
+            return this.useOn(context);
+        } finally {
+            this.kilt$callback = previous;
+        }
     }
 
     @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kilt$tryUseOnCallback(Item instance, UseOnContext context, Operation<InteractionResult> original) {
-        if (kilt$callback != null) {
-            var value = kilt$callback.apply(context);
-            kilt$callback = null;
+        var callback = this.kilt$callback;
+        if (callback == null)
+            return original.call(instance, context);
 
-            return value;
-        }
-
-        return original.call(instance, context);
+        // Kilt: If the item uses its stack by itself, that is a use of its own.
+        this.kilt$callback = null;
+        return callback.apply(context);
     }
 
     // Kilt: Ignore wrapEncodingExceptions
