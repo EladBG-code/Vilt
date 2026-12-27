@@ -60,6 +60,8 @@
     "compat.forge.zerocore.ClientProxyMixin",
     "compat.modmenu.FabricIconHandlerMixin",
     "compat.modmenu.ModMenuMixin",
+    "compat.porting_lib.BlockEntityMixin",
+    "compat.porting_lib.EntityMixin",
     "compat.porting_lib.FluidTypeMixin",
     "compat.porting_lib.LootModifierManagerMixin",
     "compat.porting_lib.extensions.PortingLibBlockEntityExtensionsMixin",
