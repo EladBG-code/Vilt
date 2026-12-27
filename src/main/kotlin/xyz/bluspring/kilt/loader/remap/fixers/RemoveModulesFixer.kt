@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers
 
 import org.objectweb.asm.Opcodes
@@ -18,7 +19,7 @@ object RemoveModulesFixer : GenericClassFixer {
             }
 
             for (insnNode in afterInsns) {
-                methodNode.instructions.insert(insnNode, MethodInsnNode(Opcodes.INVOKESTATIC, "xyz/bluspring/kilt/util/KiltHelper", "resolveModuleToUnnamed", "(Ljava/util/Optional;)Ljava/util/Optional;", false))
+                methodNode.instructions.set(insnNode, MethodInsnNode(Opcodes.INVOKESTATIC, "xyz/bluspring/kilt/util/KiltHelper", "findModuleOrUnnamed", "(Ljava/lang/ModuleLayer;Ljava/lang/String;)Ljava/util/Optional;", false))
             }
         }
     }
