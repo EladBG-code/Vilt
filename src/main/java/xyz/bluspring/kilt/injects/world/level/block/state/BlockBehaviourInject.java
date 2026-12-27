@@ -68,7 +68,7 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
             this.lootTableSupplier = null;
         }
 
-        this.kilt$hasCopiedDrops = properties.kilt$hasCopiedDrops();
+        this.kilt$hasCopiedDrops = properties.kilt$hasCopiedDrops() && lootTableCache != BuiltInLootTables.EMPTY;
     }
 
     @Unique private Supplier<ResourceKey<LootTable>> lootTableSupplier = null;
@@ -132,8 +132,10 @@ public abstract class BlockBehaviourInject implements BlockBehaviourInjection {
             BuiltInRegistries.BLOCK.getResourceKey(this.asBlock()).ifPresent(key -> {
                 this.kilt$hasCopiedDrops = false;
 
-                if (Kilt.Companion.getLoader().getMod(key.location().getNamespace()) != null)
+                if (Kilt.Companion.getLoader().getMod(key.location().getNamespace()) != null) {
                     this.drops = null;
+                    this.lootTableSupplier = null;
+                }
             });
         }
 
