@@ -1,4 +1,5 @@
 // TRACKED HASH: c90ad9c5c8bd04fe0240bdfe4249e3f318e2cd46
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.effect;
 
 import com.google.common.collect.Sets;
@@ -37,11 +38,21 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
 
     @Inject(method = "<init>(Lnet/minecraft/core/Holder;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V", at = @At("TAIL"))
     private void kilt$storeEffectCures(Holder effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon, MobEffectInstance hiddenEffect, CallbackInfo ci) {
-        this.effect.value().neo$fillEffectCures(this.cures, (MobEffectInstance) (Object) this);
+        this.kilt$fillEffectCures();
+    }
+
+    // The food of a Fabric mod may well name an effect that is registered after it, so then the cures are asked for when they are needed.
+    @Unique
+    private void kilt$fillEffectCures() {
+        if (!this.kilt$hasCures && this.effect.isBound()) {
+            this.kilt$hasCures = true;
+            this.effect.value().neo$fillEffectCures(this.cures, (MobEffectInstance) (Object) this);
+        }
     }
 
     @Inject(method = "<init>(Lnet/minecraft/core/Holder;Lnet/minecraft/world/effect/MobEffectInstance$Details;)V", at = @At("TAIL"))
     private void kilt$copyAllCuresFromDetails(Holder<MobEffect> effect, MobEffectInstance.Details details, CallbackInfo ci) {
+        this.kilt$hasCures = true;
         this.cures.clear();
         ((MobEffectInstanceInjection.DetailsInjection) (Object) details).cures().ifPresent(this.cures::addAll);
     }
@@ -54,6 +65,7 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
 
     @Inject(method = "setDetailsFrom", at = @At("TAIL"))
     private void kilt$copyCuresFromOther(MobEffectInstance effectInstance, CallbackInfo ci) {
+        this.kilt$hasCures = true;
         this.cures.clear();
         this.cures.addAll(effectInstance.neoforge$getCures());
     }
@@ -61,9 +73,11 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
     // TODO: impl sort order
 
     @Unique private final Set<EffectCure> cures = Sets.newIdentityHashSet();
+    @Unique private boolean kilt$hasCures;
 
     @Override
     public Set<EffectCure> neoforge$getCures() {
+        this.kilt$fillEffectCures();
         return cures;
     }
 
