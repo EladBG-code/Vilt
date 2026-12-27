@@ -67,7 +67,8 @@ class KiltFabricCompatsKnitExtension : KnitNativeModCompatExtension {
 
         KiltModCompatBridgeManager.register("resourcefullib", strategy = ModBridgeStrategy.RequireBoth("Due to a workaround used in Vilt, you are required to have both the Fabric and the NeoForge versions of ResourcefulLib installed.")) {}
 
-        KiltModCompatBridgeManager.register("everycomp", strategy = ModBridgeStrategy.PreferFabric) {
+        // The NeoForge version works by itself. The Fabric version looks for the blocks of all mods before NeoForge's mods have any.
+        KiltModCompatBridgeManager.register("everycomp") {
             EveryCompatBridge.init()
         }
 

@@ -1,6 +1,7 @@
 // Written for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.helpers.mixin;
 
+import java.net.URL;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -41,6 +42,9 @@ public final class LateInjectors implements IExtension {
     public static final String PREPARE_KEY = "kilt:prepare_injectors";
     public static final String RUN_KEY = "kilt:run_injector";
 
+    /** The files of NeoForge mods are here, after their names have been converted. */
+    private static final String CONVERTED_MODS = "/.kilt/remappedMods/";
+
     private static final Map<ClassNode, ChangedClass> CLASSES = Collections.synchronizedMap(new IdentityHashMap<>());
 
     private LateInjectors() {
@@ -63,11 +67,24 @@ public final class LateInjectors implements IExtension {
      * @return the methods that are left for Mixin
      */
     private static List<MethodNode> prepare(MixinTargetContext mixin, List<MethodNode> methods) {
-        if (!ChangedClass.isOwn(mixin.getMixin().getClassName()) && FabricUtil.getCompatibility((IMixinContext) mixin) != RecompiledLocals.COMPATIBILITY)
+        if (!ChangedClass.isOwn(mixin.getMixin().getClassName()) && FabricUtil.getCompatibility((IMixinContext) mixin) != RecompiledLocals.COMPATIBILITY
+            && !isInNeoForgeMod(mixin.getTargetClassRef()))
             return methods;
 
         CLASSES.computeIfAbsent(mixin.getTargetClassNode(), node -> new ChangedClass(mixin.getTarget())).prepare(mixin, methods);
         return List.of();
+    }
+
+    /**
+     * A Fabric mod can have mixins for another mod too. They are written for that mod's Fabric version, and what is here
+     * may be the one for NeoForge, with other code. That is no reason to stop the game either.
+     */
+    private static boolean isInNeoForgeMod(String className) {
+        if (className.startsWith("net/minecraft/"))
+            return false;
+
+        URL file = LateInjectors.class.getClassLoader().getResource(className + ".class");
+        return file != null && file.getPath().contains(CONVERTED_MODS);
     }
 
     /** Runs a step of an injector for Mixin, which would stop the game if it failed. */
