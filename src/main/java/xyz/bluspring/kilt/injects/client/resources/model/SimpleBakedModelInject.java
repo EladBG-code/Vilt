@@ -1,4 +1,5 @@
 // TRACKED HASH: 25378fba48cfc872af48b0db6f756b86dead555a
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import net.minecraft.client.renderer.RenderType;
@@ -59,11 +60,13 @@ public abstract class SimpleBakedModelInject implements BakedModelInject, Simple
 
     @Override
     public List<RenderType> getRenderTypes(ItemStack itemStack, boolean fabulous) {
-        if (!fabulous)
+        if (!fabulous) {
             if (itemRenderTypes != null)
                 return itemRenderTypes;
-        else if (fabulousItemRenderTypes != null)
-            return fabulousItemRenderTypes;
+        } else {
+            if (fabulousItemRenderTypes != null)
+                return fabulousItemRenderTypes;
+        }
 
         return BakedModelInject.super.getRenderTypes(itemStack, fabulous);
     }
