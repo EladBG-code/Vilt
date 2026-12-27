@@ -71,6 +71,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LightningRodBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -130,6 +132,14 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
         }
 
         return advanceDaytime();
+    }
+
+    @Definition(id = "is", method = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z")
+    @Definition(id = "LIGHTNING_ROD", field = "Lnet/minecraft/world/level/block/Blocks;LIGHTNING_ROD:Lnet/minecraft/world/level/block/Block;")
+    @Expression("?.is(LIGHTNING_ROD)")
+    @WrapOperation(method = "tickChunk", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$noHorseTrapOnRodsOfMods(BlockState state, Block block, Operation<Boolean> original) {
+        return original.call(state, block) || state.getBlock() instanceof LightningRodBlock;
     }
 
     @WrapOperation(method = "tickPrecipitation", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z"))
