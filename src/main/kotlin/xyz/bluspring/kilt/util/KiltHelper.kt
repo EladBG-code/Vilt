@@ -316,8 +316,9 @@ object KiltHelper {
     }
 
     // NeoForge has its mods in a module layer, and they look for their services in it. Here they are all on the class path.
+    // A core mod runs before there is such a layer, and gives nothing.
     @JvmStatic
-    fun loadServices(layer: ModuleLayer, service: Class<*>): ServiceLoader<*> {
+    fun loadServices(layer: ModuleLayer?, service: Class<*>): ServiceLoader<*> {
         return ServiceLoader.load(service, this::class.java.classLoader)
     }
 
