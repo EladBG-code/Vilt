@@ -323,18 +323,6 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes Reliquified Artifacts' AbstractFurnaceBlockEntityMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity",
-            methods = listOf(
-                "canBurn", "canBurn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z",
-                "burn", "burn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z"
-            ),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;", 0) to Share(value = "currentFurnace", namespace = "kilt")
-            )
-        ),
-
         // fixes Gleam's RebuildTaskMixin
         ReplacedAnnotationsModifier(
             owner = $$"net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$RebuildTask",
