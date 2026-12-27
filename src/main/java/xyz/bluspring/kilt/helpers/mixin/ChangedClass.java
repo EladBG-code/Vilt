@@ -368,10 +368,17 @@ final class ChangedClass {
         for (LateInjector injector : injectors) {
             for (Target target : injector.targets()) {
                 untouched.computeIfAbsent(target, method -> new Snapshot(this.node, method));
-                this.opened.computeIfAbsent(target.method, method -> new OpenedMethod(this.node, method, this.movedMethods())).open(wanted);
+                this.opened.computeIfAbsent(target.method, method -> new OpenedMethod(this.node, method, this.movedMethods()))
+                    .open(wanted.or(method -> this.leadsTo(target.method, method)));
             }
         }
         injectors.forEach(this::find);
+    }
+
+    /** Whether the one method is NeoForge's version of the other, and Vilt left the code in Minecraft's. */
+    private boolean leadsTo(MethodNode added, MethodNode method) {
+        String mixin = mergedBy(added);
+        return mixin != null && isOwn(mixin) && mergedBy(method) == null && RecompiledLocals.mojangName(this.node, method).equals(added.name);
     }
 
     /** Runs a step of an injector, and puts everything back if it fails. The steps after one that has failed are not run. */
