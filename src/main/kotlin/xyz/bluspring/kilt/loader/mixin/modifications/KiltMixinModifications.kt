@@ -665,6 +665,29 @@ object KiltMixinModifications {
     val MODIFY_ARG = register(
         ModifyArg::class.java,
 
+        // Fixes Fusion's PackMixin. NeoForge's constructor has one more argument, after the list that the mod changes.
+        ReplacedAnnotationsModifier(
+            owner = "net/minecraft/server/packs/repository/Pack",
+            methods = listOf("readPackMetadata"),
+            variables = mapOf(
+                "at" to listOf(at(
+                    value = "INVOKE",
+                    target = $$"Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;Z)V"
+                )),
+                "index" to 3
+            ),
+            replaceWith = listOf(
+                createAnnotation(ModifyArg::class.java, mapOf(
+                    "method" to listOf("readPackMetadata"),
+                    "at" to at(
+                        value = "INVOKE",
+                        target = $$"Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)V"
+                    ),
+                    "index" to 3
+                ))
+            )
+        ),
+
         // Fixes Create: Enchantment Industry's PlayerMixin
         ReplacedAnnotationsModifier(
             owner = "net/minecraft/world/entity/player/Player",

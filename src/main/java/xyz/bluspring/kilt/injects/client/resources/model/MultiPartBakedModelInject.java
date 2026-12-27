@@ -1,4 +1,5 @@
 // TRACKED HASH: a6a92c5ed3c30e0c66da8293c5f764431f4fee0f
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import com.bawnorton.mixinsquared.TargetHandler;
@@ -35,6 +36,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.resources.model.MultiPartBakedModelInjection;
 
 import java.util.*;
@@ -97,6 +99,11 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
         kilt$renderType.remove();
 
         return result;
+    }
+
+    @Forwarder(first = true)
+    private List<BakedQuad> kilt$forwardGetQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random) {
+        return this.getQuads(state, direction, random, kilt$modelData.get(), kilt$renderType.get());
     }
 
     @IfModAbsent("sodium")
