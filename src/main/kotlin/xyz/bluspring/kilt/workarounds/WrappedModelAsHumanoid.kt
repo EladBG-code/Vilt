@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.workarounds
 
 import com.mojang.blaze3d.vertex.PoseStack
@@ -21,6 +22,6 @@ class WrappedModelAsHumanoid(val wrapped: AtomicReference<Model> = AtomicReferen
     }
 
     override fun renderToBuffer(poseStack: PoseStack, buffer: VertexConsumer, packedLight: Int, packedOverlay: Int, color: Int) {
-        this.wrapped.get().renderToBuffer(poseStack, buffer, packedLight, color)
+        this.wrapped.get().renderToBuffer(poseStack, buffer, packedLight, packedOverlay, color)
     }
 }

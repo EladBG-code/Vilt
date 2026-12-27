@@ -1,7 +1,6 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.level;
 
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -20,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.server.level.ServerEntityInjection;
 
 import net.minecraft.network.protocol.Packet;
@@ -54,11 +54,10 @@ public abstract class ServerEntityInject implements ServerEntityInjection {
     }
 
     @Unique private PacketAndPayloadAcceptor<ClientGamePacketListener> kilt$payloadAcceptor;
-    @Unique private final AtomicBoolean kilt$isDeferringPairingData = new AtomicBoolean(false);
 
     @WrapOperation(method = "addPairing", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerEntity;sendPairingData(Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V"))
     private void kilt$wrapWithPacketAndPayloadAcceptor(ServerEntity instance, ServerPlayer player, Consumer<Packet<ClientGamePacketListener>> consumer, Operation<Void> original) {
-        this.kilt$payloadAcceptor = new PacketAndPayloadAcceptor<>((Consumer<Packet<? super ClientGamePacketListener>>) (Object) consumer); // why?
+        this.kilt$payloadAcceptor = this.kilt$getAcceptor(consumer);
         original.call(instance, player, consumer);
         this.kilt$payloadAcceptor = null;
     }
@@ -68,33 +67,25 @@ public abstract class ServerEntityInject implements ServerEntityInjection {
         EventHooks.onStartEntityTracking(this.entity, player);
     }
 
-    @Unique
-    public void neoforge$sendPairingData(ServerPlayer player, PacketAndPayloadAcceptor<ClientGamePacketListener> acceptor) {
-        if (this.kilt$isDeferringPairingData.getAndSet(false)) {
-            return;
-        }
-
-        this.sendPairingData(player, acceptor);
-    }
-
     @Override
     public void sendPairingData(ServerPlayer player, PacketAndPayloadAcceptor<ClientGamePacketListener> acceptor) {
-        this.kilt$payloadAcceptor = acceptor;
-        this.sendPairingData(player, acceptor::accept);
-        this.kilt$payloadAcceptor = null;
+        try {
+            this.kilt$payloadAcceptor = acceptor;
+            this.sendPairingData(player, acceptor::accept);
+        } finally {
+            this.kilt$payloadAcceptor = null;
+        }
     }
 
-    @Inject(method = "sendPairingData", at = @At("HEAD"))
-    private void kilt$tryHandleFunnyMixins(ServerPlayer player, Consumer<Packet<ClientGamePacketListener>> consumer, CallbackInfo ci) {
-        try {
-            this.kilt$isDeferringPairingData.set(true);
+    @Forwarder(first = true)
+    private void kilt$forwardPairingData(ServerPlayer player, Consumer<Packet<ClientGamePacketListener>> consumer) {
+        this.sendPairingData(player, this.kilt$getAcceptor(consumer));
+    }
 
-            this.neoforge$sendPairingData(player, Objects.requireNonNullElseGet(this.kilt$payloadAcceptor,
-                () -> new PacketAndPayloadAcceptor<>((Consumer<Packet<? super ClientGamePacketListener>>) (Object) consumer))
-            );
-        } finally {
-            this.kilt$isDeferringPairingData.set(false);
-        }
+    @Unique
+    private PacketAndPayloadAcceptor<ClientGamePacketListener> kilt$getAcceptor(Consumer<Packet<ClientGamePacketListener>> consumer) {
+        return this.kilt$payloadAcceptor != null ? this.kilt$payloadAcceptor
+            : new PacketAndPayloadAcceptor<>((Consumer<Packet<? super ClientGamePacketListener>>) (Object) consumer); // why?
     }
 
     @Definition(id = "trackedDataValues", field = "Lnet/minecraft/server/level/ServerEntity;trackedDataValues:Ljava/util/List;")

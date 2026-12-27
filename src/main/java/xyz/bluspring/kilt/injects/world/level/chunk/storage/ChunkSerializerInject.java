@@ -89,7 +89,9 @@ public abstract class ChunkSerializerInject {
 
     @WrapOperation(method = {"write", "read"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/status/ChunkStatus;heightmapsAfter()Ljava/util/EnumSet;"))
     private static EnumSet<Heightmap.Types> kilt$mergeChunkSaveHeightmaps(ChunkStatus instance, Operation<EnumSet<Heightmap.Types>> original) {
-        var set = original.call(instance);
+        // Kilt: The set belongs to the status, and every status from CARVERS on shares it, so add to a copy.
+        //       With the worldgen heightmaps in it, trees and houses raised the ground that village paths are laid on.
+        var set = EnumSet.copyOf(original.call(instance));
         set.addAll(instance.getChunkSaveHeightmaps());
         return set;
     }

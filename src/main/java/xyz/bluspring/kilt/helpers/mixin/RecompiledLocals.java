@@ -95,6 +95,7 @@ public final class RecompiledLocals {
      * @return the locals before the instruction, by slot, as {@link Locals#getLocalsAt} gives them
      */
     private static LocalVariableNode[] find(LocalVariableNode[] plain, ClassNode owner, MethodNode method, AbstractInsnNode node) {
+        LateInjectors.hideNewLocals(owner, method, plain);
         Map<String, Set<String>> methods = CLASSES.get(KiltRemapper.INSTANCE.unmapClass(owner.name));
         if (methods == null)
             return plain;
@@ -103,6 +104,7 @@ public final class RecompiledLocals {
             LocalVariableNode[] recompiled = findRecompiled(owner, method, node);
             if (recompiled == null)
                 return plain;
+            LateInjectors.hideNewLocals(owner, method, recompiled);
 
             LocalVariableNode[] merged = merge(plain, recompiled, method, reorderedTypes(methods, owner, method));
             if (LOGGER.isDebugEnabled() && !describe(plain).equals(describe(merged)))
@@ -121,15 +123,18 @@ public final class RecompiledLocals {
         if (methods.isEmpty())
             return Set.of();
 
-        // In a development environment the game runs with Mojang's names, and this mapping doesn't know its classes.
-        IMappingFile.IClass mapping = KiltRemapper.INSTANCE.getIntermediaryMojMapping().getClass(owner.name);
-        String name = mapping == null ? method.name : mapping.remapMethod(method.name, method.desc);
         String descriptor = KiltRemapper.INSTANCE.remapDescriptor(method.desc, true);
-
         Set<String> types = new HashSet<>();
-        for (String type : methods.getOrDefault(name + descriptor, Set.of()))
+        for (String type : methods.getOrDefault(mojangName(owner, method) + descriptor, Set.of()))
             types.add(KiltRemapper.INSTANCE.remapDescriptor(type));
         return types;
+    }
+
+    /** The name that Mojang gave a method of the game. */
+    static String mojangName(ClassNode owner, MethodNode method) {
+        // In a development environment the game runs with Mojang's names, and this mapping doesn't know its classes.
+        IMappingFile.IClass mapping = KiltRemapper.INSTANCE.getIntermediaryMojMapping().getClass(owner.name);
+        return mapping == null ? method.name : mapping.remapMethod(method.name, method.desc);
     }
 
     /** Mixin's answer for the same method with the frames of javac, or null when it has none that can be exchanged. */
@@ -137,7 +142,7 @@ public final class RecompiledLocals {
         List<FrameNode> frames = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions) {
             if (insn instanceof FrameNode frame) {
-                if (frame.type != Opcodes.F_NEW)
+                if (frame.type != Opcodes.F_NEW && frame.type != Opcodes.F_FULL)
                     return null;
                 frames.add(frame);
             }
@@ -146,24 +151,16 @@ public final class RecompiledLocals {
             return null;
 
         List<List<Object>> javacLocals = new ArrayList<>();
-        MethodNode compressed = new MethodNode(method.access, method.name, method.desc, null, null);
-        List<Object> before = JavacFrames.initial(owner, method);
-        for (FrameNode frame : frames) {
-            List<Object> now = JavacFrames.locals(owner, method, frame);
-            compressed.instructions.add(JavacFrames.compress(before, now, frame));
-            javacLocals.add(now);
-            before = now;
-        }
+        for (FrameNode frame : frames)
+            javacLocals.add(JavacFrames.locals(owner, method, frame));
 
-        // Mixin goes by the frames in the method, and by their form in the class file, which it keeps in the ClassInfo.
-        // Both have javac's for the length of one question.
-        ClassInfo classInfo = ClassInfo.forName(owner.name);
-        List<ClassInfo.FrameData> frameData = classInfo.findMethod(method, method.access | ClassInfo.INCLUDE_INITIALISERS).getFrames();
+        // Both the method and what Mixin knows about it have javac's frames for the length of one question.
+        List<ClassInfo.FrameData> frameData = ClassInfo.forName(owner.name).findMethod(method, method.access | ClassInfo.INCLUDE_INITIALISERS).getFrames();
         List<ClassInfo.FrameData> originalData = List.copyOf(frameData);
         List<List<Object>> originalLocals = new ArrayList<>();
         try {
             frameData.clear();
-            frameData.addAll(classInfo.new Method(compressed).getFrames());
+            frameData.addAll(JavacFrames.describe(owner, method, frames, javacLocals));
             for (int i = 0; i < frames.size(); i++) {
                 originalLocals.add(frames.get(i).local);
                 frames.get(i).local = javacLocals.get(i);

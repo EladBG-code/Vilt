@@ -42,7 +42,7 @@ public interface IngredientInjection extends FabricIngredient {
     }
 
     default boolean isSimple() {
-        return this.requiresTesting();
+        return !this.requiresTesting();
     }
 
     @Override

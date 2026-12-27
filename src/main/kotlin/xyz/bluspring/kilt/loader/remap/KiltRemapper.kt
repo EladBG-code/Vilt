@@ -71,7 +71,7 @@ object KiltRemapper {
     // it remaps all the mods following the remapper changes.
     // this can update by like 12 versions in 1 update, so don't worry too much about it.
     // Kilt's own number, and in the last two digits Vilt's, so that each can count on without meeting the other.
-    const val REMAPPER_VERSION = 270_02
+    const val REMAPPER_VERSION = 270_05
     const val MC_MAPPED_JAR_VERSION = 9
 
     // Kilt JVM flags
@@ -138,6 +138,7 @@ object KiltRemapper {
 
     private val classFixers by lazy {
         listOf(
+            SecondNameFixer,
             ConditionalInterfaceInjectionFixer,
             EventClassVisibilityFixer,
             InjectedInterfaceVisibilityFixer,
@@ -162,7 +163,7 @@ object KiltRemapper {
 
     val classGetter by lazy {
         CachingTargetClassGetter { type ->
-            enhancedRemapper.provider.getClassBytes(type.className).map {
+            enhancedRemapper.provider.getClassBytes(type.internalName).map {
                 val classReader = ClassReader(it)
                 val classNode = ClassNode(Opcodes.ASM9)
                 classReader.accept(classNode, ClassReader.EXPAND_FRAMES)
@@ -300,7 +301,8 @@ object KiltRemapper {
                 if (file.extension != "jar" && file.extension != "tmp")
                     return@forEach
 
-                val mod = modLoadingQueue.firstOrNull { file.nameWithoutExtension.startsWith(it.id) }
+                // With the ID alone, the file of createaddition would be taken for one of create, and converted again each time.
+                val mod = modLoadingQueue.firstOrNull { file.nameWithoutExtension.startsWith("${it.id}_${REMAPPER_VERSION}_") }
 
                 if (mod == null) {
                     markedForDeletion.add(file)
@@ -371,11 +373,17 @@ object KiltRemapper {
             remapMinecraft("intermediary", fabricMappings.getMap("named", "intermediary").rename(DevMojClassMappingRenamer(FabricLoader.getInstance().mappingResolver)))
         else null
 
+        val methodNames = MethodNames(devMojIntermediaryMapping, ::unmapClass) { name ->
+            classProvider.getClassBytes(name).orElse(null)
+                // The libraries of the game and of Java itself
+                ?: Kilt::class.java.classLoader.getResourceAsStream("$name.class")?.use { it.readBytes() }
+        }
+
         // Initialize a global remapper state
-        enhancedRemapper = KiltEnhancedRemapper(classProvider, devMojIntermediaryMapping, logConsumer) {
+        enhancedRemapper = KiltEnhancedRemapper(classProvider, devMojIntermediaryMapping, logConsumer, methodNames) {
             initEnhancedRemapper(intermediaryMap, modLoadingQueue)
         }
-        enhancedInverseRemapper = KiltEnhancedRemapper(classProvider, devIntermediaryMojMapping, logConsumer) {
+        enhancedInverseRemapper = KiltEnhancedRemapper(classProvider, devIntermediaryMojMapping, logConsumer, null) {
             initEnhancedRemapper(intermediaryMap, modLoadingQueue)
         }
 
@@ -680,6 +688,7 @@ object KiltRemapper {
 
         // Clear any caches stored in the fixers
         MixinRemapper.clearCache()
+        methodNames.clearCache()
 
         logger.info("Finished remapping mods!")
 

@@ -1,4 +1,5 @@
 // TRACKED HASH: da42f0fcd542552388a5aff060abf470c54f9f10
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.player;
 
 import java.util.Collection;
@@ -45,6 +46,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.entity.player.PlayerInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -153,6 +155,11 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         if (blockPos != null)
             this.kilt$dugBlockPos.set(blockPos);
         return this.getDestroySpeed(blockState);
+    }
+
+    @Forwarder("getDestroySpeed")
+    private float kilt$forwardDestroySpeed(BlockState blockState) {
+        return this.getDigSpeed(blockState, this.kilt$dugBlockPos.get());
     }
 
     @Override

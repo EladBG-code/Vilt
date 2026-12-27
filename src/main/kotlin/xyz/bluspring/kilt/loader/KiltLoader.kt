@@ -49,10 +49,12 @@ import xyz.bluspring.kilt.loader.asm.AccessTransformerLoader
 import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader
 import xyz.bluspring.kilt.loader.asm.KiltStaticInjectionFixer
 import xyz.bluspring.kilt.loader.asm.coremod.CoreModLoader
+import xyz.bluspring.kilt.loader.mod.FoundModFile
 import xyz.bluspring.kilt.loader.mod.KiltEnvironment
 import xyz.bluspring.kilt.loader.mod.NeoForgeMod
 import xyz.bluspring.kilt.loader.mod.NeoForgeModVersion
 import xyz.bluspring.kilt.loader.mod.NeoForgeVersionConstraint
+import xyz.bluspring.kilt.loader.mod.PackedArtifact
 import xyz.bluspring.kilt.loader.mod.fabric.WrappedFabricModContainer
 import xyz.bluspring.kilt.loader.provider.NoopLanguageLoader
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
@@ -82,6 +84,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     private val loadedModIds = mutableSetOf<String>()
 
     private val bridgedModDefinitions = mutableListOf<ModDefinition>()
+
+    // What each file of a mods folder loads, or why it could not be read.
+    private val scannedFolders = mutableMapOf<Path, Map<Path, Result<List<ModDefinition>>>>()
 
     private val environment = KiltEnvironment()
     var config = KiltLoaderConfig()
@@ -165,8 +170,24 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         if (path.extension != "jar")
             return emptyList()
 
-        // Load all mod definitions. This is recursive, and since we also need to handle JiJ, it's separated into another method.
-        return loadModDefinitions(path)
+        // The same mod or library may be in several files, so the whole folder has to be known before a file can say what it loads.
+        val folder = scannedFolders.getOrPut(path.parent) { scanFolder(path.parent) }
+
+        return folder[path]?.getOrThrow() ?: emptyList()
+    }
+
+    private fun scanFolder(folder: Path): Map<Path, Result<List<ModDefinition>>> {
+        // Load all mod files. This is recursive, and since we also need to handle JiJ, it's separated into another method.
+        val foundFiles = folder.listDirectoryEntries("*.jar")
+            .filter { !it.isDirectory() }
+            .sortedBy { it.fileName.toString() }
+            .associateWith { path -> runCatching { loadModFiles(path) } }
+
+        val chosen = FoundModFile.chooseCopies(foundFiles.values.flatMap { it.getOrDefault(emptyList()) })
+
+        return foundFiles.mapValues { (_, result) ->
+            result.map { files -> files.filter { it in chosen }.flatMap { it.definitions } }
+        }
     }
 
     override fun modExistsNatively(id: String): Boolean {
@@ -194,7 +215,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         return super.getNativeModId(dependencyId, nativeLoaderName)
     }
 
-    private fun loadModDefinitions(path: Path, parents: List<ModDefinition>? = null): List<ModDefinition> {
+    private fun loadModFiles(path: Path, packedIn: FoundModFile? = null, artifact: PackedArtifact? = null): List<FoundModFile> {
         val jarFile = JarFile(path.toFile())
 
         // Prevent users from having both Kilt and Connector at the same time.
@@ -217,24 +238,26 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         val definitions = mutableListOf<ModDefinition>()
         val modsTomlEntry = jarFile.getEntry("META-INF/neoforge.mods.toml")
 
-        // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
-        if (manifest != null && parents == null && manifest.mainAttributes.getValue("FMLModType") != null)
-            definitions.add(createCustomMod(path, manifest))
-        else if (modsTomlEntry == null && parents == null)
-        // If no mods.toml even exists, just skip it, unless it's JiJ'd.
-            return emptyList()
-        else if (modsTomlEntry != null) {
+        val modType = manifest?.mainAttributes?.getValue("FMLModType")
+
+        // A mod may name its type in the manifest too, and even call itself a game library. As in NeoForge, the mods it declares still count.
+        if (modsTomlEntry != null && (packedIn != null || modType != "LIBRARY")) {
             // Load all mod definitions from the TOML.
             jarFile.getInputStream(modsTomlEntry)
                 .use {
                     definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest))
                 }
-        } else {
+        } else if (packedIn != null || modType != null) {
             // Load JiJ'd libraries
-            definitions.add(createCustomMod(path, manifest))
+            // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
+            definitions.add(createCustomMod(path, manifest, artifact))
+        } else {
+            // If no mods.toml even exists, just skip it, unless it's JiJ'd.
+            return emptyList()
         }
 
-        val rootDefinitions = parents ?: definitions
+        val modFile = FoundModFile(path, definitions, packedIn, artifact)
+        val modFiles = mutableListOf(modFile)
 
         // Then, we also want to load all JiJ'd mods.
         val jarJarMetadata = jarFile.getEntry("META-INF/jarjar/metadata.json")
@@ -267,7 +290,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
                 // Load through the definitions recursively until all JiJ'd mods have been loaded.
                 try {
-                    definitions.addAll(loadModDefinitions(file, rootDefinitions))
+                    modFiles.addAll(loadModFiles(file, modFile, PackedArtifact.read(data)))
                 } catch (e: Throwable) {
                     Kilt.logger.error("Failed to load JiJ'd file: $fileName", e)
                     exception.addSuppressed(e)
@@ -279,17 +302,18 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 throw exception
         }
 
-        return definitions
+        return modFiles
     }
 
     // This is used specifically for JiJ'd mods that don't store mods.toml files.
-    private fun createCustomMod(modFile: Path, manifest: Manifest?): ModDefinition {
+    private fun createCustomMod(modFile: Path, manifest: Manifest?, artifact: PackedArtifact? = null): ModDefinition {
         return ModDefinition(
             modFile,
-            "jij_${modFile.nameWithoutExtension.lowercase().replace(Regex("[^a-zA-Z0-9_-]"), "")}",
+            // Two versions of one library have to share an ID, or both of them would load.
+            "jij_${(artifact?.name?.replace(Regex("[.:]"), "_") ?: modFile.nameWithoutExtension).lowercase().replace(Regex("[^a-zA-Z0-9_-]"), "")}",
             "(Vilt JiJ) ${modFile.nameWithoutExtension}",
             description = "This is a JIJ'd (Jar-in-Jar) mod that doesn't contain a mods.toml file, but has been loaded anyway.",
-            version = NeoForgeModVersion(DefaultArtifactVersion("0.0.0")),
+            version = NeoForgeModVersion(artifact?.version ?: DefaultArtifactVersion("0.0.0")),
             license = "All Rights Reserved",
 
             additionalData = mapOf(

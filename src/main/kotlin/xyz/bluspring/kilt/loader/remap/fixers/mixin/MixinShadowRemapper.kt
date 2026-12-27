@@ -7,6 +7,7 @@ import xyz.bluspring.kilt.loader.remap.KiltEnhancedRemapper
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.loader.remap.fixers.EnvironmentRemapper
 import xyz.bluspring.kilt.loader.remap.fixers.LambdaBodies
+import xyz.bluspring.kilt.loader.remap.fixers.WorkaroundFixer
 import xyz.bluspring.kilt.util.KiltHelper
 import xyz.bluspring.seam.util.MixinTypes
 
@@ -18,7 +19,7 @@ object MixinShadowRemapper {
         if (annotations.none { isTargeted(it) })
             return null
 
-        var remapped = ""
+        var remapped = field.name
 
         for (className in targetClassNames) {
             // First pass, try to remap with current names
@@ -42,7 +43,7 @@ object MixinShadowRemapper {
         if (annotations.none { isTargeted(it) })
             return null
 
-        var remapped = ""
+        var remapped = method.name
 
         for (className in targetClassNames) {
             // First pass, try to remap with original names
@@ -56,6 +57,12 @@ object MixinShadowRemapper {
 
             if (remapped != method.name)
                 break
+
+            // Third pass, the few methods of NeoForge that Vilt has under a name of its own
+            remapped = WorkaroundFixer.remapMethod(className, method.name, method.desc)
+
+            if (remapped != method.name)
+                break
         }
         return remapped
     }
@@ -66,9 +73,12 @@ object MixinShadowRemapper {
         classNode: ClassNode, remapper: KiltEnhancedRemapper,
         remappedFields: MutableMap<String, String>,
         remappedMethods: MutableMap<MethodReference, String>,
+        mixinNames: MutableSet<String>,
         targetClassNames: Collection<String>,
         unmappedParentMixinLookup: Map<String, ClassNode>, renameNodes: Boolean,
     ) {
+        mixinNames.add(classNode.name)
+
         // Need to get the original target class so we can see what the shadow's annotations look like.
         // This is just so we apply an @OnlyIn on the shadow so we don't crash on dedicated server.
         val targetClassNodes = MixinRemapper.getAllTargetClassNodes(remapper, targetClassNames)
@@ -137,14 +147,14 @@ object MixinShadowRemapper {
         if (classNode.superName != null) {
             val superNode = unmappedParentMixinLookup[classNode.superName]
             if (superNode != null) {
-                updateFieldsAndMethods(superNode, remapper, remappedFields, remappedMethods, targetClassNames, unmappedParentMixinLookup, false)
+                updateFieldsAndMethods(superNode, remapper, remappedFields, remappedMethods, mixinNames, targetClassNames, unmappedParentMixinLookup, false)
             }
         }
         if (classNode.interfaces != null) {
             for (iface in classNode.interfaces) {
                 val ifaceNode = unmappedParentMixinLookup[iface]
                 if (ifaceNode != null) {
-                    updateFieldsAndMethods(ifaceNode, remapper, remappedFields, remappedMethods, targetClassNames, unmappedParentMixinLookup, false)
+                    updateFieldsAndMethods(ifaceNode, remapper, remappedFields, remappedMethods, mixinNames, targetClassNames, unmappedParentMixinLookup, false)
                 }
             }
         }
@@ -153,18 +163,26 @@ object MixinShadowRemapper {
     fun remapClass(classNode: ClassNode, remapper: KiltEnhancedRemapper, unmappedParentMixinLookup: Map<String, ClassNode>) {
         val remappedFields = mutableMapOf<String, String>()
         val remappedMethods = mutableMapOf<MethodReference, String>()
+        val mixinNames = mutableSetOf<String>()
         val targetClassNames = MixinRemapper.getMixinClassTargets(classNode)
 
         // Collect shadows in this class
-        updateFieldsAndMethods(classNode, remapper, remappedFields, remappedMethods, targetClassNames, unmappedParentMixinLookup, true)
+        updateFieldsAndMethods(classNode, remapper, remappedFields, remappedMethods, mixinNames, targetClassNames, unmappedParentMixinLookup, true)
 
         // Second pass, go through all the methods and point everything to the remapped shadows
+        // A shadow is reached through the mixin. What another class has under the same name is not the shadow.
         for (method in classNode.methods) {
             for (insnNode in method.instructions) {
                 if (insnNode is FieldInsnNode) {
+                    if (insnNode.owner !in mixinNames)
+                        continue
+
                     val remapped = remappedFields[insnNode.name] ?: continue
                     insnNode.name = remapped
                 } else if (insnNode is MethodInsnNode) {
+                    if (insnNode.owner !in mixinNames)
+                        continue
+
                     val remapped = remappedMethods[MethodReference(insnNode.name, insnNode.desc)] ?: continue
                     insnNode.name = remapped
                 } else if (insnNode is InvokeDynamicInsnNode) {

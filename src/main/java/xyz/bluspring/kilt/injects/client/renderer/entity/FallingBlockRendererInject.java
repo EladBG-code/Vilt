@@ -1,4 +1,5 @@
 // TRACKED HASH: 4b16a13f2d8080015aa09a9231c1b05cee26f440
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity;
 
 import com.llamalad7.mixinextras.sugar.Local;
@@ -15,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.RenderTypeHelper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,6 +34,6 @@ public class FallingBlockRendererInject {
         var blockModel = this.dispatcher.getBlockModel(state);
 
         for (var renderType : model.getRenderTypes(state, RandomSource.create(state.getSeed(entity.getStartPos())), ModelData.EMPTY))
-            ((ModelBlockRendererInjection) this.dispatcher.getModelRenderer()).tesselateBlock(level, blockModel, state, pos, poseStack, buffer.getBuffer(renderType), false, random, state.getSeed(entity.getStartPos()), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, renderType);
+            ((ModelBlockRendererInjection) this.dispatcher.getModelRenderer()).tesselateBlock(level, blockModel, state, pos, poseStack, buffer.getBuffer(RenderTypeHelper.getMovingBlockRenderType(renderType)), false, random, state.getSeed(entity.getStartPos()), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, renderType);
     }
 }

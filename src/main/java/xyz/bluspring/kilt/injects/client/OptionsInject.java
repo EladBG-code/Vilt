@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -23,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.OptionsInjection;
 
 import java.io.File;
@@ -61,6 +63,11 @@ public abstract class OptionsInject implements OptionsInjection {
         this.kilt$loadOptionsLimited = limited;
         this.load();
         this.kilt$loadOptionsLimited = false;
+    }
+
+    @Forwarder
+    private void kilt$forwardLoad() {
+        this.load(this.kilt$loadOptionsLimited);
     }
 
     @Inject(method = "processOptions", at = @At("HEAD"))

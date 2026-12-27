@@ -30,9 +30,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.item.ItemStackInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -191,36 +191,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     public void hurtAndBreak(int damage, ServerLevel level, @Nullable LivingEntity entity, Consumer<Item> onBreak) {
         try {
             this.kilt$currentEntity = entity;
-            this.hurtAndBreak(damage, level, null, onBreak);
+            this.hurtAndBreak(damage, level, kilt$asPlayer(entity), onBreak);
         } finally {
             this.kilt$currentEntity = null;
         }
+    }
+
+    @Forwarder
+    private void kilt$forwardHurtAndBreak(int damage, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak) {
+        this.hurtAndBreak(damage, level, this.kilt$getOwner(player), onBreak);
+    }
+
+    @Unique
+    private static @Nullable ServerPlayer kilt$asPlayer(@Nullable LivingEntity entity) {
+        return entity instanceof ServerPlayer player ? player : null;
+    }
+
+    @Unique
+    private @Nullable LivingEntity kilt$getOwner(@Nullable ServerPlayer player) {
+        return player == null ? this.kilt$currentEntity : player;
     }
 
     @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
     @Expression("player == null")
     @ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0), argsOnly = true)
     private int kilt$tryHandleDamageItem(int damage, @Local(argsOnly = true) Consumer<Item> onBroken, @Local(argsOnly = true) ServerPlayer player) {
-        var entity = this.kilt$currentEntity != null ? this.kilt$currentEntity : player;
-        return this.getItem().damageItem((ItemStack) (Object) this, damage, entity, onBroken);
-    }
-
-    @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
-    @Expression("player != null")
-    @ModifyExpressionValue(
-        method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
-        at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1)
-    )
-    private boolean kilt$tryHandleCurrentEntityAsServerPlayer(boolean original) {
-        return original || this.kilt$currentEntity instanceof ServerPlayer;
-    }
-
-    @ModifyArg(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/critereon/ItemDurabilityTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;I)V"))
-    private ServerPlayer kilt$tryUseCurrentEntityServerPlayer(ServerPlayer player) {
-        if (this.kilt$currentEntity instanceof ServerPlayer p)
-            return p;
-
-        return player;
+        return this.getItem().damageItem((ItemStack) (Object) this, damage, this.kilt$getOwner(player), onBroken);
     }
 
     @WrapOperation(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V"))
