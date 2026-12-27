@@ -95,6 +95,7 @@ public final class RecompiledLocals {
      * @return the locals before the instruction, by slot, as {@link Locals#getLocalsAt} gives them
      */
     private static LocalVariableNode[] find(LocalVariableNode[] plain, ClassNode owner, MethodNode method, AbstractInsnNode node) {
+        LateInjectors.hideNewLocals(method, plain);
         Map<String, Set<String>> methods = CLASSES.get(KiltRemapper.INSTANCE.unmapClass(owner.name));
         if (methods == null)
             return plain;
@@ -103,6 +104,7 @@ public final class RecompiledLocals {
             LocalVariableNode[] recompiled = findRecompiled(owner, method, node);
             if (recompiled == null)
                 return plain;
+            LateInjectors.hideNewLocals(method, recompiled);
 
             LocalVariableNode[] merged = merge(plain, recompiled, method, reorderedTypes(methods, owner, method));
             if (LOGGER.isDebugEnabled() && !describe(plain).equals(describe(merged)))
