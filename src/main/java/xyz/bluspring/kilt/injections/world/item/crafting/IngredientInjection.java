@@ -58,9 +58,9 @@ public interface IngredientInjection extends FabricIngredient {
         throw KiltHelper.createMixinException(IngredientInjection.class, "isCustom");
     }
 
-    /*default void kilt$setCustomIngredient(ICustomIngredient customIngredient) {
+    default void kilt$setCustomIngredient(ICustomIngredient customIngredient) {
         throw KiltHelper.createMixinException(IngredientInjection.class, "kilt$setCustomIngredient");
-    }*/
+    }
 
     interface ValueInjection {
         // Kilt: Assuming and hoping mods aren't changing this out of being a map for some weird reason.

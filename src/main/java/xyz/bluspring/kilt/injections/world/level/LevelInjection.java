@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.level;
 
 import java.util.ArrayList;
@@ -5,7 +6,6 @@ import java.util.Collection;
 
 import javax.annotation.Nullable;
 
-import io.github.fabricators_of_create.porting_lib.extensions.common.LevelExtensions;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -56,8 +56,8 @@ public interface LevelInjection extends IAttachmentHolder {
         throw KiltHelper.createMixinException(LevelInjection.class, "advanceDaytime");
     }
 
-    default void markAndNotifyBlock(BlockPos pos, @Nullable LevelChunk levelchunk, BlockState oldState, BlockState newState, int flags, int p_46608_) {
-        ((LevelExtensions) this).port_lib$markAndNotifyBlock(pos, levelchunk, oldState, newState, flags, p_46608_);
+    default void markAndNotifyBlock(BlockPos pos, @Nullable LevelChunk levelchunk, BlockState oldState, BlockState newState, int flags, int recursionLeft) {
+        throw KiltHelper.createMixinException(LevelInjection.class, "markAndNotifyBlock");
     }
 
     default void addFreshBlockEntities(Collection<BlockEntity> list) {

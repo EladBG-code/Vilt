@@ -1,4 +1,5 @@
 // TRACKED HASH: 8052166e9529780ad90ee8b00eda7d0ee8ffc2ca
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.material;
 
 import net.neoforged.neoforge.common.CommonHooks;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import xyz.bluspring.kilt.util.KiltHelper;
 import xyz.bluspring.kilt.workarounds.FluidWorkaround;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 
 @Implements(@Interface(iface = FluidWorkaround.class, prefix = "kilt$i$"))
@@ -31,6 +33,12 @@ public abstract class FluidInject implements IFluidExtension, FluidWorkaround {
             forgeFluidType = CommonHooks.getVanillaFluidType((Fluid) (Object) this);
 
         return forgeFluidType;
+    }
+
+    /** Fluid stacks of mods print this. */
+    @Override
+    public String toString() {
+        return BuiltInRegistries.FLUID.wrapAsHolder((Fluid) (Object) this).getRegisteredName();
     }
 
     @Intrinsic

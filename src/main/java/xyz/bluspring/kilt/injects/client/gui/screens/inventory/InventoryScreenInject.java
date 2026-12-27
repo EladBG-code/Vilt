@@ -1,64 +1,55 @@
 // TRACKED HASH: c029261ae38cc61261096fafc56f6cf6b641dbe9
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.gui.screens.inventory;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenInject {
+    // The angles that a mod wants, or null when the entity follows the mouse.
+    @Unique private static float @Nullable [] kilt$angles;
 
     @Shadow
-    public static void renderEntityInInventory(GuiGraphics graphics, float x, float y, float scale, Vector3f translate, Quaternionf pose, @Nullable Quaternionf cameraOrientation, LivingEntity livingEntity) {
-        throw new IllegalStateException("bruh");
-    }
+    public static void renderEntityInInventoryFollowsMouse(GuiGraphics graphics, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY, LivingEntity entity) {}
 
     @CreateStatic
-    private static void renderEntityInInventoryFollowsAngle(
-            GuiGraphics graphics,
-            int x1,
-            int y1,
-            int x2,
-            int y2,
-            int scale,
-            float yOffset,
-            float angleXComponent,
-            float angleYComponent,
-            LivingEntity entity
-    ) {
-        float f = (float)(x1 + x2) / 2.0F;
-        float f1 = (float)(y1 + y2) / 2.0F;
-        graphics.enableScissor(x1, y1, x2, y2);
-        float f2 = angleXComponent;
-        float f3 = angleYComponent;
-        Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf quaternionf1 = new Quaternionf().rotateX(f3 * 20.0F * (float) (Math.PI / 180.0));
-        quaternionf.mul(quaternionf1);
-        float f4 = entity.yBodyRot;
-        float f5 = entity.getYRot();
-        float f6 = entity.getXRot();
-        float f7 = entity.yHeadRotO;
-        float f8 = entity.yHeadRot;
-        entity.yBodyRot = 180.0F + f2 * 20.0F;
-        entity.setYRot(180.0F + f2 * 40.0F);
-        entity.setXRot(-f3 * 20.0F);
-        entity.yHeadRot = entity.getYRot();
-        entity.yHeadRotO = entity.getYRot();
-        float f9 = entity.getScale();
-        Vector3f vector3f = new Vector3f(0.0F, entity.getBbHeight() / 2.0F + yOffset * f9, 0.0F);
-        float f10 = (float)scale / f9;
-        renderEntityInInventory(graphics, f, f1, f10, vector3f, quaternionf, quaternionf1, entity);
-        entity.yBodyRot = f4;
-        entity.setYRot(f5);
-        entity.setXRot(f6);
-        entity.yHeadRotO = f7;
-        entity.yHeadRot = f8;
-        graphics.disableScissor();
+    private static void renderEntityInInventoryFollowsAngle(GuiGraphics graphics, int x1, int y1, int x2, int y2, int scale, float yOffset, float angleXComponent, float angleYComponent, LivingEntity entity) {
+        try {
+            kilt$angles = new float[] { angleXComponent, angleYComponent };
+            renderEntityInInventoryFollowsMouse(graphics, x1, y1, x2, y2, scale, yOffset, 0.0F, 0.0F, entity);
+        } finally {
+            kilt$angles = null;
+        }
+    }
+
+    @Forwarder("renderEntityInInventoryFollowsMouse")
+    private static void kilt$forwardFollowsMouse(GuiGraphics graphics, int x1, int y1, int x2, int y2, int scale, float yOffset, float mouseX, float mouseY, LivingEntity entity) {
+        renderEntityInInventoryFollowsAngle(graphics, x1, y1, x2, y2, scale, yOffset, kilt$getAngle(x1, x2, mouseX), kilt$getAngle(y1, y2, mouseY), entity);
+    }
+
+    @Unique
+    private static float kilt$getAngle(int start, int end, float mouse) {
+        return (float) Math.atan(((start + end) / 2.0F - mouse) / 40.0F);
+    }
+
+    @ModifyExpressionValue(method = "renderEntityInInventoryFollowsMouse", at = @At(value = "INVOKE", target = "Ljava/lang/Math;atan(D)D", ordinal = 0))
+    private static double kilt$useAngleX(double angle) {
+        return kilt$angles == null ? angle : kilt$angles[0];
+    }
+
+    @ModifyExpressionValue(method = "renderEntityInInventoryFollowsMouse", at = @At(value = "INVOKE", target = "Ljava/lang/Math;atan(D)D", ordinal = 1))
+    private static double kilt$useAngleY(double angle) {
+        return kilt$angles == null ? angle : kilt$angles[1];
     }
 }

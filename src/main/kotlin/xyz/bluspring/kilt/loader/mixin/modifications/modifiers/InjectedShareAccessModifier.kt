@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mixin.modifications.modifiers
 
 import com.llamalad7.mixinextras.sugar.Local
@@ -50,7 +51,8 @@ data class InjectedShareAccessModifier(
         val methodSignature = MixinHelpers.splitSignature((methodNode.signature ?: methodNode.desc).removePrefix("(").replaceAfter(")", "").removeSuffix(")"))
         val modifiedMethodSignature = methodSignature.toMutableList()
 
-        val paramsSignatures = methodNode.localVariables.map { it.signature }
+        // A mod can be compiled without the names of its variables.
+        val paramsSignatures = splitDescriptor.indices.map { methodNode.localVariables?.getOrNull(it)?.signature }
         val modifiedParamsSignatures = paramsSignatures.toMutableList()
 
         val descriptorOrder = modifiedSplitDescriptor.indices.toMutableList()

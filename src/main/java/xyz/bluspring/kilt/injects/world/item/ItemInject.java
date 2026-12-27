@@ -1,4 +1,5 @@
 // TRACKED HASH: 9eea5d52613b4f5dd7ab28464cb20635fe94ca6d
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import net.minecraft.core.component.DataComponentMap;
@@ -33,7 +34,7 @@ public abstract class ItemInject implements IItemExtension, ItemInjection, Rende
     public static Map<Block, Item> BY_BLOCK;
     @Shadow @Final @Mutable private DataComponentMap components;
 
-    private boolean canRepair;
+    protected boolean canRepair;
 
     @Inject(at = @At("TAIL"), method = "<init>")
     public void kilt$setRepairability(Item.Properties properties, CallbackInfo ci) {

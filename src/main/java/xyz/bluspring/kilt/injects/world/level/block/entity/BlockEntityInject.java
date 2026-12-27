@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.block.entity;
 
 import java.util.function.Supplier;
@@ -35,6 +36,9 @@ public abstract class BlockEntityInject implements BlockEntityInjection, IBlockE
     @Shadow public abstract BlockEntityType<?> getType();
     @Shadow public abstract void setChanged();
 
+    @Nullable
+    private CompoundTag customPersistentData;
+
     @ShadowSuper("setData")
     public abstract <T> T kilt$super$setData(AttachmentType<T> type, T data);
 
@@ -52,8 +56,21 @@ public abstract class BlockEntityInject implements BlockEntityInjection, IBlockE
         return instance;
     }
 
+    // Some block entities of Fabric mods don't call the methods above them when they load and save,
+    // so this data is also read here, and written again in saveMetadata (see the mixin for Porting Lib).
+    @Inject(method = "loadWithComponents", at = @At("HEAD"))
+    private void kilt$loadPersistentData(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        if (tag.contains(PERSISTENT_DATA_NBT_KEY, CompoundTag.TAG_COMPOUND)) {
+            this.customPersistentData = tag.getCompound(PERSISTENT_DATA_NBT_KEY);
+        }
+    }
+
     @Inject(method = "loadAdditional", at = @At("TAIL"))
     private void kilt$handleAdditionalLoad(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        if (tag.contains(PERSISTENT_DATA_NBT_KEY, CompoundTag.TAG_COMPOUND)) {
+            this.customPersistentData = tag.getCompound(PERSISTENT_DATA_NBT_KEY);
+        }
+
         if (tag.contains(AttachmentHolder.ATTACHMENTS_NBT_KEY, CompoundTag.TAG_COMPOUND)) {
             this.deserializeAttachments(registries, tag.getCompound(AttachmentHolder.ATTACHMENTS_NBT_KEY));
         }
@@ -61,6 +78,10 @@ public abstract class BlockEntityInject implements BlockEntityInjection, IBlockE
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
     private void kilt$handleAdditionalSave(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+        if (this.customPersistentData != null) {
+            tag.put(PERSISTENT_DATA_NBT_KEY, this.customPersistentData.copy());
+        }
+
         var attachments = this.serializeAttachments(registries);
 
         if (attachments != null) {
@@ -81,8 +102,15 @@ public abstract class BlockEntityInject implements BlockEntityInjection, IBlockE
 
     @Override
     public CompoundTag getPersistentData() {
-        // Kilt: Redirect to Porting Lib
-        return ((BlockEntity) (Object) this).getPortingLibPersistentData();
+        if (this.customPersistentData == null)
+            this.customPersistentData = new CompoundTag();
+
+        return this.customPersistentData;
+    }
+
+    @Override
+    public @Nullable CompoundTag kilt$getPersistentDataIfPresent() {
+        return this.customPersistentData;
     }
 
     @Override

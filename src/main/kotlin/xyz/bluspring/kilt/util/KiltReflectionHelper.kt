@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.util
 
 import net.neoforged.fml.util.ObfuscationReflectionHelper
@@ -102,8 +103,8 @@ object KiltReflectionHelper {
     @JvmStatic
     fun getMethod(clazz: Class<*>, name: String, vararg args: Class<*>): Method {
         try {
-            return clazz.getMethod(KiltRemapper.enhancedRemapper.mapMethodNamePrefixDesc(Type.getInternalName(clazz), name,
-                args.joinToString("") { Type.getDescriptor(it) }) ?: name, *args)
+            return clazz.getMethod(KiltRemapper.enhancedRemapper.mapMethodNameByArguments(Type.getInternalName(clazz), name,
+                args.joinToString("", "(", ")") { Type.getDescriptor(it) }), *args)
         } catch (e: ObfuscationReflectionHelper.UnableToFindMethodException) {
             throw e.cause!!
         }
@@ -112,8 +113,8 @@ object KiltReflectionHelper {
     @JvmStatic
     fun getDeclaredMethod(clazz: Class<*>, name: String, vararg args: Class<*>): Method {
         try {
-            return clazz.getDeclaredMethod(KiltRemapper.enhancedRemapper.mapMethodNamePrefixDesc(Type.getInternalName(clazz), name,
-                args.joinToString("") { Type.getDescriptor(it) }) ?: name, *args)
+            return clazz.getDeclaredMethod(KiltRemapper.enhancedRemapper.mapMethodNameByArguments(Type.getInternalName(clazz), name,
+                args.joinToString("", "(", ")") { Type.getDescriptor(it) }), *args)
         } catch (e: ObfuscationReflectionHelper.UnableToFindMethodException) {
             throw e.cause!!
         }

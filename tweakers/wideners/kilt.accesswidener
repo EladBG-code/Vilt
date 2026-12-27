@@ -59,5 +59,19 @@ accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$Ren
 accessible method net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection updateGlobalBlockEntities (Ljava/util/Collection;)V
 accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$SectionTaskResult
 
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride <init> ([Lnet/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher;Lnet/minecraft/client/resources/model/BakedModel;)V
+accessible class net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher <init> (IF)V
+
+accessible method net/minecraft/data/DataGenerator$PackGenerator <init> (Lnet/minecraft/data/DataGenerator;ZLjava/lang/String;Lnet/minecraft/data/PackOutput;)V
+accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity litTime I
+accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity litDuration I
+
+accessible method net/minecraft/world/item/BrushItem$DustParticlesDelta <init> (DDD)V
+accessible method net/minecraft/data/HashCache$ProviderCacheBuilder <init> (Ljava/lang/String;)V
+accessible method net/minecraft/client/renderer/texture/Stitcher$Holder <init> (Lnet/minecraft/client/renderer/texture/Stitcher$Entry;II)V
+accessible method net/minecraft/server/MinecraftServer doRunTask (Lnet/minecraft/server/TickTask;)V
+accessible method net/minecraft/server/level/ServerChunkCache$MainThreadExecutor pollTask ()Z
+
 # Workarounds needed for certain complex systems, such as ModifiedCloneWorkaroundLoader
 accessible class net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal$CrossbowState

@@ -1,4 +1,5 @@
 // TRACKED HASH: debf6874a4415fcbb527c106a281c5bd27a0b454
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import java.util.List;
@@ -29,9 +30,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.world.item.ItemStackInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -109,24 +110,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
 
     @Override
     public InteractionResult onItemUseFirst(UseOnContext context) {
-        this.kilt$callback = c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, c);
         var e = NeoForge.EVENT_BUS.post(new UseItemOnBlockEvent(context, UseItemOnBlockEvent.UsePhase.ITEM_BEFORE_BLOCK));
         if (e.isCanceled()) return e.getCancellationResult().result();
-        var result = this.useOn(context);
-        this.kilt$callback = null;
-        return result;
+        return this.onItemUse(context, c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, context));
+    }
+
+    // Kilt: Minecraft's useOn is what NeoForge has in here, so everything that mods change in it counts for this too.
+    private InteractionResult onItemUse(UseOnContext context, Function<UseOnContext, InteractionResult> callback) {
+        var previous = this.kilt$callback;
+        this.kilt$callback = callback;
+
+        try {
+            return this.useOn(context);
+        } finally {
+            this.kilt$callback = previous;
+        }
     }
 
     @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kilt$tryUseOnCallback(Item instance, UseOnContext context, Operation<InteractionResult> original) {
-        if (kilt$callback != null) {
-            var value = kilt$callback.apply(context);
-            kilt$callback = null;
+        var callback = this.kilt$callback;
+        if (callback == null)
+            return original.call(instance, context);
 
-            return value;
-        }
-
-        return original.call(instance, context);
+        // Kilt: If the item uses its stack by itself, that is a use of its own.
+        this.kilt$callback = null;
+        return callback.apply(context);
     }
 
     // Kilt: Ignore wrapEncodingExceptions
@@ -182,36 +191,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     public void hurtAndBreak(int damage, ServerLevel level, @Nullable LivingEntity entity, Consumer<Item> onBreak) {
         try {
             this.kilt$currentEntity = entity;
-            this.hurtAndBreak(damage, level, null, onBreak);
+            this.hurtAndBreak(damage, level, kilt$asPlayer(entity), onBreak);
         } finally {
             this.kilt$currentEntity = null;
         }
+    }
+
+    @Forwarder
+    private void kilt$forwardHurtAndBreak(int damage, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak) {
+        this.hurtAndBreak(damage, level, this.kilt$getOwner(player), onBreak);
+    }
+
+    @Unique
+    private static @Nullable ServerPlayer kilt$asPlayer(@Nullable LivingEntity entity) {
+        return entity instanceof ServerPlayer player ? player : null;
+    }
+
+    @Unique
+    private @Nullable LivingEntity kilt$getOwner(@Nullable ServerPlayer player) {
+        return player == null ? this.kilt$currentEntity : player;
     }
 
     @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
     @Expression("player == null")
     @ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0), argsOnly = true)
     private int kilt$tryHandleDamageItem(int damage, @Local(argsOnly = true) Consumer<Item> onBroken, @Local(argsOnly = true) ServerPlayer player) {
-        var entity = this.kilt$currentEntity != null ? this.kilt$currentEntity : player;
-        return this.getItem().damageItem((ItemStack) (Object) this, damage, entity, onBroken);
-    }
-
-    @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
-    @Expression("player != null")
-    @ModifyExpressionValue(
-        method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
-        at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1)
-    )
-    private boolean kilt$tryHandleCurrentEntityAsServerPlayer(boolean original) {
-        return original || this.kilt$currentEntity instanceof ServerPlayer;
-    }
-
-    @ModifyArg(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/critereon/ItemDurabilityTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;I)V"))
-    private ServerPlayer kilt$tryUseCurrentEntityServerPlayer(ServerPlayer player) {
-        if (this.kilt$currentEntity instanceof ServerPlayer p)
-            return p;
-
-        return player;
+        return this.getItem().damageItem((ItemStack) (Object) this, damage, this.kilt$getOwner(player), onBroken);
     }
 
     @WrapOperation(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V"))

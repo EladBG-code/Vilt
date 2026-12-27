@@ -1,4 +1,5 @@
 // TRACKED HASH: 988ae85739fcd12e564f775b34a9e6306e31f01f
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.CameraInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -80,6 +82,11 @@ public abstract class CameraInject implements CameraInjection {
     public void setRotation(float yaw, float pitch, float roll) {
         this.kilt$roll = roll;
         this.setRotation(yaw, pitch);
+    }
+
+    @Forwarder
+    private void kilt$forwardSetRotation(float yRot, float xRot) {
+        this.setRotation(yRot, xRot, this.kilt$roll);
     }
 
     @ModifyArg(method = "setRotation", at = @At(value = "INVOKE", target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;"), index = 2)

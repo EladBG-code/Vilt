@@ -1,4 +1,5 @@
 // TRACKED HASH: 34fb617752c8022973f9dca4fb9eed32600931bf
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
 import java.util.Comparator;
@@ -283,19 +284,32 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
             compound.put(AttachmentHolder.ATTACHMENTS_NBT_KEY, attachments);
         }
 
-        // Kilt: Persistent data is on Porting Lib.
+        if (this.persistentData != null) {
+            compound.put("NeoForgeData", this.persistentData.copy());
+        }
+    }
+
+    // Porting Lib writes what it read from its own key, but that data is NeoForge's now.
+    @Inject(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", shift = At.Shift.AFTER))
+    private void kilt$removeOldPersistentData(CompoundTag compound, CallbackInfoReturnable<CompoundTag> cir) {
+        compound.remove("ForgeData");
     }
 
     @Inject(method = "load", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;hasVisualFire:Z", shift = At.Shift.AFTER, opcode = Opcodes.PUTFIELD))
     private void kilt$tryLoadCustomNeoData(CompoundTag compound, CallbackInfo ci) {
-        // Kilt: Persistent data is on Porting Lib.
+        if (compound.contains("NeoForgeData", CompoundTag.TAG_COMPOUND)) {
+            this.persistentData = compound.getCompound("NeoForgeData");
+        } else if (compound.contains("ForgeData", CompoundTag.TAG_COMPOUND)) {
+            // Kilt left this data to Porting Lib, which saves it under Forge's old name.
+            this.persistentData = compound.getCompound("ForgeData");
+        }
 
         if (compound.contains(AttachmentHolder.ATTACHMENTS_NBT_KEY, CompoundTag.TAG_COMPOUND)) {
             this.deserializeAttachments(this.registryAccess(), compound.getCompound(AttachmentHolder.ATTACHMENTS_NBT_KEY));
         }
     }
 
-    // Kilt: Capture drops should be handled by Porting Lib.
+    // Captured drops are in the mixin for Porting Lib, which has them too.
 
     @WrapOperation(method = "rideTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V"))
     private void kilt$tryTickWithEvent(Entity instance, Operation<Void> original) {
@@ -578,9 +592,14 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         }
     }
 
+    private CompoundTag persistentData;
+
     @Override
     public CompoundTag getPersistentData() {
-        return this.getCustomData(); // Kilt: Redirect to Porting Lib, why not.
+        if (this.persistentData == null)
+            this.persistentData = new CompoundTag();
+
+        return this.persistentData;
     }
 
     @Override

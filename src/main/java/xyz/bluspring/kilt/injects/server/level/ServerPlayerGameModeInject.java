@@ -1,4 +1,5 @@
 // TRACKED HASH: 6b790991592a47c6c6a8e8be25116c80e58fd91d
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.level;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -10,6 +11,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -48,6 +50,8 @@ public abstract class ServerPlayerGameModeInject {
 	@Shadow @Final protected ServerPlayer player;
 	@Shadow protected ServerLevel level;
 
+	@Shadow public abstract boolean isCreative();
+
 	@WrapOperation(method = "setGameModeForPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameType;updatePlayerAbilities(Lnet/minecraft/world/entity/player/Abilities;)V"))
 	private void kilt$preserveFlyingAbility(GameType instance, Abilities abilities, Operation<Void> original) {
 		boolean wasFlying = abilities.flying;
@@ -68,16 +72,24 @@ public abstract class ServerPlayerGameModeInject {
 	}
 
 	@WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
-	private boolean kilt$tryHandleDestroyedByPlayer(ServerLevel instance, BlockPos blockPos, boolean b, Operation<Boolean> original, @Local(ordinal = 1) BlockState state) {
-		if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), Block.class, "onDestroyedByPlayer", BlockState.class, BlockPos.class, Player.class, boolean.class, FluidState.class)) {
-			return state.onDestroyedByPlayer(instance, blockPos, this.player, b, this.level.getFluidState(blockPos));
+	private boolean kilt$tryHandleDestroyedByPlayer(ServerLevel instance, BlockPos blockPos, boolean b, Operation<Boolean> original, @Local(ordinal = 1) BlockState state, @Share("canHarvest") LocalRef<Boolean> canHarvestRef) {
+		if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "onDestroyedByPlayer", BlockState.class, Level.class, BlockPos.class, Player.class, boolean.class, FluidState.class)) {
+			// Kilt: NeoForge asks this while the block and its block entity are still there.
+			boolean canHarvest = !this.isCreative() && state.canHarvestBlock(instance, blockPos, this.player);
+			canHarvestRef.set(canHarvest);
+
+			return state.onDestroyedByPlayer(instance, blockPos, this.player, canHarvest, this.level.getFluidState(blockPos));
 		}
 
 		return original.call(instance, blockPos, b);
 	}
 
 	@WrapOperation(method = "destroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
-	private boolean kilt$checkCanHarvestBlock(ServerPlayer instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) BlockPos pos) {
+	private boolean kilt$checkCanHarvestBlock(ServerPlayer instance, BlockState state, Operation<Boolean> original, @Local(argsOnly = true) BlockPos pos, @Share("canHarvest") LocalRef<Boolean> canHarvestRef) {
+		if (canHarvestRef.get() != null) {
+			return canHarvestRef.get();
+		}
+
 		if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), Block.class, "canHarvestBlock", BlockState.class, BlockGetter.class, BlockPos.class, Player.class)) {
 			return state.canHarvestBlock(this.level, pos, instance);
 		}

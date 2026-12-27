@@ -1,4 +1,5 @@
 // TRACKED HASH: 0103ffc8bca3b91dd898021eb13bdca66921d3eb
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
 import java.util.HashMap;
@@ -884,7 +885,7 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @ModifyReturnValue(method = "checkBedExists", at = @At("RETURN"))
     private boolean kilt$checkBedExists(boolean hasBed) {
-        return EventHooks.canEntityContinueSleeping((LivingEntity) (Object) this, hasBed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
+        return EventHooks.canEntityContinueSleeping((LivingEntity) (Object) this, hasBed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
     }
 
     @ModifyReturnValue(method = "getProjectile", at = @At("RETURN"))
