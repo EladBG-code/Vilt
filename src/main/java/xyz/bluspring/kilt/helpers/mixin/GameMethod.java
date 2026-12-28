@@ -63,6 +63,11 @@ public final class GameMethod implements IExtension {
         return true;
     }
 
+    /** The same for a method with more parameters: it is the one that this calls. */
+    public static boolean isChangedByFabricMod(Runnable call) {
+        return true;
+    }
+
     /** The last step of all: MixinExtras puts its wrappers in when the mixins are done, after or before any other extension. */
     @Override
     public void export(MixinEnvironment environment, String name, boolean force, ClassNode owner) {
@@ -73,7 +78,11 @@ public final class GameMethod implements IExtension {
                     if (call.name.equals("isChanged")) {
                         isChanged = isChanged(owner, findNext(owner, call), GameMethod::isAnotherMods, new HashSet<>());
                     } else {
-                        isChanged = isChanged(owner, findReferenced(owner, call), mixin -> isFabricMods(owner, mixin), new HashSet<>());
+                        MethodNode referenced = findReferenced(owner, call);
+                        if (referenced != null && call.desc.startsWith("(Ljava/lang/Runnable;)"))
+                            referenced = findNext(owner, referenced.instructions.getFirst());
+
+                        isChanged = isChanged(owner, referenced, mixin -> isFabricMods(owner, mixin), new HashSet<>());
                         method.instructions.insertBefore(call, new InsnNode(Opcodes.POP));
                     }
 
