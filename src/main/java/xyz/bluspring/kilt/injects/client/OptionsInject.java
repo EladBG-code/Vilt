@@ -163,14 +163,11 @@ public abstract class OptionsInject implements OptionsInjection {
 
     @ModifyArg(method = "processOptions", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;getKey(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;"))
     private String kilt$tryReadModifierFromString(String name, @Local KeyMapping keyMapping) {
-        if (name.indexOf(':') != -1) {
-            var split = name.split(":");
+        var split = name.split(":");
 
-            keyMapping.setKeyModifierAndCode(KeyModifier.valueFromString(split[1]), InputConstants.getKey(split[0]));
-            return split[0];
-        }
-
-        return name;
+        // A key without a modifier in the file has none, also when its mod gives it one: the player took it off.
+        keyMapping.setKeyModifierAndCode(split.length > 1 ? KeyModifier.valueFromString(split[1]) : KeyModifier.NONE, InputConstants.getKey(split[0]));
+        return split[0];
     }
 
     @Unique
