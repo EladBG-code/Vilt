@@ -82,6 +82,7 @@
     "dev.MappedRegistryMixin",
     "resources.RegistryOpsAccessor",
     "server.level.TicketAccessor",
+    "workarounds.XpOrbTargetingEventAccessor",
     "workarounds.avoid_creative_tab_duplicates.CreativeModeTabItemDisplayBuilderMixin",
     "workarounds.avoid_feature_cycles.BiomeGenerationSettings$PlainBuilderMixin",
     "workarounds.chunk_loading.ForcedChunkManagerMixin",

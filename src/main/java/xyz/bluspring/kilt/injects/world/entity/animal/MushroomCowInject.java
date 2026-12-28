@@ -1,11 +1,17 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.animal;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import java.util.Collection;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.MushroomCow;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.event.EventHooks;
@@ -31,5 +37,14 @@ public abstract class MushroomCowInject implements IShearable {
         EventHooks.onLivingConvert((LivingEntity) (Object) this, cow);
     }
 
-    // TODO: captureDrops stuff
+    // Neo: the mushrooms are drops, which mods can collect.
+    @WrapOperation(method = "shear", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
+    private boolean kilt$captureMushrooms(Level level, Entity entity, Operation<Boolean> original) {
+        Collection<ItemEntity> drops = ((Entity) (Object) this).captureDrops();
+
+        if (drops != null && entity instanceof ItemEntity mushroom)
+            return drops.add(mushroom);
+
+        return original.call(level, entity);
+    }
 }

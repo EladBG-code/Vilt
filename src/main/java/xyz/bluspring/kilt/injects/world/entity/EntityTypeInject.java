@@ -3,12 +3,17 @@
 package xyz.bluspring.kilt.injects.world.entity;
 
 import com.google.common.collect.ImmutableSet;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.world.entity.EntityTypeInjection;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
@@ -86,6 +92,14 @@ public abstract class EntityTypeInject<T extends Entity> implements EntityTypeIn
     public void kilt$useForgeVelocityUpdate(CallbackInfoReturnable<Boolean> cir) {
         if (trackDeltasSupplier != null)
             cir.setReturnValue(trackDeltasSupplier.test((EntityType<?>) (Object) this));
+    }
+
+    @Inject(method = "create(Lnet/minecraft/server/level/ServerLevel;Ljava/util/function/Consumer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/MobSpawnType;ZZ)Lnet/minecraft/world/entity/Entity;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;playAmbientSound()V"), cancellable = true)
+    private void kilt$dropRefusedMob(ServerLevel level, Consumer<T> consumer, BlockPos pos, MobSpawnType spawnType, boolean shouldOffsetY, boolean shouldOffsetYMore, CallbackInfoReturnable<T> cir, @Local Mob mob) {
+        if (mob.isSpawnCancelled()) {
+            mob.discard();
+            cir.setReturnValue(null);
+        }
     }
 
     // TODO: any better ideas?

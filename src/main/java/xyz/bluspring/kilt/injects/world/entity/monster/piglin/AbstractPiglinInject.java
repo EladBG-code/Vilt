@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.monster.piglin;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -29,7 +30,7 @@ public abstract class AbstractPiglinInject extends Monster {
     @Expression("this.timeInOverworld > 300")
     @ModifyExpressionValue(method = "customServerAiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanLivingConvert(boolean original) {
-        return original && EventHooks.canLivingConvert(this, EntityType.ZOGLIN, timer -> this.timeInOverworld = timer);
+        return original && EventHooks.canLivingConvert(this, EntityType.ZOMBIFIED_PIGLIN, timer -> this.timeInOverworld = timer);
     }
 
     @Inject(method = "finishConversion", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/ZombifiedPiglin;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z", shift = At.Shift.AFTER))
