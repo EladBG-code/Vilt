@@ -1,4 +1,4 @@
-// Changed for Vilt, 25 December 2026.
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.remap
 
 import com.google.gson.GsonBuilder
@@ -60,6 +60,7 @@ import java.io.File
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
@@ -555,6 +556,13 @@ object KiltRemapper {
                 }
             }
 
+            // The classes inside of a mixin reach its shadows as well.
+            val shadows = ConcurrentHashMap<String, MixinShadowRemapper.Shadows>()
+            fun findShadows(owner: String): MixinShadowRemapper.Shadows? {
+                val mixin = originalMappings[owner] ?: return null
+                return shadows.computeIfAbsent(owner) { MixinShadowRemapper.findShadows(mixin, enhancedRemapper, originalMappings) }
+            }
+
             val throwable = entryToClassNodes.entries.asFlow().concurrent().runCatching {
                 this.collect { (entry, originalNode) ->
                     var originalNode = originalNode
@@ -580,6 +588,8 @@ object KiltRemapper {
                                     fixer.fixClass(originalNode, enhancedRemapper)
                                 }
                             }
+                        } else {
+                            MixinShadowRemapper.renameShadows(originalNode, ::findShadows)
                         }
 
                         if (!KiltFlags.DISABLE_FIXERS) {
