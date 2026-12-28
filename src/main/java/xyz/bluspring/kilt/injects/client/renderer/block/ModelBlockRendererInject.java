@@ -5,9 +5,9 @@ package xyz.bluspring.kilt.injects.client.renderer.block;
 import java.util.List;
 
 import com.bawnorton.mixinsquared.TargetHandler;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
@@ -45,31 +45,31 @@ public abstract class ModelBlockRendererInject implements ModelBlockRendererInje
     @Shadow public abstract void tesselateBlock(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, RandomSource randomSource, long l, int i);
     @Shadow public abstract void renderModel(PoseStack.Pose pose, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j);
 
-    @WrapOperation(method = "tesselateBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getLightEmission()I"))
-    public int kilt$useForgeLightEmission(BlockState instance, Operation<Integer> original, @Local(argsOnly = true) BlockAndTintGetter level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) BakedModel model) {
+    @ModifyExpressionValue(method = "tesselateBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getLightEmission()I"))
+    public int kilt$useForgeLightEmission(int light, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos) {
         // A model that decides on its own shading also decides whether the light of its block matters: it's asked below.
         if (kilt$decidesAmbientOcclusion(model)) {
             return 0;
         }
 
-        if (KiltHelper.INSTANCE.hasMethodOverride(instance.getBlock().getClass(), IBlockExtension.class, "getLightEmission", BlockState.class, BlockGetter.class, BlockPos.class)) {
-            return instance.getLightEmission(level, pos);
+        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getLightEmission", BlockState.class, BlockGetter.class, BlockPos.class)) {
+            return state.getLightEmission(level, pos);
         }
 
-        return original.call(instance);
+        return light;
     }
 
-    @WrapOperation(method = "tesselateBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;useAmbientOcclusion()Z"))
-    public boolean kilt$useForgeAmbientOcclusion(BakedModel instance, Operation<Boolean> original, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) BlockAndTintGetter level, @Local(argsOnly = true) BlockPos pos) {
-        if (kilt$decidesAmbientOcclusion(instance)) {
-            return Minecraft.useAmbientOcclusion() && switch (instance.useAmbientOcclusion(state, kilt$modelData.get(), kilt$renderType.get())) {
+    @ModifyExpressionValue(method = "tesselateBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;useAmbientOcclusion()Z"))
+    public boolean kilt$useForgeAmbientOcclusion(boolean usesAmbientOcclusion, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos) {
+        if (kilt$decidesAmbientOcclusion(model)) {
+            return Minecraft.useAmbientOcclusion() && switch (model.useAmbientOcclusion(state, kilt$modelData.get(), kilt$renderType.get())) {
                 case TRUE -> true;
                 case DEFAULT -> state.getLightEmission(level, pos) == 0;
                 case FALSE -> false;
             };
         }
 
-        return original.call(instance);
+        return usesAmbientOcclusion;
     }
 
     @Unique
