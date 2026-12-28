@@ -51,9 +51,10 @@ public abstract class BlockInject implements BlockInjection {
         BLOCK_STATE_REGISTRY = GameData.getBlockStateIDMap();
     }
 
-    @WrapOperation(method = "shouldRenderFace", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
-    private static boolean kilt$checkSupportsExternalHiding(BlockState instance, BlockState blockState, Direction direction, Operation<Boolean> original, @Local(argsOnly = true) BlockGetter level, @Local(argsOnly = true, ordinal = 1) BlockPos pos) {
-        return original.call(instance, blockState, direction) || (blockState.hidesNeighborFace(level, pos, instance, direction.getOpposite()) && instance.supportsExternalFaceHiding());
+    // Every side of every block comes by here when a section is built, so nothing is made for the question.
+    @ModifyExpressionValue(method = "shouldRenderFace", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;skipRendering(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
+    private static boolean kilt$checkSupportsExternalHiding(boolean skips, BlockState state, BlockGetter level, BlockPos offset, Direction face, BlockPos pos, @Local(ordinal = 1) BlockState neighbor) {
+        return skips || (neighbor.hidesNeighborFace(level, pos, state, face.getOpposite()) && state.supportsExternalFaceHiding());
     }
 
     @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/util/List;"))
