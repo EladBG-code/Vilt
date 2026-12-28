@@ -166,6 +166,8 @@
     "compat.sodium.ModelDataMixin",
     "debug.ClientPacketListenerMixin",
     "debug.PoseStackMixin",
+    "optimization.drawn_blocks.BlockModelShaperMixin",
+    "optimization.drawn_blocks.BlockStateBaseMixin",
     "workarounds.early_title_screen.ConnectScreenMixin",
     "workarounds.early_title_screen.CreateWorldScreenMixin",
     "workarounds.early_title_screen.MinecraftMixin",

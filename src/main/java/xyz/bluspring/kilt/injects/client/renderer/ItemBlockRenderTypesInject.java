@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import xyz.bluspring.kilt.client.KiltClient;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
 import xyz.bluspring.kilt.injections.client.renderer.ItemBlockRenderTypesInjection;
+import xyz.bluspring.kilt.injections.client.renderer.block.DrawnBlockStateInjection;
 import xyz.bluspring.kilt.mixin.ItemBlockRenderTypesAccessor;
 
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -62,6 +63,9 @@ public abstract class ItemBlockRenderTypesInject implements ItemBlockRenderTypes
         if (!layers.isEmpty())
             BlockRenderLayerMap.INSTANCE.putBlock(block, layers.asList().getFirst());
         BLOCK_RENDER_TYPES.put(block, layers);
+
+        for (BlockState state : block.getStateDefinition().getPossibleStates())
+            ((DrawnBlockStateInjection) state).kilt$setPlainModel(null);
     }
 
     @CreateStatic
