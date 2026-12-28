@@ -1,15 +1,22 @@
-// Changed for Vilt, 27 December 2026.
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.util
 
 import org.objectweb.asm.Type
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.util.concurrent.ConcurrentHashMap
 
 object KiltReflectionHelper {
+    // To answer, the remapper reads the class and all those above it. Some mods ask for every field each time they save something.
+    private val fieldNames = ConcurrentHashMap<Field, String>()
+    private val methodNames = ConcurrentHashMap<Method, String>()
+
     @JvmStatic
     fun getMojFieldName(field: Field): String {
-        return KiltRemapper.enhancedRemapper.mapFieldName(Type.getInternalName(field.declaringClass), field.name, Type.getDescriptor(field.type))
+        return fieldNames.computeIfAbsent(field) {
+            KiltRemapper.enhancedRemapper.mapFieldName(Type.getInternalName(field.declaringClass), field.name, Type.getDescriptor(field.type))
+        }
     }
 
     @JvmStatic
@@ -19,8 +26,10 @@ object KiltReflectionHelper {
 
     @JvmStatic
     fun getMojMethodName(method: Method): String {
-        return KiltRemapper.enhancedRemapper.mapMethodName(Type.getInternalName(method.declaringClass), method.name,
-            Type.getMethodDescriptor(Type.getReturnType(method), *Type.getArgumentTypes(method)))
+        return methodNames.computeIfAbsent(method) {
+            KiltRemapper.enhancedRemapper.mapMethodName(Type.getInternalName(method.declaringClass), method.name,
+                Type.getMethodDescriptor(Type.getReturnType(method), *Type.getArgumentTypes(method)))
+        }
     }
 
     @JvmStatic
