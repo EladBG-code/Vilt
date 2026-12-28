@@ -101,12 +101,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     )
 
     // This over here is a wall of shame for mods that use different mod IDs between their Forge and Fabric variants.
+    // Vilt: Once the mods are known, this holds only those that are not there in their NeoForge variant. A mod that is has its own ID, like any other.
     @get:JvmName("getNeoForgeToFabricMods")
-    val NEOFORGE_TO_FABRIC_MODS = mapOf(
+    var NEOFORGE_TO_FABRIC_MODS = mapOf(
         // Forge ID -> Fabric ID
         "cloth_config" to "cloth-config",
         "playeranimator" to "player-animator",
     )
+        private set
 
     // Otherwise, Neo mods trying to target local names end up failing miserably,
     // due to NeoForge's mixin version being on 0.16.4, which notably misses this commit in 0.17.0
@@ -693,6 +695,8 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 shouldScan = definition.additionalData["isJiJ"] != true || (definition.additionalData["manifest"] as? Manifest?)?.mainAttributes?.getValue("FMLModType") == "GAMELIBRARY"
             ))
         }
+
+        NEOFORGE_TO_FABRIC_MODS = NEOFORGE_TO_FABRIC_MODS.filterKeys { !this.hasMod(it) }
 
         return mods
     }
