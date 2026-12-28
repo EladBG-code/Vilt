@@ -9,6 +9,7 @@ import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AbstractInsnNode
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.FieldInsnNode
+import org.objectweb.asm.tree.FrameNode
 import org.objectweb.asm.tree.IntInsnNode
 import org.objectweb.asm.tree.InvokeDynamicInsnNode
 import org.objectweb.asm.tree.LdcInsnNode
@@ -88,12 +89,15 @@ object OverrideQuestions {
 
     private class Question(val superClass: Type, val methodName: String, val signature: Type, val constants: List<AbstractInsnNode>) {
         companion object {
-            /** Reads the arguments from the last to the second. The first is the class that is asked about, which is no constant. */
+            /**
+             * Reads the arguments from the last to the second. The first is the class that is asked about, which is no constant.
+             * It stops where two ways through the code meet: an argument before that place depends on something.
+             */
             fun read(call: MethodInsnNode): Question? {
-                val before = generateSequence(call.previous) { it.previous }.filter { it.opcode >= 0 }.iterator()
+                val before = generateSequence(call.previous) { it.previous }.takeWhile { it !is FrameNode }.filter { it.opcode >= 0 }.iterator()
                 val constants = mutableListOf<AbstractInsnNode>()
 
-                fun next() = before.next().also { constants.add(it) }
+                fun next() = if (before.hasNext()) before.next().also { constants.add(it) } else null
                 fun type(): Type? = when (val insn = next()) {
                     is LdcInsnNode -> insn.cst as? Type
                     is FieldInsnNode -> PRIMITIVES[insn.owner].takeIf { insn.name == "TYPE" }
@@ -103,15 +107,15 @@ object OverrideQuestions {
                 // new Class[] { A.class, B.class } is, from its end: AASTORE, the class, its index, DUP for each, and then the size.
                 val parameters = ArrayDeque<Type>()
                 var insn = next()
-                while (insn.opcode == Opcodes.AASTORE) {
+                while (insn?.opcode == Opcodes.AASTORE) {
                     parameters.addFirst(type() ?: return null)
                     next()
-                    if (next().opcode != Opcodes.DUP)
+                    if (next()?.opcode != Opcodes.DUP)
                         return null
                     insn = next()
                 }
 
-                if (insn.opcode != Opcodes.ANEWARRAY || (insn as TypeInsnNode).desc != "java/lang/Class" || number(next()) != parameters.size)
+                if (insn?.opcode != Opcodes.ANEWARRAY || (insn as TypeInsnNode).desc != "java/lang/Class" || number(next()) != parameters.size)
                     return null
 
                 val returnType = if (call.name == "hasMethodOverride") Type.VOID_TYPE else type() ?: return null
@@ -121,7 +125,7 @@ object OverrideQuestions {
                 return Question(superClass, methodName, Type.getMethodType(returnType, *parameters.toTypedArray()), constants)
             }
 
-            private fun number(insn: AbstractInsnNode) = if (insn is IntInsnNode) insn.operand else insn.opcode - Opcodes.ICONST_0
+            private fun number(insn: AbstractInsnNode?) = if (insn is IntInsnNode) insn.operand else insn?.opcode?.minus(Opcodes.ICONST_0)
 
             private val PRIMITIVES = mapOf(
                 "java/lang/Void" to Type.VOID_TYPE,
