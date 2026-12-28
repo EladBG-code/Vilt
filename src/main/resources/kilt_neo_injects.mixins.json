@@ -792,6 +792,7 @@
         "client.renderer.block.model.ItemModelGeneratorInject",
         "client.renderer.block.model.ItemOverridesInject",
         "client.renderer.block.model.ItemTransformInject",
+        "client.renderer.block.model.ItemTransformInject$DeserializerInject",
         "client.renderer.block.model.ItemTransformsInject",
         "client.renderer.block.model.ItemTransformsInject$DeserializerInject",
         "client.renderer.block.model.MultiVariantInject",
