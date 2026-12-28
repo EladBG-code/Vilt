@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.ai.attributes;
 
 import net.minecraft.network.chat.TextColor;
@@ -19,8 +20,8 @@ public abstract class AttributeInject implements IAttributeExtension {
     public TextColor getMergedStyle(boolean isPositive) {
         return switch (this.sentiment) {
             case POSITIVE -> isPositive ? MERGED_BLUE : MERGED_RED;
-            case NEUTRAL -> isPositive ? MERGED_RED : MERGED_BLUE;
-            case NEGATIVE -> MERGED_GRAY;
+            case NEUTRAL -> MERGED_GRAY;
+            case NEGATIVE -> isPositive ? MERGED_RED : MERGED_BLUE;
         };
     }
 }
