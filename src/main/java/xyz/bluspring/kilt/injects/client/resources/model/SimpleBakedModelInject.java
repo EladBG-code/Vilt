@@ -51,6 +51,11 @@ public abstract class SimpleBakedModelInject implements BakedModelInject, Simple
     }
 
     @Override
+    public boolean kilt$hasBlockRenderTypes() {
+        return this.blockRenderTypes != null;
+    }
+
+    @Override
     public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
         if (blockRenderTypes != null)
             return blockRenderTypes;

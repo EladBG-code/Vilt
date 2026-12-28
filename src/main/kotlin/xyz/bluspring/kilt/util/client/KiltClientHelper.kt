@@ -3,6 +3,9 @@ package xyz.bluspring.kilt.util.client
 
 import net.minecraft.client.renderer.ItemBlockRenderTypes
 import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.client.resources.model.MultiPartBakedModel
+import net.minecraft.client.resources.model.SimpleBakedModel
+import net.minecraft.client.resources.model.WeightedBakedModel
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.state.BlockState
@@ -11,6 +14,7 @@ import net.neoforged.neoforge.client.extensions.IBakedModelExtension
 import net.neoforged.neoforge.client.model.data.ModelData
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.injections.client.renderer.ItemBlockRenderTypesInjection
+import xyz.bluspring.kilt.injections.client.renderer.block.DrawnBlockStateInjection
 import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection
 
 object KiltClientHelper {
@@ -35,6 +39,25 @@ object KiltClientHelper {
             || model is ModelOfPartsInjection && !model.`kilt$areAllParts`(state) { !hasOwnRenderTypes(it, state) }
     }
 
+    /**
+     * Whether a model leaves everything to its block, and so has the same answers wherever that stands. Only Minecraft's own
+     * models are known to do that, and only when their files name no layer.
+     */
+    private fun leavesAllToBlock(model: BakedModel, state: BlockState): Boolean {
+        return when (model.javaClass) {
+            SimpleBakedModel::class.java -> !(model as SimpleBakedModel).`kilt$hasBlockRenderTypes`()
+            WeightedBakedModel::class.java, MultiPartBakedModel::class.java ->
+                (model as ModelOfPartsInjection).`kilt$areAllParts`(state) { leavesAllToBlock(it, state) }
+            else -> false
+        }
+    }
+
+    /** Whether [shouldFallbackToVanilla] said yes before to a block in this state, and would for any other that has no data. */
+    @JvmStatic
+    fun isKnownAsVanilla(modelData: ModelData?, state: BlockState, model: BakedModel): Boolean {
+        return modelData === ModelData.EMPTY && (state as DrawnBlockStateInjection).`kilt$getPlainModel`() === model
+    }
+
     @JvmStatic
     fun shouldFallbackToVanilla(modelData: ModelData?, state: BlockState, renderTypes: ChunkRenderTypeSet, model: BakedModel): Boolean {
         if ((modelData ?: ModelData.EMPTY) == ModelData.EMPTY && renderTypes.`kilt$size`() == 1 && ItemBlockRenderTypesInjection.getRenderLayers(state) == renderTypes) {
@@ -49,6 +72,9 @@ object KiltClientHelper {
             }
 
             if (!hasOwnRenderTypes(model, state)) {
+                if (leavesAllToBlock(model, state))
+                    (state as DrawnBlockStateInjection).`kilt$setPlainModel`(model)
+
                 return true
             }
         }
