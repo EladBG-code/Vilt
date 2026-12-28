@@ -140,6 +140,7 @@
     "client.gui.screens.inventory.AbstractContainerScreenAccessor",
     "client.particle.ParticleEngineAccessor",
     "client.renderer.block.model.ItemOverridesAccessor",
+    "client.renderer.block.model.ItemTransformAccessor",
     "client.renderer.item.ItemPropertiesAccessor",
     "client.sounds.ChannelAccessHandleMixin",
     "compat.fabric_api.CreativeModeInventoryScreenMixin",
