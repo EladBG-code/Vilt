@@ -57,6 +57,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.EventListeners;
 import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.world.entity.LivingEntityInjection;
@@ -178,6 +179,13 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     private void kilt$tryHandleLivingBreathe(CallbackInfo ci, @Share("breatheEvent") LocalRef<LivingBreatheEvent> breatheEventRef, @Share("isAir") LocalBooleanRef isAirRef, @Share("byEvent") LocalBooleanRef byEventRef, @Share("decreasedAir") LocalIntRef decreasedAirRef, @Share("increasedAir") LocalIntRef increasedAirRef) {
         LivingEntity entity = (LivingEntity) (Object) this;
         FluidType fluidType = entity.getEyeInFluidType();
+
+        // Nearly every creature, in every tick. There is no event then, and the game's own code does all of it.
+        if (fluidType.isAir() && !EventListeners.any(LivingBreatheEvent.class)) {
+            isAirRef.set(true);
+            return;
+        }
+
         int airSupply = this.getAirSupply();
         decreasedAirRef.set(this.decreaseAirSupply(airSupply));
         increasedAirRef.set(this.increaseAirSupply(airSupply));
@@ -225,6 +233,8 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @WrapOperation(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;decreaseAirSupply(I)I"))
     private int kilt$tryHandleAirSupplyDecreaseChanges(LivingEntity instance, int currentAir, Operation<Integer> original, @Share("breatheEvent") LocalRef<LivingBreatheEvent> breatheEventRef, @Share("decreasedAir") LocalIntRef decreasedAirRef) {
         var breatheEvent = breatheEventRef.get();
+        if (breatheEvent == null)
+            return original.call(instance, currentAir);
 
         return breatheEvent.kilt$isConsumeModified ? currentAir - breatheEvent.getConsumeAirAmount() : decreasedAirRef.get();
     }
@@ -232,6 +242,8 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @WrapOperation(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;increaseAirSupply(I)I"))
     private int kilt$tryHandleAirSupplyIncreaseChanges(LivingEntity instance, int currentAir, Operation<Integer> original, @Share("breatheEvent") LocalRef<LivingBreatheEvent> breatheEventRef, @Share("increasedAir") LocalIntRef increasedAirRef) {
         var breatheEvent = breatheEventRef.get();
+        if (breatheEvent == null)
+            return original.call(instance, currentAir);
 
         return breatheEvent.kilt$isRefillModified ? Math.min(currentAir + breatheEvent.getRefillAirAmount(), instance.getMaxAirSupply()) : increasedAirRef.get();
     }

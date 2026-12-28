@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import xyz.bluspring.kilt.helpers.EventListeners;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -25,6 +27,10 @@ import net.minecraft.world.entity.Entity;
 public abstract class EntityRendererInject<T extends Entity> {
     @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean kilt$callRenderNameTagEvent(boolean original, T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, @Share("event") LocalRef<RenderNameTagEvent> eventRef) {
+        // The name is put together out of many pieces, and this runs for every creature in every frame.
+        if (!EventListeners.any(RenderNameTagEvent.class))
+            return original;
+
         eventRef.set(new RenderNameTagEvent(entity, entity.getDisplayName(), (EntityRenderer<?>) (Object) this, poseStack, bufferSource, packedLight, partialTick));
         NeoForge.EVENT_BUS.post(eventRef.get());
         return eventRef.get().canRender().isTrue() || eventRef.get().canRender().isDefault() && original;
