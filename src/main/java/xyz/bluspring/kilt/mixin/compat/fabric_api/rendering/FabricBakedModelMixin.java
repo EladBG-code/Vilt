@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.mixin.compat.fabric_api.rendering;
 
 import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
@@ -28,6 +29,10 @@ public interface FabricBakedModelMixin {
 
     @Inject(method = "emitBlockQuads", at = @At("TAIL"))
     private void kilt$clearVariables(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context, CallbackInfo ci) {
+        // The blocks of a section come by here too, all of them, and nothing was kept for those.
+        if (!(blockView instanceof ClientLevel))
+            return;
+
         FRAPIThreadedStorage.LEVEL.remove();
         FRAPIThreadedStorage.POS.remove();
     }
