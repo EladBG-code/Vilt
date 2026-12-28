@@ -1044,7 +1044,7 @@ c	net/minecraft/server/level/ServerPlayer$2
 c	net/minecraft/server/level/ServerPlayer$RespawnPosAngle
 c	net/minecraft/server/level/ServerPlayer
 	m	hurt	(Lnet/minecraft/world/damagesource/DamageSource;F)Z	Lnet/minecraft/world/entity/Entity;
-	m	startSleepInBed	(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;	-D	Lcom/mojang/datafixers/util/Either;	-Ljava/util/List;	-Lnet/minecraft/core/Direction;	-Lnet/minecraft/world/phys/Vec3;
+	m	startSleepInBed	(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;	-Lcom/mojang/datafixers/util/Either;
 	m	openMenu	(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;	-Lnet/minecraft/world/inventory/AbstractContainerMenu;
 	m	restoreFrom	(Lnet/minecraft/server/level/ServerPlayer;Z)V	Lnet/minecraft/nbt/CompoundTag;
 	m	getIpAddress	()Ljava/lang/String;	-Ljava/net/SocketAddress;

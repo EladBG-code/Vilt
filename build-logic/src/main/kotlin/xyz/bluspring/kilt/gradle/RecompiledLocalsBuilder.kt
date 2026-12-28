@@ -36,8 +36,9 @@ object RecompiledLocalsBuilder {
                     val patchedMethods = patchedClass.methods.associateBy { it.name + it.desc }
                     lines.append("c\t${patchedClass.name}\n")
 
-                    for (method in readClass(mojang, entry.name).methods) {
-                        val patchedMethod = patchedMethods[method.name + method.desc] ?: continue
+                    val mojangClass = readClass(mojang, entry.name)
+                    for (method in mojangClass.methods) {
+                        val patchedMethod = lambdaAround(method, mojangClass, patchedClass) ?: patchedMethods[method.name + method.desc] ?: continue
                         val types = reorderedTypes(method, patchedMethod)
                             .map { type -> if (locals(patchedMethod).none { it.desc == type }) "-$type" else type }
 
@@ -49,6 +50,16 @@ object RecompiledLocalsBuilder {
         }
 
         project.file("src/main/resources/recompiled_locals.txt").writeText(lines.toString())
+    }
+
+    /**
+     * The lambda in which NeoForge put the whole code of a method, so that it can run it later. A mixin for that code names the lambda. Vilt
+     * leads it to the method, and there it looks for the locals that the lambda has.
+     */
+    private fun lambdaAround(method: MethodNode, mojangClass: ClassNode, patchedClass: ClassNode): MethodNode? {
+        fun isLambda(other: MethodNode) = other.name.startsWith("lambda\$" + method.name + "\$") && other.desc == method.desc
+
+        return if (mojangClass.methods.any(::isLambda)) null else patchedClass.methods.singleOrNull(::isLambda)
     }
 
     /** The types whose locals stand in another order after the patch. */
