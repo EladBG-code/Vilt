@@ -1,6 +1,6 @@
 // The wiki. Every article is in the page already; this shows one at a time, and searches them.
-import { $, all, root, scene, start, tall } from './page.js?v=5';
-import { core, parts, plain } from './find.js?v=5';
+import { $, all, root, scene, start, tall } from './page.js?v=6';
+import { core, parts, plain } from './find.js?v=6';
 
 const place = [.74, .06, .92], top = [.62, .74, .36];
 start({ intro: false, wide: Array(7).fill(place), high: Array(7).fill(top) });
