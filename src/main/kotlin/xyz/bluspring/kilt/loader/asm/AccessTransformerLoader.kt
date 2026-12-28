@@ -1,4 +1,4 @@
-// Changed for Vilt, 25 December 2026.
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.asm
 
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -318,6 +318,20 @@ object AccessTransformerLoader {
         val remapper = KiltRemapper.enhancedRemapper
         val accessWidener = classTweaker.visitAccessWidener(intermediaryClassName)!! // it shouldn't be possible for this to be null.
 
+        // To Java, a record that isn't final is not a record: it no longer tells its components, which KubeJS asks for. Fabric opens the class of an
+        // extendable method too.
+        val isRecord = remapper.provider.getClass(mojClassName).orElse(null)?.`super` == "java/lang/Record"
+        val isExtendable = !isRecord || split[0].endsWith("-f")
+
+        fun openMethod(name: String, descriptor: String) {
+            // write it into Fabric, as otherwise, @Overwrite mixins will not map correctly.
+            accessWidener.visitMethod(name, descriptor, AccessWidenerVisitor.AccessType.ACCESSIBLE, true)
+
+            // make sure it's made extendable by default too, as Fabric automatically marks methods as final when made accessible.
+            if (isExtendable)
+                accessWidener.visitMethod(name, descriptor, AccessWidenerVisitor.AccessType.EXTENDABLE, true)
+        }
+
         // field / method
         if (split.size > 2 && !split[2].startsWith("#")) {
             // What NeoForge added keeps its name, only the types in it are Fabric's.
@@ -358,8 +372,7 @@ object AccessTransformerLoader {
                     val method = methodOpt.orElse(null) ?: continue
 
                     val mappedMethodDesc = remapper.mapMethodDesc(method.descriptor)
-                    accessWidener.visitMethod(method.mapped, mappedMethodDesc, AccessWidenerVisitor.AccessType.ACCESSIBLE, true)
-                    accessWidener.visitMethod(method.mapped, mappedMethodDesc, AccessWidenerVisitor.AccessType.EXTENDABLE, true)
+                    openMethod(method.mapped, mappedMethodDesc)
                 }
             } else if (split[2].contains("(")) { // method
                 var name = ""
@@ -389,10 +402,7 @@ object AccessTransformerLoader {
                             if (descriptor != "()" && it.descriptor != mappedDescriptor)
                                 return@ifPresent
 
-                            // write it into Fabric, as otherwise, @Overwrite mixins will not map correctly.
-                            accessWidener.visitMethod(it.mapped, it.descriptor, AccessWidenerVisitor.AccessType.ACCESSIBLE, true)
-                            // make sure it's made extendable by default too, as Fabric automatically marks methods as final when made accessible.
-                            accessWidener.visitMethod(it.mapped, it.descriptor, AccessWidenerVisitor.AccessType.EXTENDABLE, true)
+                            openMethod(it.mapped, it.descriptor)
                         }
                     }
 
@@ -401,10 +411,7 @@ object AccessTransformerLoader {
 
                 val methodName = remapper.mapMethodName(mojClassName.replace(".", "/"), name, descriptor)
 
-                // write it into Fabric, as otherwise, @Overwrite mixins will not map correctly.
-                accessWidener.visitMethod(methodName, mappedDescriptor, AccessWidenerVisitor.AccessType.ACCESSIBLE, true)
-                // make sure it's made extendable by default too, as Fabric automatically marks methods as final when made accessible.
-                accessWidener.visitMethod(methodName, mappedDescriptor, AccessWidenerVisitor.AccessType.EXTENDABLE, true)
+                openMethod(methodName, mappedDescriptor)
             } else { // field
                 val name = split[2]
 
@@ -416,7 +423,9 @@ object AccessTransformerLoader {
             }
         } else { // class
             accessWidener.visitClass(AccessWidenerVisitor.AccessType.ACCESSIBLE, true)
-            accessWidener.visitClass(AccessWidenerVisitor.AccessType.EXTENDABLE, true)
+
+            if (isExtendable)
+                accessWidener.visitClass(AccessWidenerVisitor.AccessType.EXTENDABLE, true)
         }
 
         return true
