@@ -1,6 +1,7 @@
 // Written for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.compat.fabric.mixin.resourcefullib;
 
+import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import com.teamresourceful.resourcefullib.common.fluid.data.FluidData;
 import com.teamresourceful.resourcefullib.common.fluid.data.FluidProperties;
 import com.teamresourceful.resourcefullib.common.fluid.data.InternalFluidData;
@@ -28,6 +29,7 @@ import xyz.bluspring.kilt.compat.fabric.resourcefullib.KiltResourcefulLibCompat;
 import net.minecraft.resources.ResourceLocation;
 
 /** A fluid of a NeoForge mod gets a fluid type, as it does from the NeoForge version of Resourceful Lib. */
+@IfModLoaded("resourcefullib")
 @Pseudo
 @Mixin(value = FabricResourcefulFluidRegistry.class, remap = false)
 public abstract class FabricResourcefulFluidRegistryMixin {

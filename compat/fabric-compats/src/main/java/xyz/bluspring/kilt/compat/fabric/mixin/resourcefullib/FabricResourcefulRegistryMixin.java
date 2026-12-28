@@ -3,6 +3,7 @@ package xyz.bluspring.kilt.compat.fabric.mixin.resourcefullib;
 
 import java.util.function.Supplier;
 
+import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import com.teamresourceful.resourcefullib.common.registry.HolderRegistryEntry;
 import com.teamresourceful.resourcefullib.common.registry.RegistryEntries;
 import com.teamresourceful.resourcefullib.common.registry.RegistryEntry;
@@ -25,6 +26,7 @@ import xyz.bluspring.kilt.compat.fabric.resourcefullib.KiltResourcefulLibCompat;
 
 import net.minecraft.core.Registry;
 
+@IfModLoaded("resourcefullib")
 @Pseudo
 @Mixin(FabricResourcefulRegistry.class)
 public abstract class FabricResourcefulRegistryMixin<T> {

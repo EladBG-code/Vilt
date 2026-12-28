@@ -1,6 +1,7 @@
 // Written for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.compat.fabric.mixin.resourcefullib;
 
+import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import com.teamresourceful.resourcefullib.common.fluid.ResourcefulFlowingFluid;
 import com.teamresourceful.resourcefullib.common.fluid.data.FluidData;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import net.minecraft.world.level.material.FlowingFluid;
 
+@IfModLoaded("resourcefullib")
 @Pseudo
 @Mixin(ResourcefulFlowingFluid.class)
 public abstract class ResourcefulFlowingFluidMixin extends FlowingFluid {
