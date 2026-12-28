@@ -16,7 +16,7 @@
 <link rel="icon" href="../img/cube.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../img/icon.png">
 <link rel="preload" href="../fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/site.css?v=5">
+<link rel="stylesheet" href="../css/site.css?v=6">
 </head>
 <body class="lookup">
 <a class="skip" href="#list">Skip to the list</a>
@@ -58,8 +58,23 @@
   </form>
   <div class="chips" id="show" role="group" aria-label="Which mods to show"></div>
   <p class="hush" id="count" role="status"></p>
-  <ul class="mods glass" id="list"></ul>
-  <p class="rest"><button class="btn" id="rest" type="button" hidden></button></p>
+  <details class="key glass" id="key">
+    <summary>What the marks mean<svg class="down" aria-hidden="true"><use href="#down"/></svg></summary>
+    <div class="more">
+      <dl class="marks">
+        <div><dt><svg aria-hidden="true"><use href="#yes"/></svg>Works</dt><dd>What it adds was tried in a world with Vilt, and nothing wrong was seen. Open it to see what was done.</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#starts"/></svg>Starts</dt><dd>The game starts and a world opens with it. What it does there was not tried yet.</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#partly"/></svg>Partly</dt><dd>It runs, and something in it is known to go wrong. Open it to see what.</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#no"/></svg>Leave out</dt><dd>Vilt does not start beside it, or not beside an older version of it.</dd></div>
+      </dl>
+      <p>No list like this can show every corner of a mod, so copy your world first. <span id="as-of"></span></p>
+      <div class="row"><a class="btn" href="https://github.com/EladBG-code/Vilt/issues/new?template=mod_result.yml">Send in a result</a><a class="btn" href="../wiki/#add">How to add mods</a></div>
+    </div>
+  </details>
+  <div class="long" hidden>
+    <div class="glass" aria-hidden="true"></div>
+    <div class="mods" id="list"></div>
+  </div>
   <section class="card glass" id="none" hidden>
     <h2>No result for “<span id="asked"></span>” yet</h2>
     <p>It was not tried with Vilt. It may run, and it may break.</p>
@@ -70,20 +85,9 @@
   </section>
   <noscript><p class="card glass">The list needs JavaScript. <a href="mods.json">Here it is as a plain file.</a></p></noscript>
 
-  <section class="card glass" aria-labelledby="key">
-    <h2 id="key">What the marks mean</h2>
-    <dl class="marks">
-      <div><dt><svg aria-hidden="true"><use href="#yes"/></svg>Works</dt><dd>What it adds was tried in a world with Vilt, and nothing wrong was seen. Open it to see what was done.</dd></div>
-      <div><dt><svg aria-hidden="true"><use href="#starts"/></svg>Starts</dt><dd>The game starts and a world opens with it. What it does there was not tried yet.</dd></div>
-      <div><dt><svg aria-hidden="true"><use href="#partly"/></svg>Partly</dt><dd>It runs, and something in it is known to go wrong. Open it to see what.</dd></div>
-      <div><dt><svg aria-hidden="true"><use href="#no"/></svg>Leave out</dt><dd>Vilt does not start beside it, or not beside an older version of it.</dd></div>
-    </dl>
-    <p>No list like this can show every corner of a mod, so copy your world first. <span id="as-of"></span></p>
-    <div class="row"><a class="btn" href="https://github.com/EladBG-code/Vilt/issues/new?template=mod_result.yml">Send in a result</a><a class="btn" href="../wiki/#add">How to add mods</a></div>
-  </section>
   <p class="note foot">The icons belong to the mods’ makers and come from Modrinth. Vilt is EladBG’s fork of <a href="https://github.com/KiltMC/Kilt">Kilt</a>. It is not an official Minecraft product, and it is not affiliated with Mojang, Microsoft, Kilt, NeoForged, Fabric or the mods named here.</p>
 </main>
 <p class="verdict" id="verdict" aria-hidden="true"><b></b><span></span></p>
-<script type="module" src="../js/mods.js?v=5"></script>
+<script type="module" src="../js/mods.js?v=6"></script>
 </body>
 </html>

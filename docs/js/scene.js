@@ -253,7 +253,7 @@ export function startScene(canvas, options = {}) {
     unit = (tall ? Math.min(viewH * .7, viewW * 1.25) : Math.min(viewH, viewW * .72)) * .168;
   }
 
-  let state = 0, goal = 0, time = 0, last = 0, moving = true, running = true, frame = 0, slow = 0, scroll = 0, intro = options.intro === false ? 1 : 0, burst = 0;
+  let state = 0, goal = 0, time = 0, last = 0, moving = true, running = true, frame = 0, slow = 0, late = 0, scroll = 0, intro = options.intro === false ? 1 : 0, burst = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, here: false };
   // show() goes straight to a state: "was" is how things looked when it was called, "swap" how far they are from there.
   // glass 1 turns the whole cube to glass and .5 half of its cells, apart 1 throws its pieces further out
@@ -377,9 +377,11 @@ export function startScene(canvas, options = {}) {
 
   function loop(now) {
     frame = 0; if (!running) return;
-    const gap = now - last; draw(now);
-    if (moving && gap > 26 && gap < 200) slow++; else slow = Math.max(0, slow - 1);   // fewer pixels on a machine that can't keep up
-    if (slow > 40 && limit > 1) { limit = Math.max(1, limit - .5); slow = 0; resize(); }
+    const gap = Math.min(now - last, 400); draw(now);
+    if (moving && gap > 26) { slow += gap; late++; } else if (late) { slow -= slow / late; late--; }   // each frame that comes in time makes up for a late one
+    if (slow > 1300) {                              // a machine that can't keep up: fewer pixels first, and then the page is told how long a frame takes
+      const usual = slow / late; slow = late = 0; if (dpr > 1) { limit = Math.max(1, dpr - .5); resize(); } else options.onSlow?.(usual);
+    }
     if (moving || state !== goal || swap < 1) frame = requestAnimationFrame(loop);
   }
   const wake = () => { if (!frame && running) { last = performance.now() - 16; frame = requestAnimationFrame(loop); } };

@@ -39,29 +39,32 @@ code { color: var(--pale); overflow-wrap: anywhere; }
 .skip:focus { transform: none; }
 
 /* A thread that weaves across the top as the page is read */
-.thread { position: fixed; z-index: 5; inset: 0 0 auto; height: 4px; }
-.thread i { display: block; height: 100%; background: url(../img/weave.svg) 0 0 / auto 8px; clip-path: inset(0 calc(100% - var(--read, 0) * 100%) 0 0); }
+.thread { position: fixed; z-index: 5; inset: 0 0 auto; height: 4px; contain: strict; }
+.thread i { display: block; height: 100%; background: url(../img/weave.svg) 0 0 / auto 8px; transform: translateX(-100%); will-change: transform; }
 
-/* Glass with the stepped corners of a block. --px cuts the shape, --ring is its edge, lit from where the pointer is */
-.glass, .btn, .code, .icon, .field, .tags li {
-  --s: 6px;
-  --px: polygon(0 calc(var(--s) * 2), calc(var(--s) * 1) calc(var(--s) * 2), calc(var(--s) * 1) calc(var(--s) * 1), calc(var(--s) * 2) calc(var(--s) * 1), calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) calc(var(--s) * 1), calc(100% - var(--s) * 1) calc(var(--s) * 1), calc(100% - var(--s) * 1) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2), calc(100% - var(--s) * 1) calc(100% - var(--s) * 2), calc(100% - var(--s) * 1) calc(100% - var(--s) * 1), calc(100% - var(--s) * 2) calc(100% - var(--s) * 1), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s) * 1), calc(var(--s) * 1) calc(100% - var(--s) * 1), calc(var(--s) * 1) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2));
-  --ring: polygon(evenodd, 0 calc(var(--s) * 2), calc(var(--s) * 1) calc(var(--s) * 2), calc(var(--s) * 1) calc(var(--s) * 1), calc(var(--s) * 2) calc(var(--s) * 1), calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) calc(var(--s) * 1), calc(100% - var(--s) * 1) calc(var(--s) * 1), calc(100% - var(--s) * 1) calc(var(--s) * 2), 100% calc(var(--s) * 2), 100% calc(100% - var(--s) * 2), calc(100% - var(--s) * 1) calc(100% - var(--s) * 2), calc(100% - var(--s) * 1) calc(100% - var(--s) * 1), calc(100% - var(--s) * 2) calc(100% - var(--s) * 1), calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s) * 1), calc(var(--s) * 1) calc(100% - var(--s) * 1), calc(var(--s) * 1) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2), 0 calc(var(--s) * 2), calc(var(--s) * 0 + 1.5px) calc(var(--s) * 2 + 1.5px), calc(var(--s) * 1 + 1.5px) calc(var(--s) * 2 + 1.5px), calc(var(--s) * 1 + 1.5px) calc(var(--s) * 1 + 1.5px), calc(var(--s) * 2 + 1.5px) calc(var(--s) * 1 + 1.5px), calc(var(--s) * 2 + 1.5px) calc(var(--s) * 0 + 1.5px), calc(100% - var(--s) * 2 - 1.5px) calc(var(--s) * 0 + 1.5px), calc(100% - var(--s) * 2 - 1.5px) calc(var(--s) * 1 + 1.5px), calc(100% - var(--s) * 1 - 1.5px) calc(var(--s) * 1 + 1.5px), calc(100% - var(--s) * 1 - 1.5px) calc(var(--s) * 2 + 1.5px), calc(100% - var(--s) * 0 - 1.5px) calc(var(--s) * 2 + 1.5px), calc(100% - var(--s) * 0 - 1.5px) calc(100% - var(--s) * 2 - 1.5px), calc(100% - var(--s) * 1 - 1.5px) calc(100% - var(--s) * 2 - 1.5px), calc(100% - var(--s) * 1 - 1.5px) calc(100% - var(--s) * 1 - 1.5px), calc(100% - var(--s) * 2 - 1.5px) calc(100% - var(--s) * 1 - 1.5px), calc(100% - var(--s) * 2 - 1.5px) calc(100% - var(--s) * 0 - 1.5px), calc(var(--s) * 2 + 1.5px) calc(100% - var(--s) * 0 - 1.5px), calc(var(--s) * 2 + 1.5px) calc(100% - var(--s) * 1 - 1.5px), calc(var(--s) * 1 + 1.5px) calc(100% - var(--s) * 1 - 1.5px), calc(var(--s) * 1 + 1.5px) calc(100% - var(--s) * 2 - 1.5px), calc(var(--s) * 0 + 1.5px) calc(100% - var(--s) * 2 - 1.5px), calc(var(--s) * 0 + 1.5px) calc(var(--s) * 2 + 1.5px));
-  clip-path: var(--px);
-}
+/* Glass with the stepped corners of a block, in three sizes: the shape, and its edge, which is lit from where the pointer is.
+   The numbers are written out. A shape made of variables is worked out anew each time that the light moves */
+.glass, .code, .icon, .field { clip-path: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)); }
+.btn { clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
+.tags li { clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)); }
+.glass::before, .field::before { clip-path: polygon(evenodd, 0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px), 0 12px, 1.5px 13.5px, 7.5px 13.5px, 7.5px 7.5px, 13.5px 7.5px, 13.5px 1.5px, calc(100% - 13.5px) 1.5px, calc(100% - 13.5px) 7.5px, calc(100% - 7.5px) 7.5px, calc(100% - 7.5px) 13.5px, calc(100% - 1.5px) 13.5px, calc(100% - 1.5px) calc(100% - 13.5px), calc(100% - 7.5px) calc(100% - 13.5px), calc(100% - 7.5px) calc(100% - 7.5px), calc(100% - 13.5px) calc(100% - 7.5px), calc(100% - 13.5px) calc(100% - 1.5px), 13.5px calc(100% - 1.5px), 13.5px calc(100% - 7.5px), 7.5px calc(100% - 7.5px), 7.5px calc(100% - 13.5px), 1.5px calc(100% - 13.5px), 1.5px 13.5px); }
+.btn::before { clip-path: polygon(evenodd, 0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 1.5px 9.5px, 5.5px 9.5px, 5.5px 5.5px, 9.5px 5.5px, 9.5px 1.5px, calc(100% - 9.5px) 1.5px, calc(100% - 9.5px) 5.5px, calc(100% - 5.5px) 5.5px, calc(100% - 5.5px) 9.5px, calc(100% - 1.5px) 9.5px, calc(100% - 1.5px) calc(100% - 9.5px), calc(100% - 5.5px) calc(100% - 9.5px), calc(100% - 5.5px) calc(100% - 5.5px), calc(100% - 9.5px) calc(100% - 5.5px), calc(100% - 9.5px) calc(100% - 1.5px), 9.5px calc(100% - 1.5px), 9.5px calc(100% - 5.5px), 5.5px calc(100% - 5.5px), 5.5px calc(100% - 9.5px), 1.5px calc(100% - 9.5px), 1.5px 9.5px); }
 .glass {
   position: relative; isolation: isolate;
   background: linear-gradient(155deg, rgb(190 140 255 / .17), rgb(90 40 190 / .13) 45%, rgb(30 8 70 / .34));
   -webkit-backdrop-filter: blur(20px) saturate(1.35) brightness(.55); backdrop-filter: blur(20px) saturate(1.35) brightness(.55);
 }
 .glass::before, .btn::before, .field::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; clip-path: var(--ring);
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(280px circle at var(--mx, 20%) var(--my, 0%), #fff, rgb(201 143 255 / .75) 35%, transparent 100%), linear-gradient(160deg, rgb(236 214 255 / .55), rgb(145 70 255 / .28) 40%, rgb(169 112 255 / .4));
 }
 .glass::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(420px circle at var(--mx, 20%) var(--my, 0%), rgb(190 130 255 / .16), transparent 70%);
 }
+/* A machine that can't keep up gets panes without the blur. They are darker then, so that what is written on them stays readable */
+.slow :is(.glass, .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.slow .glass { background: linear-gradient(155deg, rgb(52 20 112 / .9), rgb(24 8 58 / .93)); }
 .card { padding: clamp(24px, 3vw, 40px); }
 
 .bar {
@@ -84,7 +87,7 @@ code { color: var(--pale); overflow-wrap: anywhere; }
 
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
-  color: #fff; font: 400 .92rem var(--title); text-decoration: none; --s: 4px;
+  color: #fff; font: 400 .92rem var(--title); text-decoration: none;
   background: rgb(145 70 255 / .16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background-color .2s, transform .15s;
 }
 .btn:hover { background-color: rgb(145 70 255 / .4); }
@@ -142,7 +145,7 @@ code { color: var(--pale); overflow-wrap: anywhere; }
 .slot { width: 32px; height: 32px; justify-self: center; background: url(../img/weave.svg) 0 0 / auto 32px; box-shadow: inset 0 0 0 1.5px var(--line); }
 .clear { background: linear-gradient(135deg, rgb(255 255 255 / .5), rgb(169 112 255 / .12) 45%, rgb(236 214 255 / .3)); box-shadow: inset 0 0 0 1.5px var(--pale); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags li { --s: 3px; padding: 7px 14px; background: rgb(169 112 255 / .2); font-weight: 550; }
+.tags li { padding: 7px 14px; background: rgb(169 112 255 / .2); font-weight: 550; }
 .tags li:has(a) { padding: 0; } .tags a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; transition: background-color .2s; }
 .tags a:hover { background: rgb(169 112 255 / .3); } .tags a:focus-visible { outline-offset: -5px; }
 .tags .every { background: none; } .every a { padding: 0 12px; text-decoration: underline; text-decoration-color: var(--light); }
@@ -245,13 +248,28 @@ footer { position: relative; min-height: 100vh; min-height: 100svh; display: fle
 .chips svg, .marks svg { width: 22px; height: 22px; flex: none; }
 .chips span { color: inherit; opacity: .75; font-variant-numeric: tabular-nums; }
 
-.mods { --s: 6px; padding: 8px 0; }
-.mods li + li { border-top: 1px solid rgb(201 143 255 / .18); }
-.mods summary { display: grid; grid-template-columns: 48px 1fr auto 12px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 22px; cursor: pointer; list-style: none; transition: background-color .2s; -webkit-tap-highlight-color: transparent; }
-.mods summary::-webkit-details-marker { display: none; }
-.mods summary:hover, .mods [open] summary { background: rgb(169 112 255 / .13); }
-.mods summary:focus-visible { outline-offset: -4px; }
-.tile { position: relative; display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; color: #fff; font: 400 1.15rem var(--title); background: linear-gradient(rgb(44 12 104 / .6) 0 0), url(../img/weave.svg) 0 0 / auto 48px; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+/* The list. Its glass is a pane of its own behind the rows and never taller than the window: the rows do not inherit the light under the pointer, and the blur
+   costs no more for a long list. A batch of rows (ul) that is out of sight is not drawn, and one that is not made yet (.wait) keeps the place of its rows */
+.long { --row: 77px; --tile: 48px; --in: 22px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.long > * { grid-area: 1 / 1; }
+.long > .glass { position: sticky; top: -40px; max-height: calc(100vh + 80px); max-height: calc(100lvh + 80px); }
+.mods { position: relative; padding: 11px 0 12px; }
+.mods ul { content-visibility: auto; contain-intrinsic-height: auto calc(var(--n) * var(--row)); }
+.mods li { border-top: 1px solid rgb(201 143 255 / .18); }
+.mods ul:first-child > li:first-child { border-color: transparent; }
+.mods .wait {
+  height: calc(var(--n) * var(--row));
+  background: linear-gradient(rgb(169 112 255 / .15) var(--tile), transparent 0) var(--in) calc((var(--row) + 1px - var(--tile)) / 2) / var(--tile) var(--row) repeat-y,
+    linear-gradient(rgb(169 112 255 / .13) 12px, transparent 0) calc(var(--in) + var(--tile) + 16px) 33px / 11rem var(--row) repeat-y,
+    repeating-linear-gradient(rgb(201 143 255 / .18) 0 1px, transparent 0 var(--row));
+}
+.wait li { border: 0; opacity: 0; pointer-events: none; }
+:is(.mods, .key) summary { cursor: pointer; list-style: none; transition: background-color .2s; -webkit-tap-highlight-color: transparent; }
+:is(.mods, .key) summary::-webkit-details-marker { display: none; }
+:is(.mods, .key) summary:hover, .mods [open] summary { background: rgb(169 112 255 / .13); }
+:is(.mods, .key) summary:focus-visible { outline-offset: -4px; }
+.mods summary { display: grid; grid-template-columns: var(--tile) 1fr auto 12px; align-items: center; gap: 16px; min-height: calc(var(--row) - 1px); padding: 12px var(--in); }
+.tile { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); overflow: hidden; color: #fff; font: 400 1.15rem var(--title); background: linear-gradient(rgb(44 12 104 / .6) 0 0), url(../img/weave.svg) 0 0 / auto 48px; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--deep); }
 .who b { display: block; font-size: 1.12rem; font-weight: 650; line-height: 1.3; }
 .who small { display: block; color: var(--soft); font-size: .95rem; overflow-wrap: anywhere; }
@@ -270,11 +288,13 @@ mark { background: none; color: #fff; box-shadow: inset 0 -.42em rgb(145 70 255 
 .facts dd { padding: 0; color: var(--ink); font-weight: 550; }
 .facts code { font-size: .95em; }
 .who b, .facts dd { overflow-wrap: anywhere; }
-.rest { margin: 14px 0 0; text-align: center; }
 .ways { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .ways a { display: inline-flex; align-items: center; min-height: 44px; }
 .lookup .card { display: grid; gap: 18px; margin-top: 20px; }
 .lookup .card h2 { font-size: 1.3rem; overflow-wrap: anywhere; }
+.key { margin: 0 0 12px; }
+.key summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 0 22px; font-weight: 600; }
+.key .more { gap: 18px; padding: 8px 22px 24px; }
 .marks { margin: 0; display: grid; gap: 14px; }
 .marks div { display: grid; grid-template-columns: 9.4rem 1fr; gap: 4px 16px; }
 .marks dt { display: flex; align-items: center; gap: 10px; align-self: start; padding: 0; border: 0; font-weight: 650; }
@@ -380,18 +400,19 @@ article .row { margin-top: 20px; }
 @media (prefers-reduced-motion: no-preference) {
   .mods .in { animation: row .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * .035s); }
   @keyframes row { from { opacity: 0; transform: translateY(10px); } }
-  .mods details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s cubic-bezier(.2,.8,.2,1), opacity .3s, content-visibility .45s allow-discrete; }
-  .mods [open]::details-content { height: auto; opacity: 1; }
+  .mods details::details-content, .key::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s cubic-bezier(.2,.8,.2,1), opacity .3s, content-visibility .45s allow-discrete; }
+  .mods [open]::details-content, .key[open]::details-content { height: auto; opacity: 1; }
 }
 @media (max-width: 600px) {
   .field { height: 60px; padding: 0 8px 0 16px; }
   .field input { padding: 0 10px; font-size: 1.15rem; }
   .chips { gap: 6px; margin: 14px 0; }
   .chips button { padding: 0 11px; gap: 6px; font-size: .95rem; } .chips svg { display: none; }
-  .asking .chips { display: none; }
-  .asking .mods, .asking #none { margin-top: 16px; }
-  .mods summary { grid-template-columns: 42px 1fr auto 10px; gap: 12px; padding: 12px 14px; }
-  .tile { width: 42px; height: 42px; }
+  .asking :is(.chips, .key) { display: none; }
+  .asking .long, .asking #none { margin-top: 16px; }
+  .long { --tile: 42px; --in: 14px; }
+  .mods summary { grid-template-columns: var(--tile) 1fr auto 10px; gap: 12px; }
+  .key summary { padding: 0 16px; } .key .more { padding: 6px 16px 20px; }
   .who b { font-size: 1.06rem; } .who small { font-size: .9rem; }
   .state { flex-direction: column; gap: 2px; font-size: .82rem; }
   .more { padding: 14px 14px 16px; }

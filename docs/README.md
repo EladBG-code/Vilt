@@ -54,6 +54,15 @@ Add a line to `mods/mods.json`. The mods that most people look for stand first: 
 
 The icons stay on Modrinth, and none of them is copied into the repository.
 
+## Keep it smooth
+
+The list is long and gets longer, so nothing may touch all of its rows while a visitor scrolls, points or types.
+
+- The list comes in batches of 12 rows. A batch is made when it is one window away, and it keeps the place of its rows until then. What is inside a row is made when the row is opened. The search and the counts always cover every mod.
+- Don't set a CSS variable on `:root`, or on anything that holds many elements, while the page is scrolled or the pointer moves. Every element inside is worked out anew each time. That is why the list's glass is an empty pane behind the rows.
+- The stepped corners in `css/site.css` are written out in numbers, because a shape made of variables is slow to work out.
+- A machine that can't keep up gets fewer pixels for the cube first, then glass without the blur (`.slow`), and at last a cube that stands still.
+
 ## Add an article to the wiki
 
 Add an `<article>` with an `id` to `wiki/index.html`, and a link to it in the list at the top.
