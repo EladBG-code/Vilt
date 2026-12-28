@@ -72,6 +72,12 @@ public abstract class SectionCompilerInject implements SectionCompilerInjection 
         if (original) {
             var model = this.blockRenderer.getBlockModel(state);
             var modelData = region.getModelData(pos);
+
+            // Kilt: nearly every block in a world, so it's asked before anything else.
+            if (KiltClientHelper.isKnownAsVanilla(modelData, state, model)) {
+                return true;
+            }
+
             modelData = model.getModelData(region, pos, state, modelData);
             randomSource.setSeed(state.getSeed(pos));
 

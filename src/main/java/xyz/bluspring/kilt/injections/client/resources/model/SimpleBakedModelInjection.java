@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injections.client.resources.model;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -22,6 +23,11 @@ public interface SimpleBakedModelInjection {
     }
 
     default void kilt$addRenderTypes(RenderTypeGroup renderTypeGroup) {
+        throw new IllegalStateException();
+    }
+
+    /** Whether the model's own file says in which layers a block is drawn with it. */
+    default boolean kilt$hasBlockRenderTypes() {
         throw new IllegalStateException();
     }
 }
