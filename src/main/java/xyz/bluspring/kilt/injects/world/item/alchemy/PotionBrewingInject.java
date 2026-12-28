@@ -1,4 +1,5 @@
 // TRACKED HASH: 6c2af6a881a23ea04d8f49bf80f6e56938c38e8d
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.item.alchemy;
 
 import java.util.ArrayList;
@@ -6,7 +7,9 @@ import java.util.List;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.fabricators_of_create.porting_lib.brewing.ext.PotionBrewingBuilderExt;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry;
 import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
@@ -103,11 +106,12 @@ public abstract class PotionBrewingInject implements PotionBrewingInjection {
     public static abstract class BuilderInject implements PotionBrewingInjection.BuilderInjection {
         private final List<IBrewingRecipe> recipes = new ArrayList<>();
 
-        // Porting Lib already does this
-        /*@Override
+        // Porting Lib has this method too, for its own list. This one takes its place and fills both lists: NeoForge's mods read the recipes in theirs.
+        @Override
         public void addRecipe(Ingredient input, Ingredient ingredient, ItemStack output) {
             this.addRecipe(new BrewingRecipe(input, ingredient, output));
-        }*/
+            ((PotionBrewingBuilderExt) this).addRecipe(new io.github.fabricators_of_create.porting_lib.brewing.BrewingRecipe(input, ingredient, output));
+        }
 
         @Override
         public void addRecipe(IBrewingRecipe recipe) {
