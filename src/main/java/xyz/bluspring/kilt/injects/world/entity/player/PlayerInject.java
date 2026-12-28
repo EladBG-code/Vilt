@@ -183,11 +183,8 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
 
     @ModifyReturnValue(at = @At("RETURN"), method = "getDestroySpeed")
     public float kilt$modifyBreakSpeed(float original, @Local(argsOnly = true) BlockState state) {
-        var blockPos = this.kilt$dugBlockPos.getAndSet(null);
-
-        if (blockPos != null)
-            return EventHooks.getBreakSpeed((Player) (Object) this, state, original, blockPos);
-        return original;
+        // Whoever asks without a position gets the event without one.
+        return EventHooks.getBreakSpeed((Player) (Object) this, state, original, this.kilt$dugBlockPos.getAndSet(null));
     }
 
     @Override
