@@ -17,6 +17,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
+import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.MutableDataComponentHolder;
@@ -43,6 +44,7 @@ import xyz.bluspring.kilt.util.KiltHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -263,17 +265,48 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     @Shadow
     protected abstract void addAttributeTooltips(Consumer<Component> tooltipAdder, @Nullable Player player);
 
+    @Shadow
+    protected abstract void addModifierTooltip(Consumer<Component> tooltipAdder, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier);
+
+    @Unique private static final ThreadLocal<GatherSkippedAttributeTooltipsEvent> kilt$skippedAttributes = new ThreadLocal<>();
+
     // Neo: mods can leave out or add lines, and the attributes of mods say themselves how they are written.
     @WrapOperation(method = "getTooltipLines", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;addAttributeTooltips(Ljava/util/function/Consumer;Lnet/minecraft/world/entity/player/Player;)V"))
     private void kilt$askModsForAttributeTooltips(ItemStack stack, Consumer<Component> tooltipAdder, @Nullable Player player, Operation<Void> original, @Local(argsOnly = true) Item.TooltipContext context, @Local(argsOnly = true) TooltipFlag flag) {
         AttributeTooltipContext attributeContext = AttributeTooltipContext.of(player, context, flag);
 
-        if (GameMethod.isChangedByFabricMod(this::addAttributeTooltips)) {
-            original.call(stack, tooltipAdder, player);
+        // What Fabric mods do to the game's lines would be lost in NeoForge's.
+        if (GameMethod.isChangedByFabricMod(this::addAttributeTooltips) || GameMethod.isChangedByFabricMod(() -> this.addModifierTooltip(null, null, null, null))) {
+            GatherSkippedAttributeTooltipsEvent skipped = new GatherSkippedAttributeTooltipsEvent(stack, attributeContext);
+            if (stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).showInTooltip())
+                NeoForge.EVENT_BUS.post(skipped);
+
+            if (!skipped.isSkippingAll()) {
+                kilt$skippedAttributes.set(skipped);
+                try {
+                    original.call(stack, tooltipAdder, player);
+                } finally {
+                    kilt$skippedAttributes.remove();
+                }
+            }
+
             NeoForge.EVENT_BUS.post(new AddAttributeTooltipsEvent(stack, tooltipAdder, attributeContext));
         } else {
             AttributeUtil.addAttributeTooltips(stack, tooltipAdder, attributeContext);
         }
+    }
+
+    @WrapOperation(method = "addAttributeTooltips", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V"))
+    private void kilt$leaveOutSkippedAttributes(ItemStack stack, EquipmentSlotGroup group, BiConsumer<Holder<Attribute>, AttributeModifier> adder, Operation<Void> original) {
+        GatherSkippedAttributeTooltipsEvent skipped = kilt$skippedAttributes.get();
+
+        if (skipped == null)
+            original.call(stack, group, adder);
+        else if (!skipped.isSkipped(group))
+            original.call(stack, group, (BiConsumer<Holder<Attribute>, AttributeModifier>) (attribute, modifier) -> {
+                if (!skipped.isSkipped(modifier.id()))
+                    adder.accept(attribute, modifier);
+            });
     }
 
     // Kilt: okay seriously what's the point of this?
