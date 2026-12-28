@@ -30,11 +30,13 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 @Mixin(WeightedBakedModel.class)
-public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
+public abstract class WeightedBakedModelInject implements IDynamicBakedModel, ModelOfPartsInjection {
     @Shadow public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random);
 
     @Shadow @Final private BakedModel wrapped;
@@ -95,6 +97,16 @@ public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
         return WeightedRandom.getWeightedItem(this.list, Math.abs((int) rand.nextLong()) % this.totalWeight)
             .map(modelWrapper -> modelWrapper.data().getRenderTypes(state, rand, data))
             .orElse(ChunkRenderTypeSet.none());
+    }
+
+    @Override
+    public boolean kilt$areAllParts(BlockState state, Predicate<BakedModel> question) {
+        for (var wrapper : this.list) {
+            if (!question.test(wrapper.data()))
+                return false;
+        }
+
+        return true;
     }
 
     @Override

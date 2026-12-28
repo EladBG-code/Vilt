@@ -11,6 +11,7 @@ import net.neoforged.neoforge.client.extensions.IBakedModelExtension
 import net.neoforged.neoforge.client.model.data.ModelData
 import xyz.bluspring.kilt.Kilt
 import xyz.bluspring.kilt.injections.client.renderer.ItemBlockRenderTypesInjection
+import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection
 
 object KiltClientHelper {
     /**
@@ -28,6 +29,12 @@ object KiltClientHelper {
         }
     }
 
+    /** A fence or a block with several looks may have parts from mods, and what goes for one of those goes for the whole. */
+    private fun hasOwnRenderTypes(model: BakedModel, state: BlockState): Boolean {
+        return hasOwnRenderTypes.get(model.javaClass)
+            || model is ModelOfPartsInjection && !model.`kilt$areAllParts`(state) { !hasOwnRenderTypes(it, state) }
+    }
+
     @JvmStatic
     fun shouldFallbackToVanilla(modelData: ModelData?, state: BlockState, renderTypes: ChunkRenderTypeSet, model: BakedModel): Boolean {
         if ((modelData ?: ModelData.EMPTY) == ModelData.EMPTY && renderTypes.`kilt$size`() == 1 && ItemBlockRenderTypesInjection.getRenderLayers(state) == renderTypes) {
@@ -41,7 +48,7 @@ object KiltClientHelper {
                     return false
             }
 
-            if (!hasOwnRenderTypes.get(model.javaClass)) {
+            if (!hasOwnRenderTypes(model, state)) {
                 return true
             }
         }
