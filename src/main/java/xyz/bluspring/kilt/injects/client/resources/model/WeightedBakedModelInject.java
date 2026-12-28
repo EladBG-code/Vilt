@@ -50,8 +50,9 @@ public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
 
         var result = this.getQuads(state, side, rand);
 
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        // The first values, and no remove(): that one is slow, and this runs seven times for a block.
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
 
         return result;
     }

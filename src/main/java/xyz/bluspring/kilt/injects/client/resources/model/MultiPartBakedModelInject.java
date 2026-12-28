@@ -7,8 +7,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.moulberry.mixinconstraints.annotations.IfModAbsent;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
@@ -95,8 +93,9 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
 
         var result = this.getQuads(state, direction, randomSource);
 
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        // The first values, and no remove(): that one is slow, and this runs seven times for a block.
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
 
         return result;
     }
@@ -108,9 +107,8 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
 
     @IfModAbsent("sodium")
     @WrapOperation(method = "getQuads", at = @At(value = "INVOKE", target = "Ljava/util/List;addAll(Ljava/util/Collection;)Z"), require = 0)
-    private boolean kilt$useQuadDataIfAvailable(List<BakedQuad> instance, Collection<BakedQuad> es, Operation<Boolean> original, @Local int j, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) RandomSource randomSource, @Share("model") LocalRef<BakedModel> model) {
-        model.set(this.selectors.get(j).getRight());
-        if (kilt$renderType.get() == null || model.get().getRenderTypes(state, randomSource, kilt$modelData.get()).contains(kilt$renderType.get())) {
+    private boolean kilt$useQuadDataIfAvailable(List<BakedQuad> instance, Collection<BakedQuad> es, Operation<Boolean> original, @Local int j, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) RandomSource randomSource) {
+        if (kilt$renderType.get() == null || this.selectors.get(j).getRight().getRenderTypes(state, randomSource, kilt$modelData.get()).contains(kilt$renderType.get())) {
             return original.call(instance, es);
         } else {
             return false;
