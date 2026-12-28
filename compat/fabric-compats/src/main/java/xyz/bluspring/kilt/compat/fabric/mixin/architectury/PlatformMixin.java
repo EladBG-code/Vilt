@@ -22,4 +22,37 @@ public abstract class PlatformMixin {
     private static Dist getEnv() {
         return DistUtil.INSTANCE.envTypeToDist(FabricLoader.getInstance().getEnvironmentType());
     }
+
+    // Which loader runs? A NeoForge mod asks here, see KiltFabricCompatsInsnConflictRemapProvider. With the answer "Fabric"
+    // it would look for classes that only its file for Fabric has, as Roughly Enough Items does.
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isFabric() {
+        return false;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isForge() {
+        return true; // This means NeoForge too in Architectury.
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isForgeLike() {
+        return true;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isMinecraftForge() {
+        return false;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isNeoForge() {
+        return true;
+    }
 }
