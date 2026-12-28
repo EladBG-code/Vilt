@@ -22,4 +22,29 @@ public abstract class PlatformMixin {
     private static Dist getEnv() {
         return DistUtil.INSTANCE.envTypeToDist(FabricLoader.getInstance().getEnvironmentType());
     }
+
+    // NeoForge mods ask these: see KiltFabricCompatsInsnConflictRemapProvider.
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isFabric() {
+        return false;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isForge() {
+        return true;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isForgeLike() {
+        return true;
+    }
+
+    @Unique
+    @CreateStatic
+    private static boolean neoforge$isNeoForge() {
+        return true;
+    }
 }

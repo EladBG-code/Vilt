@@ -16,6 +16,11 @@ class KiltFabricCompatsInsnConflictRemapProvider : InsnConflictRemapProvider {
             return $$"neoforge$bucketAmount"
         }
 
+        // Vilt runs Architectury for Fabric, which tells everyone who asks that this is Fabric. A NeoForge mod has to do what it does on NeoForge.
+        if (owner == "dev/architectury/platform/Platform" && (name == "isFabric" || name == "isForge" || name == "isForgeLike" || name == "isNeoForge")) {
+            return $$"neoforge$$$name"
+        }
+
         return super.remapMethod(owner, name, descriptor)
     }
 }
