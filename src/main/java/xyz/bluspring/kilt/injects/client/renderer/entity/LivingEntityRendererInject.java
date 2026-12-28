@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -13,12 +14,13 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.EventListeners;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererInject<T extends LivingEntity, M extends EntityModel<T>> {
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true)
     private void kilt$callLivingRenderPreEvent(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
-        if (NeoForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, (LivingEntityRenderer<T, M>) (Object) this, partialTicks, poseStack, buffer, packedLight)).isCanceled())
+        if (EventListeners.any(RenderLivingEvent.Pre.class) && NeoForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, (LivingEntityRenderer<T, M>) (Object) this, partialTicks, poseStack, buffer, packedLight)).isCanceled())
             ci.cancel();
     }
 
@@ -29,6 +31,7 @@ public abstract class LivingEntityRendererInject<T extends LivingEntity, M exten
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("TAIL"))
     private void kilt$callLivingRenderPostEvent(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
-        NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post<>(entity, (LivingEntityRenderer<T, M>) (Object) this, partialTicks, poseStack, buffer, packedLight));
+        if (EventListeners.any(RenderLivingEvent.Post.class))
+            NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post<>(entity, (LivingEntityRenderer<T, M>) (Object) this, partialTicks, poseStack, buffer, packedLight));
     }
 }

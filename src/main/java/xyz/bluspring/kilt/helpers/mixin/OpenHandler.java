@@ -8,6 +8,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
+import xyz.bluspring.kilt.helpers.EventListeners;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 /**
@@ -24,11 +25,12 @@ import xyz.bluspring.kilt.util.KiltHelper;
  * }</pre>
  *
  * <p>A handler that asks {@link KiltHelper#hasMethodOverride} whether a mod has its own version of NeoForge's method needs
- * nothing more: the answer is yes there as well.</p>
+ * nothing more: the answer is yes there as well. So it is for one that asks {@link EventListeners} whether a mod listens.</p>
  */
 public final class OpenHandler {
     private static final String OWNER = OpenHandler.class.getName().replace('.', '/');
     private static final String HELPER = "xyz/bluspring/kilt/util/KiltHelper";
+    private static final String LISTENERS = EventListeners.class.getName().replace('.', '/');
 
     private OpenHandler() {
     }
@@ -44,7 +46,8 @@ public final class OpenHandler {
     /** Whether the code asks here if it should go NeoForge's way. */
     static boolean isQuestion(AbstractInsnNode insn) {
         if (insn instanceof MethodInsnNode call)
-            return call.owner.equals(OWNER) && call.name.equals("isOpen") || call.owner.equals(HELPER) && call.name.startsWith("hasMethodOverride");
+            return call.owner.equals(OWNER) && call.name.equals("isOpen") || call.owner.equals(LISTENERS) && call.name.equals("any")
+                || call.owner.equals(HELPER) && call.name.startsWith("hasMethodOverride");
 
         // Most of the calls to hasMethodOverride, once the build has bound them.
         return insn instanceof InvokeDynamicInsnNode call && call.bsm.getOwner().equals(HELPER) && call.bsm.getName().startsWith("bindMethodOverride");

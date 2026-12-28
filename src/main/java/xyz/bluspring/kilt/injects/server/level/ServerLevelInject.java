@@ -34,6 +34,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -44,6 +45,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.EventListeners;
 import xyz.bluspring.kilt.injections.server.level.ServerLevelInjection;
 
 import net.minecraft.core.BlockPos;
@@ -154,10 +156,13 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
 
     @WrapOperation(method = "tickNonPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V"))
     private void kilt$callEntityTickEvents(Entity instance, Operation<Void> original) {
-        if (!EventHooks.fireEntityTickPre(instance).isCanceled()) {
-            original.call(instance);
+        if (EventListeners.any(EntityTickEvent.Pre.class) && EventHooks.fireEntityTickPre(instance).isCanceled())
+            return;
+
+        original.call(instance);
+
+        if (EventListeners.any(EntityTickEvent.Post.class))
             EventHooks.fireEntityTickPost(instance);
-        }
     }
 
     @Inject(method = "save", at = @At("TAIL"))
