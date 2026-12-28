@@ -443,6 +443,12 @@ public abstract class PlayerInject extends LivingEntity implements IPlayerExtens
         return original.call(instance, item);
     }
 
+    // The item has just said that it flies. The game would ask it for durability on top of that.
+    @WrapOperation(method = "tryToStartFallFlying", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ElytraItem;isFlyEnabled(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$flyWithoutDurability(ItemStack stack, Operation<Boolean> original) {
+        return KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "canElytraFly", ItemStack.class, LivingEntity.class) || original.call(stack);
+    }
+
     @WrapOperation(method = "playStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playMuffledStepSound(Lnet/minecraft/world/level/block/state/BlockState;)V"))
     private void kilt$playMuffledStepSoundAtPos(Player instance, BlockState state, Operation<Void> original, @Local(argsOnly = true) BlockPos pos) {
         if (kilt$hasOwnStepSound(state)) {
