@@ -1,4 +1,5 @@
 // TRACKED HASH: 47476edb59fcfcf846692ab9ec3986cad3c5d6c4
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import java.util.Map;
@@ -6,10 +7,10 @@ import java.util.Map;
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,7 +32,7 @@ public class SpawnEggItemInject implements SpawnEggItemInjection {
     @Expression("BY_ID.put(?, ?)")
     @WrapOperation(method = "<init>", at = @At("MIXINEXTRAS:EXPRESSION"))
     private <K, V> Object kilt$ensureTypeNotNull(Map<K, V> instance, K k, V v, Operation<Object> original) {
-        if (v == null)
+        if (k == null)
             return null;
 
         return original.call(instance, k, v);
@@ -44,20 +45,12 @@ public class SpawnEggItemInject implements SpawnEggItemInjection {
             cir.setReturnValue(ret);
     }
 
-    @WrapOperation(method = "getType", at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/SpawnEggItem;defaultType:Lnet/minecraft/world/entity/EntityType;", opcode = 0))
+    @WrapOperation(method = "getType", at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/SpawnEggItem;defaultType:Lnet/minecraft/world/entity/EntityType;", opcode = Opcodes.GETFIELD))
     private EntityType<?> kilt$useForgeDefaultType(SpawnEggItem instance, Operation<EntityType<?>> original) {
         if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), SpawnEggItem.class, "getDefaultType"))
             return this.getDefaultType();
 
         return original.call(instance);
-    }
-
-    @ModifyReturnValue(method = "getType", at = @At("RETURN"))
-    private EntityType<?> kilt$returnForgeDefaultType(EntityType<?> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), SpawnEggItem.class, "getDefaultType"))
-            return this.getDefaultType();
-
-        return original;
     }
 
     @ModifyReceiver(method = "requiredFeatures", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityType;requiredFeatures()Lnet/minecraft/world/flag/FeatureFlagSet;"))
