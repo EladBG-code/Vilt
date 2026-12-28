@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.item;
 
 import java.util.UUID;
@@ -172,6 +173,12 @@ public abstract class ItemEntityInject extends Entity implements ItemEntityInjec
     @Expression("this.pickupDelay == 0")
     @ModifyExpressionValue(method = "playerTouch", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkHookOrAdd(boolean original, @Share("result") LocalRef<TriState> resultRef) {
+        return (resultRef.get() != null && resultRef.get().isTrue()) || original;
+    }
+
+    // Whoever the item is meant for, too.
+    @ModifyExpressionValue(method = "playerTouch", at = @At(value = "INVOKE", target = "Ljava/util/UUID;equals(Ljava/lang/Object;)Z"))
+    private boolean kilt$checkHookOrTarget(boolean original, @Share("result") LocalRef<TriState> resultRef) {
         return (resultRef.get() != null && resultRef.get().isTrue()) || original;
     }
 
