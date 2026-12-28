@@ -26,10 +26,15 @@ object LambdaBodies {
      */
     @JvmStatic
     fun find(instruction: AbstractInsnNode, owner: String): Handle? {
+        return find(instruction)?.takeIf { it.owner == owner }
+    }
+
+    /** The same, whatever class the body is in. */
+    @JvmStatic
+    fun find(instruction: AbstractInsnNode): Handle? {
         if (instruction !is InvokeDynamicInsnNode || instruction.bsm != METAFACTORY)
             return null
 
-        val body = instruction.bsmArgs[1] as Handle
-        return body.takeIf { it.owner == owner }
+        return instruction.bsmArgs[1] as Handle
     }
 }
