@@ -16,11 +16,14 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.MutableDataComponentHolder;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IItemStackExtension;
+import net.neoforged.neoforge.common.util.AttributeTooltipContext;
+import net.neoforged.neoforge.common.util.AttributeUtil;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import org.jetbrains.annotations.Nullable;
@@ -33,6 +36,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.GameMethod;
 import xyz.bluspring.kilt.injections.world.item.ItemStackInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -254,6 +258,22 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     private List<Component> onItemTooltip(List<Component> original, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
         EventHooks.onItemTooltip((ItemStack) (Object) this, player, original, tooltipFlag, tooltipContext);
         return original;
+    }
+
+    @Shadow
+    protected abstract void addAttributeTooltips(Consumer<Component> tooltipAdder, @Nullable Player player);
+
+    // Neo: mods can leave out or add lines, and the attributes of mods say themselves how they are written.
+    @WrapOperation(method = "getTooltipLines", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;addAttributeTooltips(Ljava/util/function/Consumer;Lnet/minecraft/world/entity/player/Player;)V"))
+    private void kilt$askModsForAttributeTooltips(ItemStack stack, Consumer<Component> tooltipAdder, @Nullable Player player, Operation<Void> original, @Local(argsOnly = true) Item.TooltipContext context, @Local(argsOnly = true) TooltipFlag flag) {
+        AttributeTooltipContext attributeContext = AttributeTooltipContext.of(player, context, flag);
+
+        if (GameMethod.isChangedByFabricMod(this::addAttributeTooltips)) {
+            original.call(stack, tooltipAdder, player);
+            NeoForge.EVENT_BUS.post(new AddAttributeTooltipsEvent(stack, tooltipAdder, attributeContext));
+        } else {
+            AttributeUtil.addAttributeTooltips(stack, tooltipAdder, attributeContext);
+        }
     }
 
     // Kilt: okay seriously what's the point of this?
