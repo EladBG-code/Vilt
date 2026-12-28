@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Browsers keep a file for ten minutes. After a change to site.css, site.js or scene.js, raise every "?v=" in docs by one (docs/README.md says how). -->
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
@@ -97,8 +97,8 @@
     <div class="step" data-s="4">
       <div class="card glass">
         <h3><b>4</b> Run</h3>
-        <p>NeoForge’s API is packed inside Vilt. NeoForge also changes 747 of Minecraft’s classes, and a mixin stands in for each one. The mod starts on top of that, next to the Fabric mods.</p>
-        <canvas id="cells" role="img" aria-label="747 small squares, one for each class of Minecraft that NeoForge changes"></canvas>
+        <p>NeoForge’s API is packed inside Vilt. NeoForge also changes 749 of Minecraft’s classes, and a mixin stands in for each one. The mod starts on top of that, next to the Fabric mods.</p>
+        <canvas id="cells" role="img" aria-label="749 small squares, one for each class of Minecraft that NeoForge changes"></canvas>
         <p class="note">One square for each class.</p>
       </div>
     </div>
@@ -115,8 +115,9 @@
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-api">Fabric API</a><span>0.116.14+1.21.1 or newer</span></div></li>
           <li><i class="slot"></i><div><a href="https://modrinth.com/mod/fabric-language-kotlin">Fabric Language Kotlin</a><span>1.13.12+kotlin.2.4.0 or newer</span></div></li>
           <li><i class="slot clear"></i><div><strong>Your NeoForge mods</strong><span>Their files for NeoForge 1.21.1</span></div></li>
-          <li><i class="slot"></i><div><a href="https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/1.0.6/">Flywheel for Fabric</a><span>1.0.6, only if you play with Create</span></div></li>
+          <li><i class="slot"></i><div><a href="https://maven.createmod.net/dev/engine-room/flywheel/flywheel-fabric-1.21.1/">Flywheel for Fabric</a><span>1.0.6 or newer, only if you play with Create</span></div></li>
         </ul>
+        <p>Sodium and Iris go in with their Fabric file alone. Some mods, such as EMI, Jade and GeckoLib, <a href="wiki/#both">need both of their files</a>.</p>
       </div>
       <div class="card glass">
         <h3>Take these out first</h3>
@@ -141,7 +142,7 @@
           <button class="btn solid">Look it up</button>
         </form>
         <ul class="tags">
-          <li><a href="mods/?q=Create">Create</a></li><li><a href="mods/?q=Applied+Energistics+2">Applied Energistics 2</a></li><li><a href="mods/?q=Quark">Quark</a></li><li><a href="mods/?q=Sodium">Sodium</a></li><li><a href="mods/?q=Iris">Iris</a></li><li class="every"><a href="mods/">Every mod that was tried</a></li>
+          <li><a href="mods/?q=Create">Create</a></li><li><a href="mods/?q=Mekanism">Mekanism</a></li><li><a href="mods/?q=Cobblemon">Cobblemon</a></li><li><a href="mods/?q=Just+Enough+Items">Just Enough Items</a></li><li><a href="mods/?q=Sodium">Sodium</a></li><li class="every"><a href="mods/">Every mod that was tried</a></li>
         </ul>
       </div>
       <div class="card glass wide guide">
@@ -152,7 +153,7 @@
           <li><a href="wiki/#server"><b>Run a server</b><span>The same jar works on a dedicated server</span></a></li>
           <li><a href="wiki/#stops"><b>The game does not start</b><span>What the message means and what to do</span></a></li>
           <li><a href="wiki/#overrides"><b>Switch a mod off or loosen it</b><span>The file kilt_overrides.json</span></a></li>
-          <li><a href="wiki/#arguments"><b>Java arguments</b><span>Switches for when the game starts</span></a></li>
+          <li><a href="wiki/#part"><b>A part of a mod does not work</b><span>The game runs, but something in it does nothing</span></a></li>
         </ul>
       </div>
     </div>
@@ -162,12 +163,14 @@
     <div class="card glass">
       <h2 id="status-title">Where it stands</h2>
       <p class="big">Vilt started from Kilt’s code on <time datetime="2026-12-25">25/12/2026</time>, and goes its own way from there.</p>
+      <p>This is how it stands on <time datetime="2026-12-28">28/12/2026</time>:</p>
       <ul class="done">
-        <li>It has its own name and icon inside the game.</li>
-        <li>A dedicated server no longer crashes when it starts.</li>
-        <li>Parts of the support for Sodium, Iris, Jade and Quark are rewritten.</li>
+        <li><span>More than 600 NeoForge mods were started with it, and a world opens with each of them. <a href="mods/">The list says how it went.</a></span></li>
+        <li><span>60 of the 73 open reports about faults in Kilt are fixed here.</span></li>
+        <li><span>Mods load faster. With six of them the first start takes 46 seconds and not 95.</span></li>
+        <li><span>A change of a mod that does not fit no longer stops the game. Vilt leaves it out, and the log says which one.</span></li>
       </ul>
-      <p>The rest is still Kilt’s code. Vilt is experimental, so copy your world before opening it with Vilt. When something breaks, <a href="https://github.com/EladBG-code/Vilt/issues">report it to Vilt</a> and not to Kilt’s developers.</p>
+      <p>Most of the code is still Kilt’s. Vilt is experimental, so copy your world before opening it with Vilt. When something breaks, <a href="https://github.com/EladBG-code/Vilt/issues">report it to Vilt</a> and not to Kilt’s developers.</p>
       <div class="row">
         <a class="btn solid" href="https://github.com/EladBG-code/Vilt">Vilt on GitHub</a>
         <a class="btn" href="https://github.com/KiltMC/Kilt">Kilt on GitHub</a>
@@ -183,6 +186,6 @@
     <p>Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft.</p>
   </div>
 </footer>
-<script type="module" src="js/site.js?v=4"></script>
+<script type="module" src="js/site.js?v=5"></script>
 </body>
 </html>

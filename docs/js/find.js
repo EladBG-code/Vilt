@@ -23,30 +23,40 @@ function slips(typed, word, most) {
   return Math.min(...last);
 }
 
-const CLOSE = 50;   // from here on it is a match, below it only a guess at a slip of the finger
-function score(q, name) {
-  const n = plain(name), typed = joined(q), whole = joined(n), words = n.split(' ');
+const known = new Map();                            // every name as it is compared, made once
+function form(name) {
+  if (!known.has(name)) { const text = plain(name); known.set(name, { whole: joined(text), words: text.split(' ') }); }
+  return known.get(name);
+}
+
+// How well a name fits what was typed: the name itself, its beginning, words of it, its first letters, a piece of it
+function fits(q, name) {
+  const { whole, words } = form(name), typed = joined(q);
   if (whole === typed) return 100;
-  if (whole.startsWith(typed)) return 90 - Math.min(9, (whole.length - typed.length) / 4);
+  if (whole.startsWith(typed)) return words.some((_, i) => { const w = words.slice(0, i + 1).join(''); return w === typed || w === typed + 's'; }) ? 90 : 85;
   if (q.split(' ').every(w => words.some(v => v.startsWith(w)))) return 78;
   if (typed.length > 1 && words.map(w => /^\d/.test(w) ? w : w[0]).join('').startsWith(typed)) return 70;
-  if (typed.length > 2 && whole.includes(typed)) return 60;
-  const most = typed.length < 4 ? 0 : typed.length < 8 ? 1 : 2;
-  if (!most) return 0;
-  const off = Math.min(...words.map((_, i) => slips(typed, words.slice(i).join(''), most)));
+  return typed.length > 2 && whole.includes(typed) ? 60 : 0;
+}
+// Or was it a slip of the finger?
+function nearly(q, name) {
+  const { words } = form(name), typed = joined(q), most = typed.length < 4 ? 0 : typed.length < 8 ? 1 : 2;
+  const off = most ? Math.min(...words.map((_, i) => slips(typed, words.slice(i).join(''), most))) : 1;
   return off <= most ? 40 - off * 8 : 0;
 }
 
-// Sorts "list" by how well it fits. names(item) are what it is called, more(item) is what else may be said of it.
-export function find(query, list, names, more = () => []) {
+// Or does the name stand in the middle of a question: "does create work with sodium"
+function named(q, name) {
+  const { whole, words } = form(name); return whole.length > 2 && ` ${q} `.includes(` ${words.join(' ')} `) ? whole.length : 0;
+}
+
+// What fits in "list", the best first. Where two fit as well, the list's own order stays. names(item) is what it is called
+export function find(query, list, names) {
   const q = plain(query), short = core(q);
   if (!q) return list.slice();
-  const hits = list.map(item => {
-    const text = plain(more(item).join(' ')), told = short.length > 2 && short.split(' ').every(w => text.includes(w));
-    return { item, score: Math.max(told ? CLOSE : 0, ...names(item).map(n => Math.max(score(q, n), score(short, n)))) };
-  }).filter(h => h.score);
-  const sure = hits.some(h => h.score > CLOSE);
-  return hits.filter(h => !sure || h.score >= CLOSE).sort((a, b) => b.score - a.score || names(a.item)[0].localeCompare(names(b.item)[0])).map(h => h.item);
+  const by = how => list.map(item => ({ item, score: Math.max(...names(item).map(n => Math.max(how(q, n), short === q ? 0 : how(short, n)))) })).filter(h => h.score);
+  let hits = []; for (const how of [fits, named, nearly]) if (!hits.length) hits = by(how);
+  return hits.sort((a, b) => b.score - a.score).map(h => h.item);
 }
 
 // Cuts "text" into [part, was it typed?]

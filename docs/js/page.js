@@ -1,5 +1,5 @@
 // What every page shares: the cube behind it, the motion button, the light on the glass, the copy buttons.
-import { startScene } from './scene.js?v=4';
+import { startScene } from './scene.js?v=5';
 
 export const root = document.documentElement, $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 root.classList.add('js');

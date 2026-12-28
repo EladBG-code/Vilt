@@ -23,40 +23,34 @@ To see it on your computer, run `python3 -m http.server` in this folder and open
 
 ## Add a mod to the list
 
-Add an entry to `mods/mods.json`. The order does not matter.
+Add a line to `mods/mods.json`. The mods that most people look for stand first: where two fit what was typed equally well, the list's own order decides.
 
 ```json
-{
-  "name": "Create",
-  "runs": "yes",
-  "file": "NeoForge",
-  "version": "6.0.10",
-  "on": ["server", "game"],
-  "beside": ["Sodium"],
-  "needs": [{"name": "Flywheel for Fabric", "version": "1.0.6", "link": "https://…"}],
-  "text": "Glass, casings and a motor were placed, and they look right.",
-  "date": "2026-12-25",
-  "link": "https://modrinth.com/mod/create"
-}
+{"name": "Create", "id": "create", "runs": "yes", "file": "NeoForge", "version": "6.0.10", "on": ["server", "game"], "needs": ["Flywheel for Fabric"], "text": "Casings, copycats and a motor were used.", "tour": {"blocks": 570, "screens": 24, "items": 700}, "date": "2026-12-28", "link": "https://modrinth.com/mod/create"}
 ```
 
 | Field | What goes in |
 | --- | --- |
 | `name` | The mod's name |
 | `also` | Other names people type, such as `["AE2"]` |
-| `runs` | `yes`: it was started with Vilt and used, and nothing wrong was seen. `partly`: it starts, and `fails` says what goes wrong. `no`: Vilt does not start beside it |
+| `id` | The mod's own id, as it stands in logs and in `kilt_overrides.json` |
+| `runs` | `yes`: what it adds was tried in a world, and nothing wrong was seen. `starts`: a world opens with it, and nobody tried yet what it does there. `partly`: it runs, and `fails` says what goes wrong. `no`: Vilt does not start beside it |
+| `lib` | `true` for a library, which only other mods need. It is `yes` when a mod that needs it is |
 | `file` | The file to take: `NeoForge`, `Fabric` or `both` |
 | `version` | The version that was tried |
 | `versions` | Only with `no`, when it is about some versions: `before 0.4.0` |
 | `on` | Where it ran: `server`, `game` |
 | `beside` | Large mods that ran together with it |
-| `needs` | Other mods it needs in the folder. `version` and `link` can be left out |
+| `needs` | Other mods it needs in the folder: the name of another line here, or `{"name": "…", "version": "…", "link": "https://…"}` |
 | `fails` | What goes wrong, one sentence each |
 | `text` | What was done with it |
-| `date` | The day it was tried, as `2026-12-25`. The page shows 25/12/2026 |
+| `tour` | How much of what it adds was gone through one by one: `blocks` placed, `screens` opened, `items` drawn, `creatures` summoned, `structures` built, `biomes` visited |
+| `settings` | `true` if its settings screen opened |
+| `same` | `true` if what it adds on a server was compared with a real NeoForge server, and nothing differed |
+| `date` | The day it was tried, as `2026-12-28`. The page shows 28/12/2026 |
 | `link`, `icon` | Its page, and a picture of it. `node docs/check.mjs --fill` finds the icon of a mod that links to Modrinth |
 
-`yes` and `partly` are for mods that really ran in the game or on a server. That a mod loads, or that its files look right, is not enough. When Vilt's code on `main` changes, set `vilt` at the top to the commit the list was tried with.
+`yes` and `partly` are for mods that were really used, in the game or on a server. That a mod loads is `starts`, and that its files look right is nothing yet. When Vilt's code on `main` changes, set `vilt` at the top to the commit the list was tried with.
 
 The icons stay on Modrinth, and none of them is copied into the repository.
 

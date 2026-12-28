@@ -1,5 +1,5 @@
 name: How a mod went
-description: You tried a NeoForge mod with Vilt, and it works, works partly, or does not start
+description: You tried a NeoForge mod with Vilt, and it works, starts, works partly, or stops the game
 title: "Mod: "
 body:
   - type: markdown
@@ -18,6 +18,7 @@ body:
       label: How did it go?
       options:
         - It works
+        - The game starts with it, and I have not used it much
         - It works partly
         - The game does not start with it
     validations:
@@ -57,4 +58,5 @@ body:
       label: Log
       description: >-
         Only if something goes wrong. Drag logs/latest.log from the game folder into this box, and the newest file from
-        crash-reports if the game crashed. Look through them first: they can hold the name of your user on the computer.
+        crash-reports if the game crashed. If only a part of the mod does not work, the lines with "is left out" say why.
+        Look through them first: they can hold the name of your user on the computer.

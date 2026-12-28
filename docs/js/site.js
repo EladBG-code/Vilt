@@ -1,5 +1,5 @@
-import { TOP } from './scene.js?v=4';
-import { $, all, root, scene, moving, start, tall } from './page.js?v=4';
+import { TOP } from './scene.js?v=5';
+import { $, all, root, scene, moving, start, tall } from './page.js?v=5';
 
 start();
 
@@ -46,8 +46,8 @@ function rename() {
   requestAnimationFrame(tick);
 }
 
-// --- Step 4: one square for each of the 747 classes ---
-const cells = $('#cells'), COLS = 45, ROWS = 17, COUNT = 747, shades = ['#8034F0', '#9146FF', '#A970FF'], weave = TOP.split(' ');
+// --- Step 4: one square for each of the 749 classes ---
+const cells = $('#cells'), COLS = 45, ROWS = 17, COUNT = 749, shades = ['#8034F0', '#9146FF', '#A970FF'], weave = TOP.split(' ');
 function paintCells(share) {
   const w = cells.clientWidth, h = w * ROWS / COLS, dpr = Math.min(devicePixelRatio || 1, 2), c = cells.getContext('2d');
   cells.width = w * dpr; cells.height = h * dpr; c.scale(dpr, dpr);
