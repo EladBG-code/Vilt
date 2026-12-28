@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.server.packs.repository.Pack;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.spongepowered.asm.mixin.Final;
@@ -68,6 +69,11 @@ public abstract class OptionsInject implements OptionsInjection {
     @Forwarder
     private void kilt$forwardLoad() {
         this.load(this.kilt$loadOptionsLimited);
+    }
+
+    @ModifyExpressionValue(method = "updateResourcePacks", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/repository/Pack;isFixedPosition()Z"))
+    private boolean kilt$leaveOutHiddenPacks(boolean original, @Local Pack pack) {
+        return original || pack.isHidden();
     }
 
     @Inject(method = "processOptions", at = @At("HEAD"))
