@@ -2,9 +2,10 @@
 // Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.block;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -32,6 +33,8 @@ import net.minecraft.world.level.material.FluidState;
 
 @Mixin(LiquidBlockRenderer.class)
 public abstract class LiquidBlockRendererInject {
+    @Unique private static final String kilt$SHOULD_RENDER_FACE = "Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;shouldRenderFace(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/material/FluidState;)Z";
+
     @Shadow
     private static boolean isFaceOccludedBySelf(BlockGetter level, BlockPos pos, BlockState state, Direction face) {
         throw new UnsupportedOperationException("Implemented via mixin");
@@ -48,29 +51,65 @@ public abstract class LiquidBlockRendererInject {
     }
 
     // The block beside a fluid may hide the fluid's face, or ask for its overlay. Where it answers as every block of Minecraft does,
-    // Minecraft's and Fabric's own way stays, for the mods that change that.
-    @WrapOperation(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;isNeighborSameFluid(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/material/FluidState;)Z"))
-    private boolean kilt$askBlockAbove(FluidState selfFluid, FluidState aboveFluid, Operation<Boolean> original, @Local(ordinal = 2) BlockState above) {
+    // Minecraft's and Fabric's own way stays, for the mods that change that. An ocean has six of these questions in every block of
+    // it, so they only look at Minecraft's answer, and nothing is made for them.
+    @ModifyExpressionValue(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;isNeighborSameFluid(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/material/FluidState;)Z"))
+    private boolean kilt$askBlockAbove(boolean isSame, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 2) BlockState above) {
         var hides = isNeighborStateHidingOverlay(selfFluid, above, Direction.DOWN);
-        return hides != aboveFluid.getType().isSame(selfFluid.getType()) ? hides : original.call(selfFluid, aboveFluid);
+        return hides != kilt$isSameFluid(selfFluid, above) ? hides : isSame;
     }
 
-    @WrapOperation(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;shouldRenderFace(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/material/FluidState;)Z"))
-    private boolean kilt$askBlockBeside(BlockAndTintGetter level, BlockPos pos, FluidState selfFluid, BlockState selfState, Direction direction, FluidState neighborFluid, Operation<Boolean> original,
-                                        @Local(ordinal = 1) BlockState below, @Local(ordinal = 2) BlockState above, @Local(ordinal = 3) BlockState north, @Local(ordinal = 4) BlockState south, @Local(ordinal = 5) BlockState west, @Local(ordinal = 6) BlockState east) {
-        var neighbor = switch (direction) {
-            case DOWN -> below;
-            case UP -> above;
-            case NORTH -> north;
-            case SOUTH -> south;
-            case WEST -> west;
-            case EAST -> east;
-        };
+    @Definition(id = "shouldRenderFace", method = kilt$SHOULD_RENDER_FACE)
+    @Definition(id = "DOWN", field = "Lnet/minecraft/core/Direction;DOWN:Lnet/minecraft/core/Direction;")
+    @Expression("shouldRenderFace(?, ?, ?, ?, DOWN, ?)")
+    @ModifyExpressionValue(method = "tesselate", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$askBlockBelow(boolean renders, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 1) BlockState below) {
+        return kilt$askBlockBeside(renders, level, pos, selfState, selfFluid, Direction.DOWN, below);
+    }
 
-        if (isNeighborStateHidingOverlay(selfFluid, neighbor, direction.getOpposite()) != neighborFluid.getType().isSame(selfFluid.getType()))
+    @Definition(id = "shouldRenderFace", method = kilt$SHOULD_RENDER_FACE)
+    @Definition(id = "NORTH", field = "Lnet/minecraft/core/Direction;NORTH:Lnet/minecraft/core/Direction;")
+    @Expression("shouldRenderFace(?, ?, ?, ?, NORTH, ?)")
+    @ModifyExpressionValue(method = "tesselate", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$askBlockToNorth(boolean renders, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 3) BlockState north) {
+        return kilt$askBlockBeside(renders, level, pos, selfState, selfFluid, Direction.NORTH, north);
+    }
+
+    @Definition(id = "shouldRenderFace", method = kilt$SHOULD_RENDER_FACE)
+    @Definition(id = "SOUTH", field = "Lnet/minecraft/core/Direction;SOUTH:Lnet/minecraft/core/Direction;")
+    @Expression("shouldRenderFace(?, ?, ?, ?, SOUTH, ?)")
+    @ModifyExpressionValue(method = "tesselate", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$askBlockToSouth(boolean renders, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 4) BlockState south) {
+        return kilt$askBlockBeside(renders, level, pos, selfState, selfFluid, Direction.SOUTH, south);
+    }
+
+    @Definition(id = "shouldRenderFace", method = kilt$SHOULD_RENDER_FACE)
+    @Definition(id = "WEST", field = "Lnet/minecraft/core/Direction;WEST:Lnet/minecraft/core/Direction;")
+    @Expression("shouldRenderFace(?, ?, ?, ?, WEST, ?)")
+    @ModifyExpressionValue(method = "tesselate", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$askBlockToWest(boolean renders, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 5) BlockState west) {
+        return kilt$askBlockBeside(renders, level, pos, selfState, selfFluid, Direction.WEST, west);
+    }
+
+    @Definition(id = "shouldRenderFace", method = kilt$SHOULD_RENDER_FACE)
+    @Definition(id = "EAST", field = "Lnet/minecraft/core/Direction;EAST:Lnet/minecraft/core/Direction;")
+    @Expression("shouldRenderFace(?, ?, ?, ?, EAST, ?)")
+    @ModifyExpressionValue(method = "tesselate", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$askBlockToEast(boolean renders, BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState selfState, FluidState selfFluid, @Local(ordinal = 6) BlockState east) {
+        return kilt$askBlockBeside(renders, level, pos, selfState, selfFluid, Direction.EAST, east);
+    }
+
+    @Unique
+    private static boolean kilt$askBlockBeside(boolean renders, BlockAndTintGetter level, BlockPos pos, BlockState selfState, FluidState selfFluid, Direction direction, BlockState neighbor) {
+        if (isNeighborStateHidingOverlay(selfFluid, neighbor, direction.getOpposite()) != kilt$isSameFluid(selfFluid, neighbor))
             return shouldRenderFace(level, pos, selfFluid, selfState, direction, neighbor);
 
-        return original.call(level, pos, selfFluid, selfState, direction, neighborFluid);
+        return renders;
+    }
+
+    @Unique
+    private static boolean kilt$isSameFluid(FluidState selfFluid, BlockState neighbor) {
+        return neighbor.getFluidState().getType().isSame(selfFluid.getType());
     }
 
     @ModifyReceiver(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getU(F)F", ordinal = 0), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;")))
