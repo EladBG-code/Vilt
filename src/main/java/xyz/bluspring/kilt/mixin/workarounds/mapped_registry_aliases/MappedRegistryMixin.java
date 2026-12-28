@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.mixin.workarounds.mapped_registry_aliases;
 
 import net.fabricmc.fabric.api.event.registry.FabricRegistry;
@@ -36,7 +37,8 @@ public abstract class MappedRegistryMixin implements FabricRegistry {
 
     @Intrinsic(displace = true)
     public void kilt$i$addAlias(ResourceLocation old, ResourceLocation newId) {
-        if (KiltLoader.Companion.getInstance().hasMod(old.getNamespace())) {
+        // The old name can have the id that the mod had before.
+        if (KiltLoader.Companion.getInstance().hasMod(old.getNamespace()) || KiltLoader.Companion.getInstance().hasMod(newId.getNamespace())) {
             try {
                 //noinspection JavaLangInvokeHandleSignature
                 kilt$super$addAlias.invoke(this, old, newId);
