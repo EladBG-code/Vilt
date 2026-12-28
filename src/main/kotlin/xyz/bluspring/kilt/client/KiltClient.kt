@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.client
 
 import com.google.common.collect.ImmutableMap
@@ -79,16 +80,8 @@ class KiltClient : ClientModInitializer {
                 !ClientHooks.onScreenKeyPressedPre(screen, key, scanCode, modifiers)
             }
 
-            ScreenKeyboardEvents.afterKeyPress(screen).register { _, key, scanCode, modifiers ->
-                ClientHooks.onScreenKeyPressedPost(screen, key, scanCode, modifiers)
-            }
-
             ScreenKeyboardEvents.allowKeyRelease(screen).register { _, key, scanCode, modifiers ->
                 !ClientHooks.onScreenKeyReleasedPre(screen, key, scanCode, modifiers)
-            }
-
-            ScreenKeyboardEvents.afterKeyRelease(screen).register { _, key, scanCode, modifiers ->
-                ClientHooks.onScreenKeyReleasedPost(screen, key, scanCode, modifiers)
             }
         }
 
