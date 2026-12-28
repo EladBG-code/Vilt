@@ -52,7 +52,7 @@ public abstract class HarvestFarmlandInject {
     private boolean kilt$checkIsPlantable(boolean original, @Local ItemStack stack, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) Villager villager) {
         if (!original) {
             if (stack.getItem() instanceof SpecialPlantable plantable) {
-                if (plantable.villagerCanPlantItem(villager)) {
+                if (plantable.villagerCanPlantItem(villager) && plantable.canPlacePlantAtPosition(stack, level, aboveFarmlandPos, Direction.DOWN)) {
                     plantable.spawnPlantAtPosition(stack, level, aboveFarmlandPos, Direction.DOWN);
                     return true;
                 }

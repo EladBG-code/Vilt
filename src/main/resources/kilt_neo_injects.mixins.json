@@ -274,6 +274,7 @@
         "world.entity.animal.MushroomCowInject",
         "world.entity.animal.OcelotInject",
         "world.entity.animal.ParrotInject",
+        "world.entity.animal.ParrotInject$NotParrotPredicateInject",
         "world.entity.animal.PigInject",
         "world.entity.animal.RabbitInject",
         "world.entity.animal.RabbitInject$RaidGardenGoalInject",

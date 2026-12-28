@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.npc;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -5,7 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Cancellable;
 import net.minecraft.world.entity.npc.VillagerTrades;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,14 +25,15 @@ public abstract class VillagerTradesInject {
             return false;
         }
 
-        @WrapOperation(method = "getOffer", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/ItemStack;"))
-        private ItemStack kilt$checkIfTradeEmpty(ItemLike item, Operation<ItemStack> original, @Cancellable CallbackInfoReturnable<MerchantOffer> cir) {
+        // A type of a mod may have no trade here.
+        @WrapOperation(method = "getOffer", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/ItemLike;I)Lnet/minecraft/world/item/trading/ItemCost;"))
+        private ItemCost kilt$checkIfTradeEmpty(ItemLike item, int count, Operation<ItemCost> original, @Cancellable CallbackInfoReturnable<MerchantOffer> cir) {
             if (item == null) {
                 cir.setReturnValue(null);
-                return ItemStack.EMPTY;
+                return null;
             }
 
-            return original.call(item);
+            return original.call(item, count);
         }
     }
 }
