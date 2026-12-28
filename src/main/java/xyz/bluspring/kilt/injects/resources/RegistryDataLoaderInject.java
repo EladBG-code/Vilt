@@ -7,6 +7,8 @@ import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
@@ -27,11 +29,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.Kilt;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.injections.resources.RegistryDataLoaderInjection;
 import xyz.bluspring.kilt.workarounds.resource.LoaderConditions;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @Mixin(RegistryDataLoader.class)
@@ -42,6 +46,12 @@ public abstract class RegistryDataLoaderInject implements RegistryDataLoaderInje
     @Inject(method= "<clinit>", at = @At("TAIL"))
     private static void kilt$grabNetworkableRegistries(CallbackInfo ci) {
         SYNCHRONIZED_REGISTRIES = DataPackRegistriesHooks.grabNetworkableRegistries(SYNCHRONIZED_REGISTRIES);
+    }
+
+    // NeoForge has this one in a local variable, and mods ask for it along with the others.
+    @Inject(method = "loadElementFromResource", at = @At("HEAD"))
+    private static <E> void kilt$createConditionalDecoder(WritableRegistry<E> registry, Decoder<E> codec, RegistryOps<JsonElement> ops, ResourceKey<E> resourceKey, Resource resource, RegistrationInfo registrationInfo, CallbackInfo ci, @Share(value = "decoder", namespace = Kilt.MOD_ID) LocalRef<Decoder<Optional<E>>> decoder) {
+        decoder.set(ConditionalOps.createConditionalCodec(NeoForgeExtraCodecs.decodeOnly(codec)));
     }
 
     @ModifyExpressionValue(method = "loadElementFromResource", at = @At(value = "INVOKE", target = "Lcom/google/gson/JsonParser;parseReader(Ljava/io/Reader;)Lcom/google/gson/JsonElement;", remap = false))
