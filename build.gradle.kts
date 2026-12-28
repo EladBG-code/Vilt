@@ -269,7 +269,8 @@ dependencies {
     implementation(include("net.neoforged:mergetool:2.0.0") {
         exclude("org.ow2.asm")
     })
-    implementation(include("org.jline:jline-reader:3.12.+")!!)
+    implementation(include("org.jline:jline-reader:${property("jline_version")}")!!)
+    implementation(include("org.jline:jline-terminal:${property("jline_version")}")!!) // AE2 writes to its log
     implementation(include("net.minecrell:terminalconsoleappender:1.3.0")!!)
     implementation(include("org.openjdk.nashorn:nashorn-core:${property("nashorn_version")}")!!) // for CoreMods
 
@@ -281,6 +282,9 @@ dependencies {
     // I don't know where the fuck these libraries come from, but some NeoForge mods depend on them annoyingly, but I can't
     // find them in any of Neo's buildscripts at all.
     implementation(include("com.machinezoo.noexception:noexception:1.7.1")!!)
+
+    // NeoForge reads access transformers with it, and mods use what is there: Create: Extra Gauges keeps numbers in one of its classes.
+    implementation(include("org.antlr:antlr4-runtime:${property("antlr_version")}")!!)
 
     // Remapping SRG to Intermediary
     implementation(include("xyz.bluspring:srgutils:${property("srgutils_version")}")!!)
@@ -320,7 +324,6 @@ dependencies {
 
     // Need this for Iris
     modRuntimeOnly("io.github.douira:glsl-transformer:2.0.1")
-    modRuntimeOnly("org.antlr:antlr4-runtime:4.13.1")
     modRuntimeOnly("org.anarres:jcpp:1.4.14")
 
     // apparently I need this for Nullable to exist
