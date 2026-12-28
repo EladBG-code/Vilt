@@ -67,7 +67,7 @@ public abstract class BlockRenderDispatcherInject implements BlockRenderDispatch
     public void renderBreakingTexture(BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack poseStack, VertexConsumer consumer, ModelData data) {
         kilt$modelData.set(data);
         this.renderBreakingTexture(state, pos, level, poseStack, consumer);
-        kilt$modelData.remove();
+        kilt$modelData.set(ModelData.EMPTY);
     }
 
     @Forwarder
@@ -90,8 +90,9 @@ public abstract class BlockRenderDispatcherInject implements BlockRenderDispatch
         kilt$modelData.set(modelData);
         kilt$renderType.set(renderType);
         this.renderBatched(state, pos, level, poseStack, consumer, checkSides, random);
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        // The first values, and no remove(): that one is slow, and this runs for every block in a section.
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
     }
 
     @Forwarder
@@ -121,8 +122,8 @@ public abstract class BlockRenderDispatcherInject implements BlockRenderDispatch
         kilt$modelData.set(modelData);
         kilt$renderType.set(renderType);
         this.renderSingleBlock(state, poseStack, bufferSource, packedLight, packedOverlay);
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
     }
 
     @Forwarder
