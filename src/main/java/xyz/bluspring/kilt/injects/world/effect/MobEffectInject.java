@@ -1,5 +1,5 @@
 // TRACKED HASH: 77d21c29ec548ed8806ff46ca5b80c8a57b615ce
-// Changed for Vilt, 27 December 2026.
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.effect;
 
 import java.util.Map;
@@ -31,7 +31,7 @@ public abstract class MobEffectInject implements MobEffectInjection, IMobEffectE
     @Override
     public MobEffect addAttributeModifier(Holder<Attribute> attribute, ResourceLocation id, AttributeModifier.Operation operation, Int2DoubleFunction curve) {
         var template = new MobEffect.AttributeTemplate(id, curve.apply(0), operation);
-        ((MobEffectInjection.AttributeTemplateInjection) template).kilt$setAttributeCurve(curve);
+        ((MobEffectInjection.AttributeTemplateInjection) (Object) template).kilt$setAttributeCurve(curve);
         this.attributeModifiers.put(attribute, template);
         return (MobEffect) (Object) this;
     }
