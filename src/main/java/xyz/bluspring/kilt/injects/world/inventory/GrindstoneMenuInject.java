@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.inventory;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -5,7 +6,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -65,7 +65,7 @@ public abstract class GrindstoneMenuInject extends AbstractContainerMenu impleme
 
         @Inject(method = "onTake", at = @At("HEAD"), cancellable = true)
         private void kilt$checkGrindstoneEvent(Player player, ItemStack stack, CallbackInfo ci) {
-            if (CommonHooks.onGrindstoneTake(((GrindstoneMenuAccessor) field_16780).getRepairSlots(), ((GrindstoneMenuAccessor) field_16780).getAccess(), this::getExperienceAmount))
+            if (CommonHooks.onGrindstoneTake(((GrindstoneMenuAccessor) field_16780).getRepairSlots(), ((GrindstoneMenuAccessor) field_16780).getAccess(), player, this::getExperienceAmount))
                 ci.cancel();
         }
 
@@ -83,17 +83,14 @@ public abstract class GrindstoneMenuInject extends AbstractContainerMenu impleme
         return this.xp == Integer.MIN_VALUE;
     }
 
-    @WrapOperation(method = "mergeItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z"))
-    private boolean kilt$checkIsRepairable(ItemStack instance, Operation<Boolean> original, @Local(ordinal = 0) LocalIntRef i) {
-        if (!instance.isRepairable())
-            i.set(instance.getDamageValue());
-
+    @WrapOperation(method = "mergeItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z", ordinal = 0))
+    private boolean kilt$checkIsRepairable(ItemStack instance, Operation<Boolean> original) {
         return original.call(instance) && instance.isRepairable();
     }
 
     @Inject(method = "mergeItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;setDamageValue(I)V", shift = At.Shift.AFTER))
     private void kilt$setDamageValueIfIsNotRepairable(ItemStack inputItem, ItemStack additionalItem, CallbackInfoReturnable<ItemStack> cir, @Local(ordinal = 2) ItemStack stack) {
-        if (!inputItem.isRepairable()) // TODO: i might have the params wrong.
-            stack.setDamageValue(additionalItem.getDamageValue());
+        if (!additionalItem.isRepairable())
+            stack.setDamageValue(inputItem.getDamageValue());
     }
 }
