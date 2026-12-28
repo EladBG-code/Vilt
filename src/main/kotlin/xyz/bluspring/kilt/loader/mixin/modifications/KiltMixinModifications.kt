@@ -276,6 +276,16 @@ object KiltMixinModifications {
             )
         ),
 
+        // Fixes Cold Sweat's MixinRegistration
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/resources/RegistryDataLoader",
+            methods = listOf("loadElementFromResource", "loadElementFromResource(Lnet/minecraft/core/WritableRegistry;Lcom/mojang/serialization/Decoder;Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/server/packs/resources/Resource;Lnet/minecraft/core/RegistrationInfo;)V"),
+            paramToShareMapping = mapOf(
+                // The first one is the method's own parameter.
+                ParamPair("Lcom/mojang/serialization/Decoder;", 1) to Share("decoder", namespace = Kilt.MOD_ID)
+            )
+        ),
+
         // Fixes ae2wtlib's ServerPlayerMixin
         InjectedShareAccessModifier(
             "net/minecraft/server/level/ServerPlayer",
