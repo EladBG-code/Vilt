@@ -48,6 +48,8 @@
     "compat.fabric_api.Int2ObjectMapTrackerMixin",
     "compat.fabric_api.PackRepositoryMixin",
     "compat.fabric_api.network.ServerConfigurationNetworkAddonMixin",
+    "compat.fabric_api.registry.ArgumentTypeRegistryMixin",
+    "compat.fabric_api.registry.FabricRegistryBuilderMixin",
     "compat.fabric_api.resource.ModResourcePackUtilMixin",
     "compat.fabric_api.resource.conditions.ResourceConditionMixin",
     "compat.fabric_api.resource.conditions.ResourceConditionsImplMixin",
