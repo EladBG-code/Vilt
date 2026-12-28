@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.inventory;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -17,6 +18,6 @@ public abstract class AbstractFurnaceMenuInject {
 
     @ModifyReturnValue(method = "isFuel", at = @At("RETURN"))
     private boolean kilt$checkIfIsFuel(boolean original, @Local(argsOnly = true) ItemStack stack) {
-        return original || stack.getBurnTime(this.recipeType) > 0;
+        return stack.getBurnTime(this.recipeType) > 0;
     }
 }

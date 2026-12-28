@@ -6,21 +6,13 @@ import net.minecraftforge.installer.SimpleInstaller
 import org.gradle.api.Project
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
-import org.objectweb.asm.Type
 import org.objectweb.asm.tree.ClassNode
-import org.slf4j.LoggerFactory
-import java.lang.reflect.Modifier
+import java.io.File
 import java.util.jar.JarFile
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.fetchAndIncrement
 
 object LocalVarMappingBuilder {
-    private val logger = LoggerFactory.getLogger(LocalVarMappingBuilder::class.java)
+    private val PARAMETER_NAME = Regex("p_(\\d+)_")
 
-    data class LocalInfo(val type: Type, val ordinal: Int, val isParam: Boolean)
-
-    @OptIn(ExperimentalAtomicApi::class)
     fun setupNeo(project: Project) {
         val profile = JsonParser.parseString(SimpleInstaller::class.java.getResource("/install_profile.json")!!.readText()).asJsonObject
         val neoVersion = profile.get("version").asString.split("-")[1]
@@ -44,95 +36,101 @@ object LocalVarMappingBuilder {
         if (!neoJar.exists())
             throw IllegalStateException("Where the fuck did Neo go?")
 
-        RecompiledLocalsBuilder.write(project, neoJar, installPath.resolve("libraries/net/neoforged/neoforge/$neoVersion/neoforge-$neoVersion-client.jar"))
+        val patchedJar = installPath.resolve("libraries/net/neoforged/neoforge/$neoVersion/neoforge-$neoVersion-client.jar")
+        RecompiledLocalsBuilder.write(project, neoJar, patchedJar)
+        RecompiledLambdasBuilder.write(project, neoJar, patchedJar)
+        write(project, neoJar, patchedJar)
+    }
 
-        // okay, time to grab the LVTs.
-        // map: class name -> ((method name, method desc) -> (local name, local var info))
-        val localVars = mutableMapOf<String, Map<Pair<String, String>, Map<String, LocalInfo>>>()
-        val neoJarFile = JarFile(neoJar)
+    /**
+     * Writes `local_variable_mappings.txt` for `MixinNamedLocalFixer`: where the locals that a mixin sees in NeoForge's Minecraft are in Mojang's,
+     * which is the one that runs here.
+     *
+     * NeoForge ships the classes that it patches as javac compiled them again from decompiled sources. Only there the locals have names, and they
+     * often have other slots than in Mojang's class. Everywhere else only the parameters have a name.
+     *
+     * @param mojangJar Minecraft with Mojang's names and Mojang's bytecode
+     * @param patchedJar the classes that NeoForge puts in place of those
+     */
+    private fun write(project: Project, mojangJar: File, patchedJar: File) {
+        val parameters = sortedMapOf<Int, Int>()
+        val lines = StringBuilder()
 
-        neoJarFile.stream().forEach { entry ->
-            if (!entry.name.endsWith(".class"))
-                return@forEach
+        JarFile(mojangJar).use { mojang ->
+            JarFile(patchedJar).use { patched ->
+                for (entry in mojang.entries().asSequence().filter { it.name.endsWith(".class") }.sortedBy { it.name }) {
+                    val mojangClass = readClass(mojang, entry.name)
+                    val patchedClass = if (patched.getEntry(entry.name) == null) mojangClass else readClass(patched, entry.name)
+                    val patchedMethods = patchedClass.methods.associateBy { it.name + it.desc }
+                    val methodLines = StringBuilder()
 
-            val classReader = ClassReader(neoJarFile.getInputStream(entry))
-            val classNode = ClassNode(Opcodes.ASM9)
-            classReader.accept(classNode, 0)
+                    for (method in mojangClass.methods) {
+                        val patchedMethod = patchedMethods[method.name + method.desc] ?: continue
+                        val mojangLocals = MethodLocals(mojangClass.name, method)
+                        val patchedLocals = if (patchedMethod === method) mojangLocals else MethodLocals(patchedClass.name, patchedMethod)
+                        val localLines = sortedSetOf<String>()
 
-            val methodVars = mutableMapOf<Pair<String, String>, Map<String, LocalInfo>>()
+                        for (argument in mojangLocals.arguments)
+                            PARAMETER_NAME.matchEntire(argument.name)?.let { parameters[it.groupValues[1].toInt()] = argument.slot }
 
-            for (methodNode in classNode.methods) {
-                if (methodNode.localVariables == null) continue
-
-                val params = Type.getArgumentTypes(methodNode.desc)
-
-                val localVars = mutableMapOf<String, LocalInfo>()
-                val localTypeCounts = mutableMapOf<String, AtomicInt>()
-                val funnyLocalCounts = mutableMapOf<String, AtomicInt>()
-
-                for (localVar in /*getLocalsAt(classNode, methodNode)*/ methodNode.localVariables.sortedBy { it.index }) {
-                    val type = Type.getType(localVar.desc)
-                    var localName = localVar.name
-
-                    if (localName.startsWith("$$") && localName.removePrefix("$$").toIntOrNull() != null) {
-                        val funnyOrdinal = funnyLocalCounts.computeIfAbsent(localVar.desc) { AtomicInt(0) }.fetchAndIncrement()
-
-                        // follow the same formatting that Neo follows
-                        localName = if (type.sort == Type.OBJECT) {
-                            type.className.split(".").last().lowercase()
-                        } else {
-                            type.descriptor.lowercase()
+                        // Most have the name with the number, which no other parameter of the game has. In a lambda that javac compiled again, a
+                        // parameter has the name of the local that it was outside.
+                        for (argument in patchedLocals.arguments) {
+                            if (!PARAMETER_NAME.matches(argument.name) || mojangLocals.arguments.none { it.name == argument.name && it.slot == argument.slot })
+                                localLines.add("n\t${argument.name}\t${argument.type}\t${argument.slot}")
                         }
 
-                        if (funnyOrdinal > 0)
-                            localName = "$localName$funnyOrdinal"
+                        if (patchedLocals !== mojangLocals && patchedLocals.locals.isNotEmpty()) {
+                            val slots = mojangLocals.match(patchedLocals).mapValues { it.value.slot }
+                            localLines.addAll(describe(patchedLocals.locals, slots, RecompiledLocalsBuilder.reorderedTypes(method, patchedMethod)))
+                        }
+
+                        if (localLines.isNotEmpty())
+                            methodLines.append("\tm\t${method.name}\t${method.desc}\n").append(localLines.joinToString("") { "\t\t$it\n" })
                     }
 
-                    if (localVars.contains(localName)) {
-                        logger.warn("Duplicate local variable detected: ${classNode.name}#${methodNode.name}${methodNode.desc}: ${localName}:${localVar.desc}")
-                        continue
-                    }
-
-                    val offset = if (Modifier.isStatic(methodNode.access)) 0 else 1
-
-                    if (offset == 1 && localVar.index == 0 && localName == "this")
-                        continue
-
-                    val ordinal = localTypeCounts.computeIfAbsent(localVar.desc) { AtomicInt(0) }.fetchAndIncrement()
-                    val isParam = params.lastIndex >= (localVar.index - offset)
-
-                    localVars[localName] = LocalInfo(type, ordinal, isParam)
-                }
-
-                if (localVars.isNotEmpty())
-                    methodVars[methodNode.name to methodNode.desc] = localVars
-            }
-
-            if (methodVars.isNotEmpty())
-                localVars[classNode.name] = methodVars
-        }
-
-        var lvtData = ""
-
-        for ((className, methodVars) in localVars) {
-            if (methodVars.isEmpty())
-                continue
-
-            lvtData += "c\t$className\n"
-
-            for ((methodSig, locals) in methodVars) {
-                val (methodName, methodDesc) = methodSig
-                lvtData += "\tm\t$methodName\t$methodDesc\n"
-                for ((localName, local) in locals) {
-                    lvtData += "\t\t${if (local.isParam) "p" else "l"}\t$localName\t${local.type.descriptor}\t${local.ordinal}\n"
+                    if (methodLines.isNotEmpty())
+                        lines.append("c\t${mojangClass.name}\n").append(methodLines)
                 }
             }
         }
 
-        val lvtFile = project.file("src/main/resources/local_variable_mappings.txt")
-        if (!lvtFile.exists())
-            lvtFile.createNewFile()
+        project.file("src/main/resources/local_variable_mappings.txt")
+            .writeText(parameters.entries.joinToString("") { (number, slot) -> "p\t$number\t$slot\n" } + lines)
+    }
 
-        lvtFile.writeText(lvtData)
+    /**
+     * The three ways in which a mixin can ask for a local, each with the slot of that local in Mojang's class. Where the answer depends on the place
+     * in the method there is none.
+     *
+     * @param slots the slots in Mojang's class
+     * @param reorderedTypes the types of which `RecompiledLocals` can't count the locals as in NeoForge's class
+     */
+    private fun describe(locals: List<MethodLocals.Local>, slots: Map<MethodLocals.Local, Int>, reorderedTypes: Collection<String>): List<String> {
+        val names = mutableMapOf<String, MutableSet<Int?>>()
+        val ordinals = mutableMapOf<String, MutableSet<Int?>>()
+        val indexes = mutableMapOf<String, MutableSet<Int?>>()
+
+        for (local in locals) {
+            val slot = slots[local]
+            // Where a mixin means another local of that name, it can't get it here either way.
+            if (slot != null)
+                names.getOrPut("n\t${local.name}\t${local.type}") { mutableSetOf() }.add(slot)
+
+            indexes.getOrPut("i\t${local.slot}\t${local.type}") { mutableSetOf() }.add(slot)
+            if (local.type in reorderedTypes) {
+                for (ordinal in local.ordinals)
+                    ordinals.getOrPut("o\t$ordinal\t${local.type}") { mutableSetOf() }.add(slot)
+            }
+        }
+
+        return (names + ordinals + indexes.filter { (question, slot) -> question.split("\t")[1] != slot.first().toString() })
+            .mapNotNull { (question, slot) -> slot.singleOrNull()?.let { "$question\t$it" } }
+    }
+
+    private fun readClass(jar: JarFile, name: String): ClassNode {
+        val classNode = ClassNode(Opcodes.ASM9)
+        jar.getInputStream(jar.getEntry(name)).use { ClassReader(it).accept(classNode, ClassReader.EXPAND_FRAMES) }
+        return classNode
     }
 }

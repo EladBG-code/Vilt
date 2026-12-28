@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -29,6 +30,11 @@ public abstract class MinecartItemInject {
             }
 
             return original.call(instance, property);
+        }
+
+        @WrapOperation(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;", ordinal = 2))
+        private Comparable kilt$tryUseDirectionOfRailBelow(BlockState instance, Property property, Operation<Comparable> original, @Local ServerLevel level, @Local BlockPos pos) {
+            return this.kilt$tryUseRailDirection(instance, property, original, level, pos.below());
         }
     }
 

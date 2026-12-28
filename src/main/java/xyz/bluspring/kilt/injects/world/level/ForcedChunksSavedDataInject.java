@@ -1,10 +1,12 @@
 // TRACKED HASH: f83737c1722cf4974da22578c25c45ca640818c9
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,22 +24,32 @@ public abstract class ForcedChunksSavedDataInject implements ForcedChunksSavedDa
         return original;
     }
 
-    @ModifyReturnValue(method = "save", at = @At("RETURN"))
+    // Porting Lib writes the chunks of Fabric mods under the same name. Whichever came last was all that was saved.
+    @ModifyReturnValue(method = "save", at = @At("RETURN"), order = 1050)
     private CompoundTag kilt$writeModForcedChunks(CompoundTag original) {
-        ForcedChunkManager.writeModForcedChunks(original, this.neo$blockForcedChunks, this.neo$entityForcedChunks);
+        var ofFabricMods = original.getList("ModForced", Tag.TAG_COMPOUND);
+        original.remove("ModForced");
+        ForcedChunkManager.writeModForcedChunks(original, this.blockForcedChunks, this.entityForcedChunks);
+
+        if (!ofFabricMods.isEmpty()) {
+            var all = original.getList("ModForced", Tag.TAG_COMPOUND);
+            all.addAll(ofFabricMods);
+            original.put("ModForced", all);
+        }
+
         return original;
     }
 
-    @Unique private final ForcedChunkManager.TicketTracker<BlockPos> neo$blockForcedChunks = new ForcedChunkManager.TicketTracker<>();
-    @Unique private final ForcedChunkManager.TicketTracker<UUID> neo$entityForcedChunks = new ForcedChunkManager.TicketTracker<>();
+    @Unique private final ForcedChunkManager.TicketTracker<BlockPos> blockForcedChunks = new ForcedChunkManager.TicketTracker<>();
+    @Unique private final ForcedChunkManager.TicketTracker<UUID> entityForcedChunks = new ForcedChunkManager.TicketTracker<>();
 
     @Override
     public ForcedChunkManager.TicketTracker<BlockPos> neo$getBlockForcedChunks() {
-        return this.neo$blockForcedChunks;
+        return this.blockForcedChunks;
     }
 
     @Override
     public ForcedChunkManager.TicketTracker<UUID> neo$getEntityForcedChunks() {
-        return this.neo$entityForcedChunks;
+        return this.entityForcedChunks;
     }
 }

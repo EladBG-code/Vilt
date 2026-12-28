@@ -1,8 +1,12 @@
 // TRACKED HASH: c1c579e966fc78d57072df71b93acdf023e75c9e
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.vehicle;
 
 import java.util.function.Supplier;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -64,11 +68,11 @@ public abstract class BoatInject extends Entity implements IBoatExtension {
 
     @WrapOperation(method = {"getWaterLevelAbove", "checkInWater", "isUnderwater"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfBoatingInFluid(FluidState instance, TagKey<Fluid> tag, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return this.canBoatInFluid(instance);
-        }
+        // What a fluid of a Fabric mod does is told by its tags.
+        if (!instance.isEmpty() && instance.neo$getFluidType().kilt$isWrapped)
+            return original.call(instance, tag);
 
-        return original.call(instance, tag);
+        return this.canBoatInFluid(instance);
     }
 
     @WrapOperation(method = "getGroundFriction", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
@@ -82,20 +86,28 @@ public abstract class BoatInject extends Entity implements IBoatExtension {
 
     @WrapOperation(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfBoatIsInFluidBeforeState(FluidState instance, TagKey<Fluid> tag, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return !this.canBoatInFluid(instance);
-        }
+        // What a fluid of a Fabric mod does is told by its tags.
+        if (!instance.isEmpty() && instance.neo$getFluidType().kilt$isWrapped)
+            return original.call(instance, tag);
 
-        return original.call(instance, tag);
+        return this.canBoatInFluid(instance);
     }
 
     @WrapOperation(method = "canAddPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/Boat;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfCanBoatBeforePassenger(Boat instance, TagKey tagKey, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return this.canBoatInFluid(this.getEyeInFluidType());
-        }
+        return this.canBoatInFluid(this.getEyeInFluidType());
+    }
 
-        return original.call(instance, tagKey);
+    @Definition(id = "BAMBOO", field = "Lnet/minecraft/world/entity/vehicle/Boat$Type;BAMBOO:Lnet/minecraft/world/entity/vehicle/Boat$Type;")
+    @Expression("? == BAMBOO")
+    @ModifyExpressionValue(method = "getPassengerAttachmentPoint", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$sitOnRaftsOfMods(boolean original) {
+        return original || this.getVariant().isRaft();
+    }
+
+    @ModifyExpressionValue(method = "checkFallDamage", at = @At(value = "FIELD", target = "Lnet/minecraft/world/item/Items;STICK:Lnet/minecraft/world/item/Item;", opcode = Opcodes.GETSTATIC))
+    private Item kilt$dropSticksOfBoatType(Item original) {
+        return original == Items.STICK ? this.getVariant().getSticks() : original;
     }
 
     // a forge fix, might as well

@@ -1,8 +1,7 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.compat.transfer
 
-import io.github.fabricators_of_create.porting_lib.transfer.MutableContainerItemContext
 import net.fabricmc.api.ModInitializer
-import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage
 import net.minecraft.world.entity.Entity
@@ -11,18 +10,23 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.neoforged.neoforge.capabilities.*
+import net.neoforged.neoforge.items.ComponentItemHandler
 import team.reborn.energy.api.EnergyStorage
 import xyz.bluspring.kilt.compat.transfer.capability.FabricLookupAsBlockCapabilityProvider
 import xyz.bluspring.kilt.compat.transfer.capability.FabricLookupAsItemCapabilityProvider
 import xyz.bluspring.kilt.compat.transfer.capability.FabricLookupAsSlottedBlockCapabilityProvider
 import xyz.bluspring.kilt.compat.transfer.capability.FabricLookupAsSlottedItemCapabilityProvider
 import xyz.bluspring.kilt.compat.transfer.energy.FabricEnergyStorageCapability
+import xyz.bluspring.kilt.compat.transfer.energy.NeoForgeEnergyItemStorage
 import xyz.bluspring.kilt.compat.transfer.energy.NeoForgeEnergyStorage
 import xyz.bluspring.kilt.compat.transfer.fluid.FabricFluidItemStorageCapability
 import xyz.bluspring.kilt.compat.transfer.fluid.FabricFluidStorageCapability
+import xyz.bluspring.kilt.compat.transfer.fluid.NeoForgeFluidItemStorage
 import xyz.bluspring.kilt.compat.transfer.fluid.NeoForgeFluidStorage
 import xyz.bluspring.kilt.compat.transfer.item.FabricItemStorageCapability
+import xyz.bluspring.kilt.compat.transfer.item.NeoForgeSlottedItemStorage
 import xyz.bluspring.kilt.compat.transfer.item.NeoForgeSlottedStorage
+import xyz.bluspring.kilt.compat.transfer.item.StackItemContext
 import xyz.bluspring.kilt.compat.transfer.mixin.BlockCapabilityAccessor
 import xyz.bluspring.kilt.compat.transfer.mixin.EntityCapabilityAccessor
 import xyz.bluspring.kilt.compat.transfer.mixin.ItemCapabilityAccessor
@@ -39,7 +43,7 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.ItemHandler.BLOCK.getCapability(world, pos, state, blockEntity, direction)
 
             if (handler != null && handler !is FabricItemStorageCapability) {
-                return@registerFallback NeoForgeSlottedStorage(handler)
+                return@registerFallback NeoForgeSlottedStorage.of(handler)
             }
 
             null
@@ -52,7 +56,9 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.ItemHandler.ITEM.getCapability(stack, null)
 
             if (handler != null && handler !is FabricItemStorageCapability) {
-                return@registerFallback NeoForgeSlottedStorage(handler)
+                // Only what sits on the stack itself has to be swapped with it. A backpack that keeps its items in the save
+                // of the world is changed like a chest.
+                return@registerFallback if (handler is ComponentItemHandler) NeoForgeSlottedItemStorage(context, handler) else NeoForgeSlottedStorage.of(handler)
             }
 
             null
@@ -65,7 +71,7 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.FluidHandler.BLOCK.getCapability(world, pos, state, blockEntity, direction)
 
             if (handler != null && handler !is FabricFluidStorageCapability) {
-                return@registerFallback NeoForgeFluidStorage(handler)
+                return@registerFallback NeoForgeFluidStorage.of(handler)
             }
 
             null
@@ -78,7 +84,7 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.FluidHandler.ITEM.getCapability(itemStack, null)
 
             if (handler != null && handler !is FabricFluidItemStorageCapability) {
-                return@registerFallback NeoForgeFluidStorage(handler)
+                return@registerFallback NeoForgeFluidItemStorage(context, handler)
             }
 
             null
@@ -91,7 +97,7 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.EnergyStorage.BLOCK.getCapability(world, pos, state, blockEntity, direction)
 
             if (handler != null && handler !is FabricEnergyStorageCapability) {
-                return@registerFallback NeoForgeEnergyStorage(handler)
+                return@registerFallback NeoForgeEnergyStorage.of(handler)
             }
 
             null
@@ -104,7 +110,7 @@ class TransferInterop : ModInitializer {
             val handler = Capabilities.EnergyStorage.ITEM.getCapability(itemStack, null)
 
             if (handler != null && handler !is FabricEnergyStorageCapability) {
-                return@registerFallback NeoForgeEnergyStorage(handler)
+                return@registerFallback NeoForgeEnergyItemStorage(context, handler)
             }
 
             null
@@ -118,18 +124,18 @@ class TransferInterop : ModInitializer {
         }
         Capabilities.ItemHandler.ITEM.providers = AlternativeCapabilityMap(Capabilities.ItemHandler.ITEM.providers) {
             mutableListOf(
-                FabricLookupAsSlottedItemCapabilityProvider(it, ItemStorage.ITEM, { stack -> ContainerItemContext.withConstant(stack) }, { s -> s is NeoForgeSlottedStorage }) { storage, _ -> FabricItemStorageCapability(storage) }
+                FabricLookupAsSlottedItemCapabilityProvider(it, ItemStorage.ITEM, { stack -> StackItemContext(stack, false) }, { s -> s is NeoForgeSlottedStorage }) { storage, _ -> FabricItemStorageCapability(storage) }
             )
         }
 
         Capabilities.FluidHandler.BLOCK.providers = AlternativeCapabilityMap(Capabilities.FluidHandler.BLOCK.providers) {
             mutableListOf(
-                FabricLookupAsSlottedBlockCapabilityProvider(it, FluidStorage.SIDED, { s -> s is NeoForgeFluidStorage }, ::FabricFluidStorageCapability)
+                FabricLookupAsBlockCapabilityProvider(it, FluidStorage.SIDED, { s -> s is NeoForgeFluidStorage }, ::FabricFluidStorageCapability)
             )
         }
         Capabilities.FluidHandler.ITEM.providers = AlternativeCapabilityMap(Capabilities.FluidHandler.ITEM.providers) {
             mutableListOf(
-                FabricLookupAsItemCapabilityProvider(it, FluidStorage.ITEM, { stack -> MutableContainerItemContext(stack) }, { s -> s is NeoForgeFluidStorage }, ::FabricFluidItemStorageCapability)
+                FabricLookupAsItemCapabilityProvider(it, FluidStorage.ITEM, { stack -> StackItemContext(stack, true) }, { s -> s is NeoForgeFluidStorage }, ::FabricFluidItemStorageCapability)
             )
         }
 
@@ -140,7 +146,7 @@ class TransferInterop : ModInitializer {
         }
         Capabilities.EnergyStorage.ITEM.providers = AlternativeCapabilityMap(Capabilities.EnergyStorage.ITEM.providers) {
             mutableListOf(
-                FabricLookupAsItemCapabilityProvider(it, EnergyStorage.ITEM, { stack -> ContainerItemContext.withConstant(stack) }, { s -> s is NeoForgeEnergyStorage }) { storage, _ -> FabricEnergyStorageCapability(storage) }
+                FabricLookupAsItemCapabilityProvider(it, EnergyStorage.ITEM, { stack -> StackItemContext(stack, false) }, { s -> s is NeoForgeEnergyStorage }) { storage, _ -> FabricEnergyStorageCapability(storage) }
             )
         }
     }

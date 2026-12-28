@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.mixin.workarounds.mapped_registry_aliases;
 
 import net.fabricmc.fabric.api.event.registry.FabricRegistry;
@@ -20,6 +21,8 @@ public abstract class MappedRegistryMixin implements FabricRegistry {
     @Unique
     private static final MethodHandle kilt$super$addAlias;
 
+    @Shadow private boolean frozen;
+
     static {
         try {
             // https://stackoverflow.com/a/15674467
@@ -34,9 +37,13 @@ public abstract class MappedRegistryMixin implements FabricRegistry {
         }
     }
 
+    // A mod that changed its ID adds aliases from the old one, which no mod has any more. And NeoForge takes them while
+    // the registries are frozen too, as they are when its mods are constructed. Fabric API would stop the game then.
     @Intrinsic(displace = true)
     public void kilt$i$addAlias(ResourceLocation old, ResourceLocation newId) {
-        if (KiltLoader.Companion.getInstance().hasMod(old.getNamespace())) {
+        var loader = KiltLoader.Companion.getInstance();
+
+        if (this.frozen || loader.hasMod(old.getNamespace()) || loader.hasMod(newId.getNamespace())) {
             try {
                 //noinspection JavaLangInvokeHandleSignature
                 kilt$super$addAlias.invoke(this, old, newId);

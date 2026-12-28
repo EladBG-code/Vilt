@@ -1,9 +1,9 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mixin.modifications
 
 import com.bawnorton.mixinsquared.TargetHandler
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue
 import com.llamalad7.mixinextras.injector.ModifyReturnValue
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation
 import com.llamalad7.mixinextras.sugar.Local
 import com.llamalad7.mixinextras.sugar.Share
@@ -60,6 +60,15 @@ object KiltMixinModifications {
             remapMethodsTo = listOf("startSleepInBed(Lnet/minecraft/core/BlockPos;)Lcom/mojang/datafixers/util/Either;")
         ),
 
+        // Fix Expandability's EntityMixin (it comes with Artifacts)
+        // It keeps a player who doesn't swim from being pushed by a fluid. NeoForge pushes for one fluid after the other, in a lambda. Here
+        // the same call pushes for all of them together. The mod also names the lambda as other versions of NeoForge do.
+        NameRemappingAnnotationModifier(
+            owner = "net/minecraft/world/entity/Entity",
+            methods = listOf($$"lambda$updateFluidHeightAndDoFluidPushing$22", $$"lambda$updateFluidHeightAndDoFluidPushing$22(Lnet/neoforged/neoforge/fluids/FluidType;Lnet/minecraft/world/entity/Entity$1InterimCalculation;)V"),
+            remapMethodsTo = listOf("updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z")
+        ),
+
         // Fix Blueprint's PlayerRendererMixin https://github.com/team-abnormals/blueprint/blob/1.21.x/src/main/java/com/teamabnormals/blueprint/core/mixin/client/PlayerRendererMixin.java#L20
         NameRemappingAnnotationModifier(
             owner = "net/minecraft/client/renderer/entity/player/PlayerRenderer",
@@ -70,72 +79,11 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes KubeJS's MinecraftServerMixin
-        // https://github.com/KubeJS-Mods/KubeJS/blob/8f62bc159b7132f43570b0e55713177eb382a220/src/main/java/dev/latvian/mods/kubejs/core/mixin/MinecraftServerMixin.java#L144-L147
-        NameRemappingAnnotationModifier(
-            "net/minecraft/server/MinecraftServer",
-            methods = listOf($$"lambda$reloadResources$29", $$"lambda$reloadResources$29(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;"),
-            remapMethodsTo = listOf($$"lambda$reloadResources$28(Lcom/google/common/collect/ImmutableList;)Ljava/util/concurrent/CompletionStage;")
-        ),
-
         // Fixes Lodestone's GuiMixin
         NameRemappingAnnotationModifier(
             "net/minecraft/client/gui/Gui",
             methods = listOf("renderHotbar", "renderHotbar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"),
             remapMethodsTo = listOf("renderHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V") // good enough tm
-        ),
-
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachLine(ZZLjava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-        AnnotationBasedModifier.JustIgnoreItAnnotationModifier(
-            "net/minecraft/client/gui/screens/TitleScreen",
-            methods = listOf("render", "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"),
-            variables = mapOf(
-                "at" to listOf(at(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/internal/BrandingControl;forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V"
-                ))
-            )
-        ),
-
-        // Fixes LDLib2's ServerPlayerMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/server/level/ServerPlayer",
-            methods = listOf("openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;"),
-            paramToShareMapping = mapOf(
-                ParamPair("Ljava/util/function/Consumer;", 0) to Share("extraDataWriter", namespace = "kilt")
-            )
-        ),
-        // goes along with above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/server/level/ServerPlayer",
-            methods = listOf("openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt;"),
-            remapMethodsTo = listOf("openMenu(Lnet/minecraft/world/MenuProvider;)Ljava/util/OptionalInt;")
-        ),
-
-        // Fixes Psi and Astral Sorcery's ParticleEngineMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/particle/ParticleEngine",
-            methods = listOf("render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/client/renderer/culling/Frustum;", 0) to Share("frustum", namespace = Kilt.MOD_ID),
-                ParamPair("Ljava/util/function/Predicate;", 0) to Share("renderTypePredicate", namespace = Kilt.MOD_ID),
-            )
-        ),
-
-        // Goes along with the above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/particle/ParticleEngine",
-            methods = listOf("render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V"),
-            remapMethodsTo = listOf("render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V")
         ),
 
         // Fixes SWEM's BlockBehaviourMixin
@@ -294,7 +242,7 @@ object KiltMixinModifications {
             owner = "net/minecraft/client/Minecraft",
             methods = listOf("startUseItem", "startUseItem()V"),
             paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
+                ParamPair("Lnet/neoforged/neoforge/client/event/InputEvent\$InteractionKeyMappingTriggered;", 0) to Share("inputEvent", namespace = "kilt")
             )
         ),
 
@@ -303,63 +251,8 @@ object KiltMixinModifications {
             owner = "net/minecraft/client/gui/GuiGraphics",
             methods = listOf("renderTooltipInternal", "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"),
             paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraftforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
+                ParamPair("Lnet/neoforged/neoforge/client/event/RenderTooltipEvent\$Pre;", 0) to Share("preEvent", namespace = "kilt")
             )
-        ),
-
-        // Fixes Create's HumanoidArmorLayerMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
-            methods = listOf("renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"),
-            paramToShareMapping = mapOf(
-                ParamPair("F", 0) to Share("limbSwing", namespace = Kilt.MOD_ID),
-                ParamPair("F", 1) to Share("limbSwingAmount", namespace = Kilt.MOD_ID),
-                ParamPair("F", 2) to Share("partialTick", namespace = Kilt.MOD_ID),
-                ParamPair("F", 3) to Share("ageInTicks", namespace = Kilt.MOD_ID),
-                ParamPair("F", 4) to Share("netHeadYaw", namespace = Kilt.MOD_ID),
-                ParamPair("F", 5) to Share("headPitch", namespace = Kilt.MOD_ID),
-            )
-        ),
-
-        // Goes along with the above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
-            methods = listOf("renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"),
-            remapMethodsTo = listOf("renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V")
-        ),
-
-        // Fixes Quark's ServerEntityMixin
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/server/level/ServerEntity",
-            methods = listOf("sendPairingData", "sendPairingData(Lnet/minecraft/server/level/ServerPlayer;Lnet/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor;)V",
-                "method_18757"
-            ),
-            remapMethodsTo = listOf($$"neoforge$sendPairingData(Lnet/minecraft/server/level/ServerPlayer;Lnet/neoforged/neoforge/network/bundle/PacketAndPayloadAcceptor;)V")
-        ),
-
-        // Fixes TerraFirmaCraft's MinecraftMixin, and probably some others too.
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/Minecraft",
-            methods = listOf($$"*(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V", $$"lambda$new$7", $$"lambda$new$7(Lnet/minecraft/client/Minecraft$GameLoadCookie;)V"),
-            remapMethodsTo = listOf($$"method_29339(Ljava/util/concurrent/CompletableFuture;Lnet/minecraft/client/Minecraft$GameLoadCookie;)V")
-        ),
-
-        // Fixes Lodestone's ShaderInstanceMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/client/renderer/ShaderInstance",
-            methods = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lcom/mojang/blaze3d/vertex/VertexFormat;", 0) to Share("vertexFormat", namespace = Kilt.MOD_ID),
-                ParamPair("Lnet/minecraft/resources/ResourceLocation;", 0) to Share("shaderLocation", namespace = Kilt.MOD_ID),
-                ParamPair("Lnet/minecraft/server/packs/resources/ResourceProvider;", 0) to Share("resourceProvider", namespace = Kilt.MOD_ID),
-            )
-        ),
-
-        // Goes along with the above
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/client/renderer/ShaderInstance",
-            methods = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"),
-            remapMethodsTo = listOf("<init>(Lnet/minecraft/server/packs/resources/ResourceProvider;Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;)V")
         ),
 
         // Fixes Hexerei's KeyboardHandlerMixin
@@ -380,6 +273,16 @@ object KiltMixinModifications {
                     "at" to at("HEAD"),
                     "cancellable" to true
                 ))
+            )
+        ),
+
+        // Fixes Cold Sweat's MixinRegistration
+        InjectedShareAccessModifier(
+            owner = "net/minecraft/resources/RegistryDataLoader",
+            methods = listOf("loadElementFromResource", "loadElementFromResource(Lnet/minecraft/core/WritableRegistry;Lcom/mojang/serialization/Decoder;Lnet/minecraft/resources/RegistryOps;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/server/packs/resources/Resource;Lnet/minecraft/core/RegistrationInfo;)V"),
+            paramToShareMapping = mapOf(
+                // The first one is the method's own parameter.
+                ParamPair("Lcom/mojang/serialization/Decoder;", 1) to Share("decoder", namespace = Kilt.MOD_ID)
             )
         ),
 
@@ -421,27 +324,6 @@ object KiltMixinModifications {
                         )
                     )
                 )
-            )
-        ),
-
-        // Fixes Reliquified Artifacts' AbstractFurnaceBlockEntityMixin
-        InjectedShareAccessModifier(
-            owner = "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity",
-            methods = listOf(
-                "canBurn", "canBurn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z",
-                "burn", "burn(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/crafting/RecipeHolder;Lnet/minecraft/core/NonNullList;Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;I)Z"
-            ),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;", 0) to Share(value = "currentFurnace", namespace = "kilt")
-            )
-        ),
-
-        // fixes Cold Sweat's MixinShearsDispenseBehavior
-        InjectedShareAccessModifier(
-            "net/minecraft/core/dispenser/ShearsDispenseItemBehavior",
-            listOf("tryShearLivingEntity", "tryShearLivingEntity(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z"),
-            paramToShareMapping = mapOf(
-                ParamPair("Lnet/minecraft/world/item/ItemStack;", 0) to Share("stack", namespace = Kilt.MOD_ID),
             )
         ),
 
@@ -576,48 +458,6 @@ object KiltMixinModifications {
     val WRAP_OPERATION = register(
         WrapOperation::class.java,
 
-        // Fix Deep Aether's HumanoidArmorLayerMixin
-        ReplacedAnnotationsModifier(
-            owner = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
-            methods = listOf("renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"),
-            variables = mapOf(
-                "at" to listOf(
-                    at(
-                        value = "INVOKE",
-                        target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/Model;ILnet/minecraft/resources/ResourceLocation;)V"
-                    )
-                )
-            ),
-            replaceWith = listOf(
-                createAnnotation(WrapOperation::class.java, mapOf(
-                    "method" to "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V",
-                    "at" to listOf(
-                        at(
-                            value = "INVOKE",
-                            target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/HumanoidModel;ILnet/minecraft/resources/ResourceLocation;)V"
-                        )
-                    )
-                ))
-            )
-        ),
-        ParamAnnotationBasedModifier.AddParamAnnotationModifier(
-            owner = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
-            methods = listOf("renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"),
-            variables = mapOf(
-                "at" to listOf(
-                    at(
-                        value = "INVOKE",
-                        target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderModel(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/model/Model;ILnet/minecraft/resources/ResourceLocation;)V"
-                    )
-                )
-            ),
-            params = mapOf(
-                ParamAnnotationBasedModifier.AddParamAnnotationModifier.ParamMatcher(
-                    type = "net/minecraft/client/model/Model"
-                ) to createAnnotation(Coerce::class.java, mapOf())
-            )
-        ),
-
         // Fixes Create's ProjectileUtilMixin
         ReplacedAnnotationsModifier(
             owner = "net/minecraft/world/entity/projectile/ProjectileUtil",
@@ -687,48 +527,10 @@ object KiltMixinModifications {
                 ))
             )
         ),
-
-        // Fixes TFC's ItemStackMixin
-        NameRemappingAnnotationModifier(
-            owner = "net/minecraft/world/item/ItemStack",
-            methods = listOf("hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"),
-            remapMethodsTo = listOf("hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V")
-        ),
-    )
-
-    val WRAP_WITH_CONDITION = register(
-        WrapWithCondition::class.java,
-
-        // Fixes Iron's Lib's HumanoidArmorLayerMixin
-        ReplacedAnnotationsModifier(
-            owner = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
-            methods = listOf("render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V"),
-            variables = mapOf(
-                "at" to listOf(at(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"))
-            ),
-            replaceWith = listOf(
-                createAnnotation(TargetHandler::class.java, mapOf(
-                    "mixin" to "xyz.bluspring.kilt.injects.client.renderer.entity.layers.HumanoidArmorLayerInject",
-                    "name" to $$"kilt$tryHandleRenderArmorPieceCompatibility",
-                    "prefix" to "wrapOperation"
-                )),
-                createAnnotation(WrapWithCondition::class.java, mapOf(
-                    "method" to listOf("@MixinSquared:Handler"),
-                    "at" to listOf(at(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V"))
-                ))
-            )
-        )
     )
 
     val REDIRECT = register(
         Redirect::class.java,
-
-        // Fixes Forbidden and Arcanus' PlayerMixin
-        NameRemappingAnnotationModifier(
-            "net/minecraft/world/entity/player/Player",
-            methods = listOf("getDigSpeed", "getDigSpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"),
-            remapMethodsTo = listOf("getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F")
-        ),
 
         // Fixes Overgeared's PlayerMixin
         ReplacedAnnotationsModifier(
@@ -832,13 +634,6 @@ object KiltMixinModifications {
             )
         ),
 
-        // Fixes Artifacts' PlayerMixin
-        NameRemappingAnnotationModifier(
-            "net/minecraft/world/entity/player/Player",
-            methods = listOf("getDigSpeed", "getDigSpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"),
-            remapMethodsTo = listOf("getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F")
-        ),
-
         // Fixes Spectrum's LivingEntityMixin
         ReplacedAnnotationsModifier(
             owner = "net/minecraft/world/entity/LivingEntity",
@@ -858,6 +653,29 @@ object KiltMixinModifications {
 
     val MODIFY_ARG = register(
         ModifyArg::class.java,
+
+        // Fixes Fusion's PackMixin. NeoForge's constructor has one more argument, after the list that the mod changes.
+        ReplacedAnnotationsModifier(
+            owner = "net/minecraft/server/packs/repository/Pack",
+            methods = listOf("readPackMetadata"),
+            variables = mapOf(
+                "at" to listOf(at(
+                    value = "INVOKE",
+                    target = $$"Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;Z)V"
+                )),
+                "index" to 3
+            ),
+            replaceWith = listOf(
+                createAnnotation(ModifyArg::class.java, mapOf(
+                    "method" to listOf("readPackMetadata"),
+                    "at" to at(
+                        value = "INVOKE",
+                        target = $$"Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)V"
+                    ),
+                    "index" to 3
+                ))
+            )
+        ),
 
         // Fixes Create: Enchantment Industry's PlayerMixin
         ReplacedAnnotationsModifier(
@@ -1097,14 +915,13 @@ object KiltMixinModifications {
         modifier.mappedOwner = owner
 
         if (modifier is MethodBasedModifier) {
-            modifier.mappedMethods = modifier.methods.map {
-                (if (it.contains("(")) {
-                    val name = it.replaceAfter("(", "").removeSuffix("(")
-                    val descriptor = it.removePrefix(name)
-                    val mappedDesc = KiltRemapper.remapDescriptor(descriptor)
+            // The converter gave the mods' mixins their names, so the same way leads to the same names here. A name alone means the method that the
+            // row also gives with its descriptor, if Minecraft has that one.
+            modifier.mappedMethods = modifier.methods.map { method ->
+                fun remap(target: String) = MixinRemapper.remapTargetString(target, listOf(modifier.owner), KiltRemapper.enhancedRemapper, false)
 
-                    "${KiltRemapper.mojMappedMethods[name]?.get(modifier.owner)?.firstOrNull { m -> m.second == mappedDesc }?.first ?: name}$mappedDesc"
-                } else KiltRemapper.mojMappedMethods[it]?.get(modifier.owner)?.firstOrNull()?.first ?: it)
+                val meant = modifier.methods.firstOrNull { it.startsWith("$method(") }?.let { remap(it).substringBefore("(") }
+                if (meant == null || meant == method) remap(method) else meant
             }
         }
 

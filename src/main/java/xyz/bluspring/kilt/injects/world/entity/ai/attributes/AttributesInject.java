@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.ai.attributes;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -24,6 +25,6 @@ public abstract class AttributesInject {
     @Expression("new RangedAttribute('attribute.name.generic.movement_speed', ?, ?, ?)")
     @WrapOperation(method = "<clinit>", at = @At("MIXINEXTRAS:EXPRESSION"))
     private static RangedAttribute kilt$usePercentageAttributeForMovementSpeed(String descriptionId, double defaultValue, double min, double max, Operation<RangedAttribute> original) {
-        return new PercentageAttribute(descriptionId, defaultValue, min, max);
+        return new PercentageAttribute(descriptionId, defaultValue, min, max, 1000);
     }
 }

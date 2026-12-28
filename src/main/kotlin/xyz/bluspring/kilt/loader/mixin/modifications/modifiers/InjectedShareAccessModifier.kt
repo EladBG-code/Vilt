@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.mixin.modifications.modifiers
 
 import com.llamalad7.mixinextras.sugar.Local
@@ -11,7 +12,6 @@ import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodNode
 import xyz.bluspring.kilt.loader.mixin.modifications.KiltMixinModifications
 import xyz.bluspring.kilt.loader.mixin.modifications.ParamPair
-import xyz.bluspring.seam.util.MixinHelpers
 import xyz.bluspring.seam.util.MixinTypes
 import java.lang.reflect.Modifier
 
@@ -43,14 +43,16 @@ data class InjectedShareAccessModifier(
         val returnType = Type.getReturnType(methodNode.desc)
         val splitDescriptor = Type.getArgumentTypes(methodNode.desc)
         val modifiedSplitDescriptor = splitDescriptor.toMutableList()
-        val paramAnnotations = newMethod.invisibleParameterAnnotations ?: Array(splitDescriptor.size) { mutableListOf() }
+        // Keep what the mod already asks for in its own parameters, such as a @Share between two of its handlers.
+        val paramAnnotations = Array(splitDescriptor.size) { methodNode.invisibleParameterAnnotations?.getOrNull(it)?.toMutableList() ?: mutableListOf() }
         val shareIndices = mutableListOf<Int>()
         val pairToShareIndex = mutableMapOf<ParamPair, Int>()
 
-        val methodSignature = MixinHelpers.splitSignature((methodNode.signature ?: methodNode.desc).removePrefix("(").replaceAfter(")", "").removeSuffix(")"))
+        val signature = methodNode.signature ?: methodNode.desc
+        val methodSignature = splitParameters(signature)
         val modifiedMethodSignature = methodSignature.toMutableList()
 
-        val paramsSignatures = methodNode.localVariables.map { it.signature }
+        val paramsSignatures = methodSignature.map { type -> type.takeIf { it.contains('<') || it.trimStart('[').startsWith('T') } }
         val modifiedParamsSignatures = paramsSignatures.toMutableList()
 
         val descriptorOrder = modifiedSplitDescriptor.indices.toMutableList()
@@ -164,6 +166,8 @@ data class InjectedShareAccessModifier(
 
             modifiedParamsSignatures[foundIndex] = modifiedMethodSignature[foundIndex]
 
+            // The share takes the place of the mod's own @Local. MixinExtras takes only one of them on a parameter.
+            paramAnnotations[foundIndex].removeIf { it.desc.startsWith("Lcom/llamalad7/mixinextras/sugar/") }
             paramAnnotations[foundIndex].add(KiltMixinModifications.createAnnotation(Share::class.java, mutableMapOf<String, Any>(
                 "value" to share.value,
                 "namespace" to share.namespace
@@ -181,7 +185,8 @@ data class InjectedShareAccessModifier(
                 if (shareIndices.contains(actualIndex))
                     continue
 
-                if (index > callbackInfoIndex) {
+                // A parameter that says by itself where it comes from is no captured local.
+                if (index > callbackInfoIndex && paramAnnotations[actualIndex].isEmpty()) {
                     paramAnnotations[actualIndex].add(KiltMixinModifications.createAnnotation(Local::class.java, mapOf(
                         "ordinal" to totalOccurrences.getOrDefault(descPart.descriptor, 0)
                     )))
@@ -194,7 +199,8 @@ data class InjectedShareAccessModifier(
         newMethod.invisibleParameterAnnotations = paramAnnotations
 
         newMethod.desc = "(${modifiedSplitDescriptor.joinToString("")})${returnType}"
-        newMethod.signature = "(${modifiedMethodSignature.joinToString("")})${returnType}"
+        // A method can have type parameters of its own, and they stand before the others: <E:Ljava/lang/Object;>(...)V
+        newMethod.signature = "${signature.substringBefore('(')}(${modifiedMethodSignature.joinToString("")})${signature.substringAfter(')')}"
 
         newMethod.visitCode()
 
@@ -208,6 +214,7 @@ data class InjectedShareAccessModifier(
             newMethod.visitVarInsn(Opcodes.ALOAD, 0)
 
         val indexOffset = if (Modifier.isStatic(newMethod.access)) 0 else 1
+        val slots = modifiedSplitDescriptor.runningFold(indexOffset) { slot, type -> slot + type.size }
 
         for ((index, descPart) in splitDescriptor.withIndex()) {
             if (!shareIndices.contains(descriptorOrder.indexOf(index))) {
@@ -220,11 +227,11 @@ data class InjectedShareAccessModifier(
                         "F" -> Opcodes.FLOAD
 
                         else -> Opcodes.ALOAD
-                    }, descriptorOrder.indexOf(index) + indexOffset
+                    }, slots[descriptorOrder.indexOf(index)]
                 )
             } else {
                 // Otherwise, time to call the getter.
-                newMethod.visitVarInsn(Opcodes.ALOAD, descriptorOrder.indexOf(index) + indexOffset)
+                newMethod.visitVarInsn(Opcodes.ALOAD, slots[descriptorOrder.indexOf(index)])
                 newMethod.visitMethodInsn(Opcodes.INVOKEINTERFACE, modifiedSplitDescriptor[descriptorOrder.indexOf(index)].descriptor.removePrefix("L").removeSuffix(";"), "get", "()${if (descPart.descriptor.endsWith(";")) "Ljava/lang/Object;" else descPart.descriptor}", true)
 
                 if (descPart.descriptor.endsWith(";"))
@@ -262,16 +269,41 @@ data class InjectedShareAccessModifier(
 
             if (shareIndices.contains(actualIndex)) {
                 val localRefDesc = modifiedSplitDescriptor[actualIndex]
-                newMethod.visitLocalVariable("var${actualIndex}", localRefDesc.descriptor, modifiedParamsSignatures[actualIndex], label0, label2, actualIndex + indexOffset)
+                newMethod.visitLocalVariable("var${actualIndex}", localRefDesc.descriptor, modifiedParamsSignatures[actualIndex], label0, label2, slots[actualIndex])
             } else {
-                newMethod.visitLocalVariable("var${actualIndex}", descPart.descriptor, modifiedParamsSignatures[actualIndex], label0, label2, actualIndex + indexOffset)
+                newMethod.visitLocalVariable("var${actualIndex}", descPart.descriptor, modifiedParamsSignatures[actualIndex], label0, label2, slots[actualIndex])
             }
         }
 
         newMethod.visitEnd()
-        newMethod.visitMaxs(1, splitDescriptor.size + indexOffset)
+        newMethod.visitMaxs(1, slots.last())
 
         return newMethod
+    }
+
+    /** The parameters in a method's signature, such as "TE;" and "Ljava/util/List<TE;>;" in "<E:Ljava/lang/Object;>(TE;Ljava/util/List<TE;>;)V". */
+    private fun splitParameters(signature: String): List<String> {
+        val types = mutableListOf<String>()
+        var start = signature.indexOf('(') + 1
+
+        while (signature[start] != ')') {
+            var end = start
+            while (signature[end] == '[')
+                end++
+
+            if (signature[end] == 'L' || signature[end] == 'T') {
+                var depth = 0
+                while (signature[end] != ';' || depth > 0) {
+                    if (signature[end] == '<') depth++ else if (signature[end] == '>') depth--
+                    end++
+                }
+            }
+
+            types.add(signature.substring(start, end + 1))
+            start = end + 1
+        }
+
+        return types
     }
 
     companion object {

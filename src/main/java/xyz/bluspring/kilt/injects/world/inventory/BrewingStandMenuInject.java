@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.inventory;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.mixin.CreateInitializer;
 import xyz.bluspring.kilt.helpers.mixin.CreateStatic;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.world.inventory.BrewingStandMenuInjection;
 
 @Mixin(BrewingStandMenu.class)
@@ -29,14 +31,24 @@ public abstract class BrewingStandMenuInject {
         return original;
     }
 
+    // Neo: a click with shift puts in what may be brewed here, also when only a mod's recipe takes it
+    @WrapOperation(method = "quickMoveStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/BrewingStandMenu$PotionSlot;mayPlaceItem(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$useBrewingOfLevel(ItemStack stack, Operation<Boolean> original, @Local(argsOnly = true) Player player) {
+        PotionBrewing brewing = player.level().potionBrewing();
+        if (OpenHandler.isOpen())
+            return BrewingStandMenuInjection.PotionSlotInjection.mayPlaceItem(brewing, stack);
+
+        BrewingStandMenuInjection.PotionSlotInjection.kilt$potionBrewing.set(brewing);
+        try {
+            return original.call(stack);
+        } finally {
+            BrewingStandMenuInjection.PotionSlotInjection.kilt$potionBrewing.remove();
+        }
+    }
+
     @Mixin(BrewingStandMenu.PotionSlot.class)
     public abstract static class PotionSlotInject implements BrewingStandMenuInjection.PotionSlotInjection {
-        @Shadow public static boolean mayPlaceItem(ItemStack itemStack) {
-            throw new IllegalStateException();
-        }
-
         @Unique private PotionBrewing potionBrewing = PotionBrewing.EMPTY;
-        @Unique private static final ThreadLocal<PotionBrewing> kilt$potionBrewing = ThreadLocal.withInitial(() -> PotionBrewing.EMPTY);
 
         public PotionSlotInject(Container container, int slot, int x, int y) {}
 
@@ -66,10 +78,7 @@ public abstract class BrewingStandMenuInject {
 
         @CreateStatic
         private static boolean mayPlaceItem(PotionBrewing potionBrewing, ItemStack stack) {
-            kilt$potionBrewing.set(potionBrewing);
-            var result = mayPlaceItem(stack);
-            kilt$potionBrewing.remove();
-            return result;
+            return BrewingStandMenuInjection.PotionSlotInjection.mayPlaceItem(potionBrewing, stack);
         }
 
         @Override

@@ -39,6 +39,9 @@ public abstract class FabricModelAccessMixin {
     @Inject(method = "getModelRenderTypes", at = @At("HEAD"), cancellable = true)
     private void kilt$tryGetNeoRenderTypes(BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos, RandomSource random, SodiumModelData modelData, CallbackInfoReturnable<Iterable<RenderType>> cir) {
         ModelData actualModelData = Objects.requireNonNullElse((ModelData) (Object) modelData, ModelData.EMPTY);
+        if (KiltClientHelper.isKnownAsVanilla(actualModelData, state, model))
+            return;
+
         ChunkRenderTypeSet renderTypes = model.getRenderTypes(state, random, actualModelData);
         if (!KiltClientHelper.shouldFallbackToVanilla(actualModelData, state, renderTypes, model)) {
             cir.setReturnValue(renderTypes);

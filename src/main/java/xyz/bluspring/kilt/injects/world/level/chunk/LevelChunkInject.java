@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level.chunk;
 
 import java.util.List;
@@ -13,7 +14,6 @@ import net.neoforged.neoforge.attachment.AttachmentInternals;
 import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import net.neoforged.neoforge.common.world.LevelChunkAuxiliaryLightManager;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -119,7 +119,7 @@ public abstract class LevelChunkInject extends ChunkAccess implements IAttachmen
     @Unique private final LevelChunkAuxiliaryLightManager auxLightManager = new LevelChunkAuxiliaryLightManager((LevelChunk) (Object) this);
 
     @Override
-    public @Nullable AuxiliaryLightManager getAuxLightManager(ChunkPos pos) {
+    public LevelChunkAuxiliaryLightManager getAuxLightManager(ChunkPos pos) {
         return this.auxLightManager;
     }
 

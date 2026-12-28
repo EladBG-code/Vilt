@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.chunk;
 
 import java.util.List;
@@ -20,6 +21,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.OpenHandler;
 import xyz.bluspring.kilt.injections.client.renderer.chunk.SectionCompilerInjection;
 import xyz.bluspring.kilt.util.client.KiltClientHelper;
 
@@ -56,6 +59,11 @@ public abstract class SectionCompilerInject implements SectionCompilerInjection 
         }
     }
 
+    @Forwarder
+    private SectionCompiler.Results kilt$forwardCompile(SectionPos pos, RenderChunkRegion region, VertexSorting sorting, SectionBufferBuilderPack bufferBuilderPack) {
+        return this.compile(pos, region, sorting, bufferBuilderPack, this.kilt$additionalRenderers.get());
+    }
+
     @Definition(id = "blockState", local = @Local(type = BlockState.class))
     @Definition(id = "getRenderShape", method = "Lnet/minecraft/world/level/block/state/BlockState;getRenderShape()Lnet/minecraft/world/level/block/RenderShape;")
     @Definition(id = "MODEL", field = "Lnet/minecraft/world/level/block/RenderShape;MODEL:Lnet/minecraft/world/level/block/RenderShape;")
@@ -65,12 +73,20 @@ public abstract class SectionCompilerInject implements SectionCompilerInjection 
         if (original) {
             var model = this.blockRenderer.getBlockModel(state);
             var modelData = region.getModelData(pos);
+
+            // Kilt: nearly every block in a world, so it's asked before anything else.
+            if (KiltClientHelper.isKnownAsVanilla(modelData, state, model)) {
+                return true;
+            }
+
             modelData = model.getModelData(region, pos, state, modelData);
             randomSource.setSeed(state.getSeed(pos));
 
             ChunkRenderTypeSet renderTypes = model.getRenderTypes(state, randomSource, modelData);
             // Kilt: Fallback to Vanilla
-            if (KiltClientHelper.shouldFallbackToVanilla(modelData, state, renderTypes, model)) {
+            // Not where a mixin of a NeoForge mod changes the call below. Only Minecraft's own call can draw the models of Fabric's renderer.
+            boolean isOpen = OpenHandler.isOpen() && model.isVanillaAdapter();
+            if (!isOpen && KiltClientHelper.shouldFallbackToVanilla(modelData, state, renderTypes, model)) {
                 return true;
             }
 

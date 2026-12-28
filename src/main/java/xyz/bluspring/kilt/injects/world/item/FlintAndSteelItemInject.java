@@ -1,27 +1,31 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import xyz.bluspring.kilt.util.KiltHelper;
+import xyz.bluspring.kilt.helpers.FireLighting;
 
-import net.minecraft.core.BlockPos;import net.minecraft.world.InteractionResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 @Mixin(FlintAndSteelItem.class)
 public abstract class FlintAndSteelItemInject extends Item {
@@ -39,26 +43,23 @@ public abstract class FlintAndSteelItemInject extends Item {
         stateRef.set(state.getToolModifiedState(context, ItemAbilities.FIRESTARTER_LIGHT, false));
     }
 
-    @Definition(id = "canLight", method = "Lnet/minecraft/world/level/block/CandleCakeBlock;canLight(Lnet/minecraft/world/level/block/state/BlockState;)Z")
-    @Definition(id = "blockState", local = @Local(type = BlockState.class))
-    @Expression("canLight(blockState) == 0")
-    @ModifyExpressionValue(method = "useOn", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean kilt$checkHasToolModified(boolean original, @Share("blockstate2") LocalRef<BlockState> stateRef) {
-        return original && stateRef.get() == null;
+    @ModifyExpressionValue(method = "useOn", at = {
+        @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CampfireBlock;canLight(Lnet/minecraft/world/level/block/state/BlockState;)Z"),
+        @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CandleBlock;canLight(Lnet/minecraft/world/level/block/state/BlockState;)Z"),
+        @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/CandleCakeBlock;canLight(Lnet/minecraft/world/level/block/state/BlockState;)Z")
+    })
+    private boolean kilt$checkHasToolModified(boolean original, @Local BlockState state, @Share("blockstate2") LocalRef<BlockState> stateRef) {
+        return FireLighting.canLight(original, state, stateRef.get());
     }
 
-    @Definition(id = "blockState", local = @Local(type = BlockState.class))
-    @Definition(id = "setValue", method = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;")
-    @Definition(id = "LIT", field = "Lnet/minecraft/world/level/block/state/properties/BlockStateProperties;LIT:Lnet/minecraft/world/level/block/state/properties/BooleanProperty;")
-    @Definition(id = "BlockState", type = BlockState.class)
-    @Expression("(BlockState) blockState.setValue(LIT, true)")
-    @ModifyExpressionValue(method = "useOn", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private BlockState kilt$tryUseCustomState(BlockState original, @Local BlockState state, @Share("blockstate2") LocalRef<BlockState> stateRef) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "getToolModifiedState", UseOnContext.class, ItemAbility.class, boolean.class)) {
+    @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;setValue(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Object;"))
+    private Object kilt$tryUseCustomState(BlockState instance, Property<?> property, Comparable<?> value, Operation<Object> original, @Share("blockstate2") LocalRef<BlockState> stateRef) {
+        // Kilt: The block of a mod may turn into another block, one that has no "lit" to set.
+        if (FireLighting.isOfMod(instance, stateRef.get())) {
             return stateRef.get();
         }
 
-        return original;
+        return original.call(instance, property, value);
     }
 
     @Override

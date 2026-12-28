@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.item.alchemy;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.neoforged.neoforge.common.extensions.IAttributeExtension;
 import net.neoforged.neoforge.common.util.AttributeUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +27,10 @@ public abstract class PotionContentsInject {
         return new IteratorWrapper<>(original, value -> {
             if (value instanceof Pair) {
                 var pair = ((Pair<Holder<Attribute>, AttributeModifier>) value);
-                if (KiltHelper.INSTANCE.hasMethodOverride(pair.getFirst().value().getClass(), Attribute.class, "toComponent", AttributeModifier.class, TooltipFlag.class)) {
+                var attribute = pair.getFirst().value().getClass();
+
+                if (KiltHelper.INSTANCE.hasMethodOverride(attribute, IAttributeExtension.class, "toComponent", AttributeModifier.class, TooltipFlag.class)
+                    || KiltHelper.INSTANCE.hasMethodOverride(attribute, IAttributeExtension.class, "toValueComponent", AttributeModifier.Operation.class, double.class, TooltipFlag.class)) {
                     tooltipAdder.accept(pair.getFirst().value().toComponent(pair.getSecond(), AttributeUtil.getTooltipFlag()));
                     return null;
                 }

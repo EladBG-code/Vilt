@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -12,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.server.packs.repository.Pack;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.spongepowered.asm.mixin.Final;
@@ -23,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
 import xyz.bluspring.kilt.injections.client.OptionsInjection;
 
 import java.io.File;
@@ -61,6 +64,16 @@ public abstract class OptionsInject implements OptionsInjection {
         this.kilt$loadOptionsLimited = limited;
         this.load();
         this.kilt$loadOptionsLimited = false;
+    }
+
+    @Forwarder
+    private void kilt$forwardLoad() {
+        this.load(this.kilt$loadOptionsLimited);
+    }
+
+    @ModifyExpressionValue(method = "updateResourcePacks", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/repository/Pack;isFixedPosition()Z"))
+    private boolean kilt$leaveOutHiddenPacks(boolean original, @Local Pack pack) {
+        return original || pack.isHidden();
     }
 
     @Inject(method = "processOptions", at = @At("HEAD"))
@@ -150,14 +163,11 @@ public abstract class OptionsInject implements OptionsInjection {
 
     @ModifyArg(method = "processOptions", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;getKey(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key;"))
     private String kilt$tryReadModifierFromString(String name, @Local KeyMapping keyMapping) {
-        if (name.indexOf(':') != -1) {
-            var split = name.split(":");
+        var split = name.split(":");
 
-            keyMapping.setKeyModifierAndCode(KeyModifier.valueFromString(split[1]), InputConstants.getKey(split[0]));
-            return split[0];
-        }
-
-        return name;
+        // A key without a modifier in the file has none, also when its mod gives it one: the player took it off.
+        keyMapping.setKeyModifierAndCode(split.length > 1 ? KeyModifier.valueFromString(split[1]) : KeyModifier.NONE, InputConstants.getKey(split[0]));
+        return split[0];
     }
 
     @Unique

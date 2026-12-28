@@ -1,4 +1,5 @@
 // TRACKED HASH: 853e9e4639ba453c25a048d0905ec758c41a51dd
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.server.level;
 
 import java.util.Collection;
@@ -18,7 +19,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.neoforged.neoforge.attachment.AttachmentSync;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.LevelAttachmentsSavedData;
@@ -34,6 +34,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -44,6 +45,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xyz.bluspring.kilt.helpers.EventListeners;
 import xyz.bluspring.kilt.injections.server.level.ServerLevelInjection;
 
 import net.minecraft.core.BlockPos;
@@ -63,6 +65,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
@@ -70,6 +73,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LightningRodBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -91,7 +96,8 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
     @Shadow @Final private ServerLevelData serverLevelData;
     @Shadow @Final private MinecraftServer server;
 
-    @Unique final Int2ObjectMap<PartEntity<?>> kilt$entityParts = new Int2ObjectOpenHashMap<>();
+    // In NeoForge this holds the parts of every multipart entity, not only the dragon's. Attacks look parts up here.
+    @Shadow @Final Int2ObjectMap<EnderDragonPart> dragonParts;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void kilt$addInitCapabilities(MinecraftServer server, Executor dispatcher, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey dimension, LevelStem levelStem, ChunkProgressListener progressListener, boolean isDebug, long biomeZoomSeed, List customSpawners, boolean tickTime, RandomSequences randomSequences, CallbackInfo ci) {
@@ -130,6 +136,14 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
         return advanceDaytime();
     }
 
+    @Definition(id = "is", method = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z")
+    @Definition(id = "LIGHTNING_ROD", field = "Lnet/minecraft/world/level/block/Blocks;LIGHTNING_ROD:Lnet/minecraft/world/level/block/Block;")
+    @Expression("?.is(LIGHTNING_ROD)")
+    @WrapOperation(method = "tickChunk", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$noHorseTrapOnRodsOfMods(BlockState state, Block block, Operation<Boolean> original) {
+        return original.call(state, block) || state.getBlock() instanceof LightningRodBlock;
+    }
+
     @WrapOperation(method = "tickPrecipitation", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;shouldFreeze(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z"))
     private boolean kilt$checkAreaLoaded(Biome instance, LevelReader level, BlockPos pos, Operation<Boolean> original) {
         return this.isAreaLoaded(pos, 1) && original.call(instance, level, pos);
@@ -142,10 +156,13 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
 
     @WrapOperation(method = "tickNonPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V"))
     private void kilt$callEntityTickEvents(Entity instance, Operation<Void> original) {
-        if (!EventHooks.fireEntityTickPre(instance).isCanceled()) {
-            original.call(instance);
+        if (EventListeners.any(EntityTickEvent.Pre.class) && EventHooks.fireEntityTickPre(instance).isCanceled())
+            return;
+
+        original.call(instance);
+
+        if (EventListeners.any(EntityTickEvent.Post.class))
             EventHooks.fireEntityTickPost(instance);
-        }
     }
 
     @Inject(method = "save", at = @At("TAIL"))
@@ -240,13 +257,14 @@ public abstract class ServerLevelInject extends Level implements ServerLevelInje
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Int2ObjectMap<PartEntity<?>> kilt$getEntityParts() {
-        return this.kilt$entityParts;
+        return (Int2ObjectMap<PartEntity<?>>) (Int2ObjectMap<?>) this.dragonParts;
     }
 
     @Override
     public Collection<PartEntity<?>> kilt$getPartEntities() {
-        return this.kilt$entityParts.values();
+        return this.kilt$getEntityParts().values();
     }
 
     @Override

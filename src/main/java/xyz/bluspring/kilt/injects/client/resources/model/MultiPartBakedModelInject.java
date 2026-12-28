@@ -1,4 +1,5 @@
 // TRACKED HASH: a6a92c5ed3c30e0c66da8293c5f764431f4fee0f
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import com.bawnorton.mixinsquared.TargetHandler;
@@ -6,8 +7,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.moulberry.mixinconstraints.annotations.IfModAbsent;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
@@ -35,13 +34,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection;
 import xyz.bluspring.kilt.injections.client.resources.model.MultiPartBakedModelInjection;
 
 import java.util.*;
 import java.util.function.Predicate;
 
 @Mixin(value = MultiPartBakedModel.class, priority = 1050)
-public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, MultiPartBakedModelInjection {
+public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, MultiPartBakedModelInjection, ModelOfPartsInjection {
     @Shadow @Final private Map<BlockState, BitSet> selectorCache;
     @Shadow @Final private List<Pair<Predicate<BlockState>, BakedModel>> selectors;
 
@@ -93,17 +94,22 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
 
         var result = this.getQuads(state, direction, randomSource);
 
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        // The first values, and no remove(): that one is slow, and this runs seven times for a block.
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
 
         return result;
     }
 
+    @Forwarder(first = true)
+    private List<BakedQuad> kilt$forwardGetQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random) {
+        return this.getQuads(state, direction, random, kilt$modelData.get(), kilt$renderType.get());
+    }
+
     @IfModAbsent("sodium")
     @WrapOperation(method = "getQuads", at = @At(value = "INVOKE", target = "Ljava/util/List;addAll(Ljava/util/Collection;)Z"), require = 0)
-    private boolean kilt$useQuadDataIfAvailable(List<BakedQuad> instance, Collection<BakedQuad> es, Operation<Boolean> original, @Local int j, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) RandomSource randomSource, @Share("model") LocalRef<BakedModel> model) {
-        model.set(this.selectors.get(j).getRight());
-        if (kilt$renderType.get() == null || model.get().getRenderTypes(state, randomSource, kilt$modelData.get()).contains(kilt$renderType.get())) {
+    private boolean kilt$useQuadDataIfAvailable(List<BakedQuad> instance, Collection<BakedQuad> es, Operation<Boolean> original, @Local int j, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) RandomSource randomSource) {
+        if (kilt$renderType.get() == null || this.selectors.get(j).getRight().getRenderTypes(state, randomSource, kilt$modelData.get()).contains(kilt$renderType.get())) {
             return original.call(instance, es);
         } else {
             return false;
@@ -173,14 +179,32 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-        var renderTypeSets = new LinkedList<ChunkRenderTypeSet>();
         var selectors = this.getSelectors(state);
+        ChunkRenderTypeSet renderTypes = null;
 
-        for (int i = 0; i < selectors.length(); i++) {
-            if (selectors.get(i))
-                renderTypeSets.add(this.selectors.get(i).getRight().getRenderTypes(state, rand, data));
+        for (int i = selectors.nextSetBit(0); i >= 0; i = selectors.nextSetBit(i + 1)) {
+            var partTypes = this.selectors.get(i).getRight().getRenderTypes(state, rand, data);
+
+            // Kilt: the parts of a fence or a wall all answer with the set of their block, and then that same set is the answer.
+            //       By that it's seen that the block has nothing of its own, and is drawn as in Minecraft.
+            if (renderTypes == null || renderTypes == partTypes)
+                renderTypes = partTypes;
+            else
+                renderTypes = ChunkRenderTypeSet.union(renderTypes, partTypes);
         }
 
-        return ChunkRenderTypeSet.union(renderTypeSets);
+        return renderTypes == null ? ChunkRenderTypeSet.none() : renderTypes;
+    }
+
+    @Override
+    public boolean kilt$areAllParts(BlockState state, Predicate<BakedModel> question) {
+        var selectors = this.getSelectors(state);
+
+        for (int i = selectors.nextSetBit(0); i >= 0; i = selectors.nextSetBit(i + 1)) {
+            if (!question.test(this.selectors.get(i).getRight()))
+                return false;
+        }
+
+        return true;
     }
 }

@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.projectile;
 
 import java.util.List;
@@ -54,7 +55,7 @@ public abstract class FishingHookInject extends Projectile {
         return original.call(instance.withParameter(LootContextParams.ATTACKING_ENTITY, this.getOwner()), params);
     }
 
-    @Inject(at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;", shift = At.Shift.BEFORE), method = "retrieve", cancellable = true)
+    @Inject(at = @At(value = "FIELD", target = "Lnet/minecraft/advancements/CriteriaTriggers;FISHING_ROD_HOOKED:Lnet/minecraft/advancements/critereon/FishingRodHookedTrigger;", ordinal = 1), method = "retrieve", cancellable = true)
     public void kilt$checkForgeEvent(ItemStack itemStack, CallbackInfoReturnable<Integer> cir, @Local List<ItemStack> list, @Share("kilt$fishEvent") LocalRef<ItemFishedEvent> eventLocalRef) {
         eventLocalRef.set(new ItemFishedEvent(list, this.onGround() ? 2 : 1, (FishingHook) (Object) this));
         NeoForge.EVENT_BUS.post(eventLocalRef.get());

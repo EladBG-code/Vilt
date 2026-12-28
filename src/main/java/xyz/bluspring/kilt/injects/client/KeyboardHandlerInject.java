@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.client;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -39,6 +40,19 @@ public abstract class KeyboardHandlerInject {
     @Unique
     private void kilt$workaround$handleKeyPressInject(long windowPointer, int key, int scanCode, int action, int modifiers) {
         this.kilt$wasKeyPressCancelled = false;
+    }
+
+    // As in NeoForge, mods hear of a key after the screen only when the screen had no use for it, and can take it then.
+    // Before the screen they hear of it in KiltClient.
+
+    @WrapOperation(method = "method_1454", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;keyPressed(III)Z"))
+    private static boolean kilt$onScreenKeyPressedPost(Screen instance, int key, int scanCode, int modifiers, Operation<Boolean> original) {
+        return original.call(instance, key, scanCode, modifiers) || ClientHooks.onScreenKeyPressedPost(instance, key, scanCode, modifiers);
+    }
+
+    @WrapOperation(method = "method_1454", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;keyReleased(III)Z"))
+    private static boolean kilt$onScreenKeyReleasedPost(Screen instance, int key, int scanCode, int modifiers, Operation<Boolean> original) {
+        return original.call(instance, key, scanCode, modifiers) || ClientHooks.onScreenKeyReleasedPost(instance, key, scanCode, modifiers);
     }
 
     @WrapOperation(method = {"method_1458", "method_1473"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/events/GuiEventListener;charTyped(CI)Z"))

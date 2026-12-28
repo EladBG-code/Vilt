@@ -1,4 +1,5 @@
 // TRACKED HASH: 1d8a0b7284d1984f5569698b72ad22e422c65e9a
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.renderer.block.model;
 
 import java.lang.reflect.Type;
@@ -28,6 +29,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import xyz.bluspring.kilt.injections.client.renderer.block.model.BlockModelInjection;
+import xyz.bluspring.kilt.mixin.client.renderer.block.model.ItemOverridesAccessor;
 
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -125,7 +127,7 @@ public abstract class BlockModelInject implements BlockModelInjection {
 
     @Override
     public ItemOverrides getOverrides(ModelBaker baker, BlockModel blockModel, Function<Material, TextureAtlasSprite> spriteGetter) {
-        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(baker, blockModel, this.overrides);
+        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : ItemOverridesAccessor.createItemOverrides(baker, blockModel, this.overrides, spriteGetter);
     }
 
     @Mixin(BlockModel.Deserializer.class)

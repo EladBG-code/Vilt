@@ -1,7 +1,7 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt
 
 import com.google.gson.GsonBuilder
-import com.mojang.datafixers.util.Either
 import io.github.fabricators_of_create.porting_lib.entity.events.EntityEvents
 import io.github.fabricators_of_create.porting_lib.entity.events.living.LivingDropsEvent
 import io.github.fabricators_of_create.porting_lib.entity.events.player.PlayerInteractEvent
@@ -22,8 +22,6 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
-import net.minecraft.util.Unit
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -110,16 +108,26 @@ class Kilt : ModInitializer {
                 event.useItem = TriState.of(forgeEvent.useItem.isTrue)
         }*/
 
+        // The hooks give a result only if a mod stopped the click.
         PlayerInteractEvent.RightClickItem.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onItemRightClick(event.entity, event.hand)
+            CommonHooks.onItemRightClick(event.entity, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.EntityInteract.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onInteractEntity(event.entity, event.target, event.hand)
+            CommonHooks.onInteractEntity(event.entity, event.target, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.EntityInteractSpecific.EVENT.register { event ->
-            event.cancellationResult = CommonHooks.onInteractEntityAt(event.entity, event.target, event.localPos, event.hand)
+            CommonHooks.onInteractEntityAt(event.entity, event.target, event.localPos, event.hand)?.let {
+                event.cancellationResult = it
+                event.isCanceled = true
+            }
         }
 
         PlayerInteractEvent.LeftClickBlock.EVENT.register { event ->
@@ -157,13 +165,6 @@ class Kilt : ModInitializer {
         /*PlayerInteractEvent.RightClickEmpty.EVENT.register { event ->
             CommonHooks.onEmptyClick(event.entity, event.hand)
         }*/
-
-        EntitySleepEvents.ALLOW_SLEEPING.register { player, pos ->
-            if (player !is ServerPlayer) // istg
-                return@register null
-
-            EventHooks.canPlayerStartSleeping(player, pos, Either.right(Unit.INSTANCE)).left().orElse(null)
-        }
 
         EntitySleepEvents.SET_BED_OCCUPATION_STATE.register { entity, pos, state, occupied ->
             if (
@@ -214,10 +215,6 @@ class Kilt : ModInitializer {
                 return@register state.getBedDirection(entity.level(), pos)
             }
             return@register direction
-        }
-
-        EntitySleepEvents.ALLOW_SETTING_SPAWN.register { player, pos ->
-            !EventHooks.onPlayerSpawnSet(player, player.level().dimension(), pos, false)
         }
 
         ServerLifecycleEvents.SERVER_STARTED.register {

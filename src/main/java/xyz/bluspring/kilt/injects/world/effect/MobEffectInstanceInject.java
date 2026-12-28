@@ -1,8 +1,11 @@
 // TRACKED HASH: c90ad9c5c8bd04fe0240bdfe4249e3f318e2cd46
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.effect;
 
 import com.google.common.collect.Sets;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -14,6 +17,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.common.EffectCure;
+import net.neoforged.neoforge.common.extensions.IMobEffectExtension;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.spongepowered.asm.mixin.*;
@@ -37,11 +41,21 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
 
     @Inject(method = "<init>(Lnet/minecraft/core/Holder;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V", at = @At("TAIL"))
     private void kilt$storeEffectCures(Holder effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon, MobEffectInstance hiddenEffect, CallbackInfo ci) {
-        this.effect.value().neo$fillEffectCures(this.cures, (MobEffectInstance) (Object) this);
+        this.kilt$fillEffectCures();
+    }
+
+    // The food of a Fabric mod may well name an effect that is registered after it, so then the cures are asked for when they are needed.
+    @Unique
+    private void kilt$fillEffectCures() {
+        if (!this.kilt$hasCures && this.effect.isBound()) {
+            this.kilt$hasCures = true;
+            this.effect.value().neo$fillEffectCures(this.cures, (MobEffectInstance) (Object) this);
+        }
     }
 
     @Inject(method = "<init>(Lnet/minecraft/core/Holder;Lnet/minecraft/world/effect/MobEffectInstance$Details;)V", at = @At("TAIL"))
     private void kilt$copyAllCuresFromDetails(Holder<MobEffect> effect, MobEffectInstance.Details details, CallbackInfo ci) {
+        this.kilt$hasCures = true;
         this.cures.clear();
         ((MobEffectInstanceInjection.DetailsInjection) (Object) details).cures().ifPresent(this.cures::addAll);
     }
@@ -54,16 +68,32 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
 
     @Inject(method = "setDetailsFrom", at = @At("TAIL"))
     private void kilt$copyCuresFromOther(MobEffectInstance effectInstance, CallbackInfo ci) {
+        this.kilt$hasCures = true;
         this.cures.clear();
         this.cures.addAll(effectInstance.neoforge$getCures());
     }
 
-    // TODO: impl sort order
+    @WrapOperation(method = "compareTo(Lnet/minecraft/world/effect/MobEffectInstance;)I", at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 0), @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 2)})
+    private int kilt$useOwnSortOrder(MobEffect effect, Operation<Integer> original) {
+        return kilt$getSortOrder(effect, (MobEffectInstance) (Object) this, original);
+    }
+
+    @WrapOperation(method = "compareTo(Lnet/minecraft/world/effect/MobEffectInstance;)I", at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 1), @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 3)})
+    private int kilt$useOtherSortOrder(MobEffect effect, Operation<Integer> original, @Local(argsOnly = true) MobEffectInstance other) {
+        return kilt$getSortOrder(effect, other, original);
+    }
+
+    @Unique
+    private static int kilt$getSortOrder(MobEffect effect, MobEffectInstance instance, Operation<Integer> color) {
+        return KiltHelper.INSTANCE.hasMethodOverride(effect.getClass(), IMobEffectExtension.class, "getSortOrder", MobEffectInstance.class) ? effect.getSortOrder(instance) : color.call(effect);
+    }
 
     @Unique private final Set<EffectCure> cures = Sets.newIdentityHashSet();
+    @Unique private boolean kilt$hasCures;
 
     @Override
     public Set<EffectCure> neoforge$getCures() {
+        this.kilt$fillEffectCures();
         return cures;
     }
 

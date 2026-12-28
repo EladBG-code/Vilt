@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.animal;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 
 @Mixin(SnowGolem.class)
 public abstract class SnowGolemInject extends AbstractGolem implements IShearable {
@@ -20,7 +22,7 @@ public abstract class SnowGolemInject extends AbstractGolem implements IShearabl
 
     @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
     private boolean kilt$checkMobGriefing(boolean original) {
-        return original || EventHooks.canEntityGrief(this.level(), this);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief(this.level(), this), this.level());
     }
 
     @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z"))

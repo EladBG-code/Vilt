@@ -625,9 +625,7 @@ transitive-extendable method net/minecraft/server/PlayerAdvancements load (Lnet/
 transitive-accessible field net/minecraft/server/MinecraftServer nextTickTimeNanos J
 transitive-mutable field net/minecraft/server/MinecraftServer nextTickTimeNanos J
 transitive-accessible class net/minecraft/server/MinecraftServer$ReloadableResources
-transitive-extendable class net/minecraft/server/MinecraftServer$ReloadableResources
 transitive-accessible method net/minecraft/server/MinecraftServer$ReloadableResources <init> (Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;)V
-transitive-extendable method net/minecraft/server/MinecraftServer$ReloadableResources <init> (Lnet/minecraft/server/packs/resources/CloseableResourceManager;Lnet/minecraft/server/ReloadableServerResources;)V
 transitive-accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
 transitive-extendable method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
 transitive-accessible field net/minecraft/server/level/ServerChunkCache level Lnet/minecraft/server/level/ServerLevel;
@@ -637,9 +635,7 @@ transitive-extendable method net/minecraft/server/level/ServerLevel getEntities 
 transitive-accessible method net/minecraft/server/level/ServerPlayer checkRidingStatistics (DDD)V
 transitive-extendable method net/minecraft/server/level/ServerPlayer checkRidingStatistics (DDD)V
 transitive-accessible class net/minecraft/server/level/ServerPlayer$RespawnPosAngle
-transitive-extendable class net/minecraft/server/level/ServerPlayer$RespawnPosAngle
 transitive-accessible method net/minecraft/server/level/ServerPlayer$RespawnPosAngle <init> (Lnet/minecraft/world/phys/Vec3;F)V
-transitive-extendable method net/minecraft/server/level/ServerPlayer$RespawnPosAngle <init> (Lnet/minecraft/world/phys/Vec3;F)V
 transitive-accessible method net/minecraft/server/packs/FilePackResources <init> (Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/FilePackResources$SharedZipFileAccess;Ljava/lang/String;)V
 transitive-extendable method net/minecraft/server/packs/FilePackResources <init> (Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/FilePackResources$SharedZipFileAccess;Ljava/lang/String;)V
 transitive-accessible class net/minecraft/server/packs/FilePackResources$SharedZipFileAccess
@@ -655,9 +651,7 @@ transitive-extendable method net/minecraft/server/packs/repository/PackRepositor
 transitive-accessible field net/minecraft/server/packs/resources/FallbackResourceManager fallbacks Ljava/util/List;
 transitive-mutable field net/minecraft/server/packs/resources/FallbackResourceManager fallbacks Ljava/util/List;
 transitive-accessible class net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion
-transitive-extendable class net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion
 transitive-accessible method net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion <init> (Ljava/util/Map;Ljava/lang/String;)V
-transitive-extendable method net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion <init> (Ljava/util/Map;Ljava/lang/String;)V
 transitive-accessible method net/minecraft/util/thread/BlockableEventLoop submitAsync (Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;
 transitive-extendable method net/minecraft/util/thread/BlockableEventLoop submitAsync (Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;
 transitive-accessible field net/minecraft/world/damagesource/CombatTracker INTENTIONAL_GAME_DESIGN_STYLE Lnet/minecraft/network/chat/Style;
@@ -677,9 +671,7 @@ transitive-extendable method net/minecraft/world/damagesource/DamageSources sour
 transitive-accessible field net/minecraft/world/damagesource/DamageSources damageTypes Lnet/minecraft/core/Registry;
 transitive-mutable field net/minecraft/world/damagesource/DamageSources damageTypes Lnet/minecraft/core/Registry;
 transitive-accessible method net/minecraft/world/effect/MobEffect$AttributeTemplate <init> (Lnet/minecraft/resources/ResourceLocation;DLnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)V
-transitive-extendable method net/minecraft/world/effect/MobEffect$AttributeTemplate <init> (Lnet/minecraft/resources/ResourceLocation;DLnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)V
 transitive-accessible class net/minecraft/world/effect/MobEffect$AttributeTemplate
-transitive-extendable class net/minecraft/world/effect/MobEffect$AttributeTemplate
 transitive-accessible field net/minecraft/world/entity/Entity ENTITY_COUNTER Ljava/util/concurrent/atomic/AtomicInteger;
 transitive-mutable field net/minecraft/world/entity/Entity ENTITY_COUNTER Ljava/util/concurrent/atomic/AtomicInteger;
 transitive-accessible method net/minecraft/world/entity/Entity getEncodeId ()Ljava/lang/String;
@@ -728,9 +720,7 @@ transitive-extendable class net/minecraft/world/entity/npc/VillagerTrades$Tipped
 transitive-accessible class net/minecraft/world/entity/npc/VillagerTrades$TreasureMapForEmeralds
 transitive-extendable class net/minecraft/world/entity/npc/VillagerTrades$TreasureMapForEmeralds
 transitive-accessible class net/minecraft/world/entity/npc/VillagerTrades$TypeSpecificTrade
-transitive-extendable class net/minecraft/world/entity/npc/VillagerTrades$TypeSpecificTrade
 transitive-accessible method net/minecraft/world/entity/npc/VillagerTrades$TypeSpecificTrade <init> (Ljava/util/Map;)V
-transitive-extendable method net/minecraft/world/entity/npc/VillagerTrades$TypeSpecificTrade <init> (Ljava/util/Map;)V
 transitive-accessible method net/minecraft/world/entity/npc/VillagerType <init> (Ljava/lang/String;)V
 transitive-accessible method net/minecraft/world/entity/player/Player closeContainer ()V
 transitive-extendable method net/minecraft/world/entity/player/Player closeContainer ()V
@@ -797,13 +787,9 @@ transitive-accessible method net/minecraft/world/item/context/UseOnContext <init
 transitive-extendable method net/minecraft/world/item/context/UseOnContext <init> (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/BlockHitResult;)V
 transitive-accessible method net/minecraft/world/item/crafting/Ingredient fromValues (Ljava/util/stream/Stream;)Lnet/minecraft/world/item/crafting/Ingredient;
 transitive-accessible class net/minecraft/world/item/crafting/Ingredient$ItemValue
-transitive-extendable class net/minecraft/world/item/crafting/Ingredient$ItemValue
 transitive-accessible method net/minecraft/world/item/crafting/Ingredient$ItemValue <init> (Lnet/minecraft/world/item/ItemStack;)V
-transitive-extendable method net/minecraft/world/item/crafting/Ingredient$ItemValue <init> (Lnet/minecraft/world/item/ItemStack;)V
 transitive-accessible class net/minecraft/world/item/crafting/Ingredient$TagValue
-transitive-extendable class net/minecraft/world/item/crafting/Ingredient$TagValue
 transitive-accessible method net/minecraft/world/item/crafting/Ingredient$TagValue <init> (Lnet/minecraft/tags/TagKey;)V
-transitive-extendable method net/minecraft/world/item/crafting/Ingredient$TagValue <init> (Lnet/minecraft/tags/TagKey;)V
 transitive-accessible class net/minecraft/world/item/crafting/Ingredient$Value
 transitive-extendable class net/minecraft/world/item/crafting/Ingredient$Value
 transitive-accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
@@ -822,9 +808,7 @@ transitive-mutable field net/minecraft/world/level/Level oThunderLevel F
 transitive-accessible field net/minecraft/world/level/Level thunderLevel F
 transitive-mutable field net/minecraft/world/level/Level thunderLevel F
 transitive-accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
-transitive-extendable class net/minecraft/world/level/biome/Biome$ClimateSettings
 transitive-accessible method net/minecraft/world/level/biome/Biome$ClimateSettings <init> (ZFLnet/minecraft/world/level/biome/Biome$TemperatureModifier;F)V
-transitive-extendable method net/minecraft/world/level/biome/Biome$ClimateSettings <init> (ZFLnet/minecraft/world/level/biome/Biome$TemperatureModifier;F)V
 transitive-accessible method net/minecraft/world/level/biome/BiomeGenerationSettings <init> (Ljava/util/Map;Ljava/util/List;)V
 transitive-extendable method net/minecraft/world/level/biome/BiomeGenerationSettings <init> (Ljava/util/Map;Ljava/util/List;)V
 transitive-accessible field net/minecraft/world/level/biome/BiomeGenerationSettings$PlainBuilder features Ljava/util/List;
@@ -1449,8 +1433,19 @@ accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$Ren
 accessible method net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection updateGlobalBlockEntities (Ljava/util/Collection;)V
 accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$SectionTaskResult
 
-# Workarounds needed for certain complex systems, such as ModifiedCloneWorkaroundLoader
-accessible class net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal$CrossbowState
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$BakedOverride <init> ([Lnet/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher;Lnet/minecraft/client/resources/model/BakedModel;)V
+accessible class net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides$PropertyMatcher <init> (IF)V
+
+accessible method net/minecraft/data/DataGenerator$PackGenerator <init> (Lnet/minecraft/data/DataGenerator;ZLjava/lang/String;Lnet/minecraft/data/PackOutput;)V
+accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity litTime I
+accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity litDuration I
+
+accessible method net/minecraft/world/item/BrushItem$DustParticlesDelta <init> (DDD)V
+accessible method net/minecraft/data/HashCache$ProviderCacheBuilder <init> (Ljava/lang/String;Ljava/util/concurrent/ConcurrentMap;)V
+accessible method net/minecraft/client/renderer/texture/Stitcher$Holder <init> (Lnet/minecraft/client/renderer/texture/Stitcher$Entry;II)V
+accessible method net/minecraft/server/MinecraftServer doRunTask (Lnet/minecraft/server/TickTask;)V
+accessible method net/minecraft/server/level/ServerChunkCache$MainThreadExecutor pollTask ()Z
 
 # Kilt's own injected interfaces, these ones are manually inserted for interfaces
 # that can't be automatically generated, such as inner injections.
@@ -1718,3 +1713,5 @@ transitive-inject-interface net/minecraft/world/level/storage/PlayerDataStorage 
 transitive-inject-interface net/minecraft/world/level/storage/PrimaryLevelData xyz/bluspring/kilt/injections/world/level/storage/PrimaryLevelDataInjection
 transitive-inject-interface net/minecraft/world/level/storage/ServerLevelData xyz/bluspring/kilt/injections/world/level/storage/ServerLevelDataInjection
 transitive-inject-interface net/minecraft/world/phys/AABB xyz/bluspring/kilt/injections/world/phys/AABBInjection
+transitive-inject-interface net/minecraft/client/renderer/block/model/ItemOverrides xyz/bluspring/kilt/injections/client/renderer/block/model/ItemOverridesInjection
+transitive-inject-interface net/minecraft/data/registries/RegistriesDatapackGenerator xyz/bluspring/kilt/injections/data/registries/RegistriesDatapackGeneratorInjection

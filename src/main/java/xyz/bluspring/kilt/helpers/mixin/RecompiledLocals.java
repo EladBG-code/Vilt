@@ -58,9 +58,11 @@ public final class RecompiledLocals {
 
     /**
      * The classes NeoForge recompiles, and by method (its name and descriptor) the types whose locals stand in another
-     * order there. All in Mojang's names.
+     * order there, or with a minus before them the types that have no locals there. All in Mojang's names.
      */
     private static final Map<String, Map<String, Set<String>>> CLASSES = readClasses();
+
+    private static final String REMOVED = "-";
 
     private RecompiledLocals() {
     }
@@ -95,16 +97,21 @@ public final class RecompiledLocals {
      * @return the locals before the instruction, by slot, as {@link Locals#getLocalsAt} gives them
      */
     private static LocalVariableNode[] find(LocalVariableNode[] plain, ClassNode owner, MethodNode method, AbstractInsnNode node) {
+        LateInjectors.hideNewLocals(owner, method, node, plain);
         Map<String, Set<String>> methods = CLASSES.get(KiltRemapper.INSTANCE.unmapClass(owner.name));
         if (methods == null)
             return plain;
 
         try {
+            Set<String> types = changedTypes(methods, owner, method);
+            hideRemovedLocals(plain, method, types);
             LocalVariableNode[] recompiled = findRecompiled(owner, method, node);
             if (recompiled == null)
                 return plain;
+            LateInjectors.hideNewLocals(owner, method, node, recompiled);
+            hideRemovedLocals(recompiled, method, types);
 
-            LocalVariableNode[] merged = merge(plain, recompiled, method, reorderedTypes(methods, owner, method));
+            LocalVariableNode[] merged = merge(plain, recompiled, method, types);
             if (LOGGER.isDebugEnabled() && !describe(plain).equals(describe(merged)))
                 LOGGER.debug("{}.{}{} at instruction {}: {} instead of {}", owner.name, method.name, method.desc,
                     method.instructions.indexOf(node), describe(merged), describe(plain));
@@ -116,20 +123,33 @@ public final class RecompiledLocals {
         }
     }
 
-    /** The types whose locals {@link #merge} has to leave alone, in the names the game runs with. */
-    private static Set<String> reorderedTypes(Map<String, Set<String>> methods, ClassNode owner, MethodNode method) {
+    /** The types that the table has for a method, in the names the game runs with. */
+    private static Set<String> changedTypes(Map<String, Set<String>> methods, ClassNode owner, MethodNode method) {
         if (methods.isEmpty())
             return Set.of();
 
+        String descriptor = KiltRemapper.INSTANCE.remapDescriptor(method.desc, true);
+        Set<String> types = new HashSet<>();
+        for (String type : methods.getOrDefault(mojangName(owner, method) + descriptor, Set.of())) {
+            boolean isRemoved = type.startsWith(REMOVED);
+            types.add((isRemoved ? REMOVED : "") + KiltRemapper.INSTANCE.remapDescriptor(isRemoved ? type.substring(1) : type));
+        }
+        return types;
+    }
+
+    /** Takes out the locals that NeoForge's patch removed. A mixin that takes the locals in a row would get them for others. */
+    private static void hideRemovedLocals(LocalVariableNode[] locals, MethodNode method, Set<String> types) {
+        for (int slot = Bytecode.getFirstNonArgLocalIndex(method); slot < locals.length; slot++) {
+            if (locals[slot] != null && types.contains(REMOVED + locals[slot].desc) && method.localVariables.contains(locals[slot]))
+                locals[slot] = null;
+        }
+    }
+
+    /** The name that Mojang gave a method of the game. */
+    static String mojangName(ClassNode owner, MethodNode method) {
         // In a development environment the game runs with Mojang's names, and this mapping doesn't know its classes.
         IMappingFile.IClass mapping = KiltRemapper.INSTANCE.getIntermediaryMojMapping().getClass(owner.name);
-        String name = mapping == null ? method.name : mapping.remapMethod(method.name, method.desc);
-        String descriptor = KiltRemapper.INSTANCE.remapDescriptor(method.desc, true);
-
-        Set<String> types = new HashSet<>();
-        for (String type : methods.getOrDefault(name + descriptor, Set.of()))
-            types.add(KiltRemapper.INSTANCE.remapDescriptor(type));
-        return types;
+        return mapping == null ? method.name : mapping.remapMethod(method.name, method.desc);
     }
 
     /** Mixin's answer for the same method with the frames of javac, or null when it has none that can be exchanged. */
@@ -137,7 +157,7 @@ public final class RecompiledLocals {
         List<FrameNode> frames = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions) {
             if (insn instanceof FrameNode frame) {
-                if (frame.type != Opcodes.F_NEW)
+                if (frame.type != Opcodes.F_NEW && frame.type != Opcodes.F_FULL)
                     return null;
                 frames.add(frame);
             }
@@ -146,24 +166,16 @@ public final class RecompiledLocals {
             return null;
 
         List<List<Object>> javacLocals = new ArrayList<>();
-        MethodNode compressed = new MethodNode(method.access, method.name, method.desc, null, null);
-        List<Object> before = JavacFrames.initial(owner, method);
-        for (FrameNode frame : frames) {
-            List<Object> now = JavacFrames.locals(owner, method, frame);
-            compressed.instructions.add(JavacFrames.compress(before, now, frame));
-            javacLocals.add(now);
-            before = now;
-        }
+        for (FrameNode frame : frames)
+            javacLocals.add(JavacFrames.locals(owner, method, frame));
 
-        // Mixin goes by the frames in the method, and by their form in the class file, which it keeps in the ClassInfo.
-        // Both have javac's for the length of one question.
-        ClassInfo classInfo = ClassInfo.forName(owner.name);
-        List<ClassInfo.FrameData> frameData = classInfo.findMethod(method, method.access | ClassInfo.INCLUDE_INITIALISERS).getFrames();
+        // Both the method and what Mixin knows about it have javac's frames for the length of one question.
+        List<ClassInfo.FrameData> frameData = ClassInfo.forName(owner.name).findMethod(method, method.access | ClassInfo.INCLUDE_INITIALISERS).getFrames();
         List<ClassInfo.FrameData> originalData = List.copyOf(frameData);
         List<List<Object>> originalLocals = new ArrayList<>();
         try {
             frameData.clear();
-            frameData.addAll(classInfo.new Method(compressed).getFrames());
+            frameData.addAll(JavacFrames.describe(owner, method, frames, javacLocals));
             for (int i = 0; i < frames.size(); i++) {
                 originalLocals.add(frames.get(i).local);
                 frames.get(i).local = javacLocals.get(i);

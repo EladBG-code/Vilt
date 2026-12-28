@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.remap.fixers
 
 import com.google.common.collect.HashMultimap
@@ -14,7 +15,16 @@ object WorkaroundFixer : GenericClassFixer {
 
     private val mappingResolver = FabricLoader.getInstance().mappingResolver
 
+    /** The name a method has in Vilt, if it can't have the one from NeoForge because another mod's method has it. */
+    fun remapMethod(owner: String, name: String, descriptor: String): String {
+        return insnConflictRemapProviders
+            .map { it.remapMethod(owner, name, descriptor) }
+            .firstOrNull { it != name }
+            ?: name
+    }
+
     private val customSlotMapped = KiltRemapper.remapClass("net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen\$CustomCreativeSlot")
+    private val ingredientMapped = KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient")
 
     override fun fixClass(classNode: ClassNode) {
         val methodReplace = mutableListOf<MethodNode>()
@@ -86,12 +96,19 @@ object WorkaroundFixer : GenericClassFixer {
                         newNodeMap[insnNode] = MethodInsnNode(Opcodes.INVOKESTATIC, "xyz/bluspring/kilt/util/KiltHelper", "handleSystemExit", insnNode.desc)
                     }
 
+                    // FerriteCore looks for this field in the code of its class by itself, and stops the game without it.
+                    is LdcInsnNode if classNode.name == "malte0811/ferritecore/PlatformHooks" && insnNode.cst == "values" -> {
+                        newNodeMap[insnNode] = LdcInsnNode(KiltRemapper.enhancedRemapper.mapFieldName(
+                            "net/minecraft/world/level/block/state/StateHolder", "values", "Lit/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap;"
+                        ))
+                    }
+
                     is TypeInsnNode if insnNode.opcode == Opcodes.INSTANCEOF && insnNode.desc == "org/violetmoon/quark/mixin/mixins/client/accessor/AccessorCustomCreativeSlot" -> {
                         newNodeMap[insnNode] = TypeInsnNode(Opcodes.INSTANCEOF, customSlotMapped)
                     }
 
                     is TypeInsnNode if insnNode.opcode == Opcodes.NEW
-                        && insnNode.desc == KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient")
+                        && insnNode.desc == ingredientMapped
                     -> {
                         var currentInsn = insnNode.next
                         while (currentInsn != null && (currentInsn !is MethodInsnNode || currentInsn.opcode != Opcodes.INVOKESPECIAL || currentInsn.owner != insnNode.desc || currentInsn.desc != "(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V")) {
@@ -103,7 +120,7 @@ object WorkaroundFixer : GenericClassFixer {
                     }
 
                     is MethodInsnNode if insnNode.opcode == Opcodes.INVOKESPECIAL
-                        && insnNode.owner == KiltRemapper.remapClass("net/minecraft/world/item/crafting/Ingredient") && insnNode.name == "<init>"
+                        && insnNode.owner == ingredientMapped && insnNode.name == "<init>"
                         && insnNode.desc == "(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V" -> {
                         newNodeMap[insnNode] = MethodInsnNode(
                             insnNode.opcode,

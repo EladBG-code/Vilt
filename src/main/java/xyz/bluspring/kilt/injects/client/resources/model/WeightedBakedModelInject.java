@@ -1,4 +1,5 @@
 // TRACKED HASH: 2ea7001a7c90b80f52417cae8858b9c1cbe2be58
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.resources.model;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,11 +29,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 @Mixin(WeightedBakedModel.class)
-public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
+public abstract class WeightedBakedModelInject implements IDynamicBakedModel, ModelOfPartsInjection {
     @Shadow public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random);
 
     @Shadow @Final private BakedModel wrapped;
@@ -48,10 +52,16 @@ public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
 
         var result = this.getQuads(state, side, rand);
 
-        kilt$modelData.remove();
-        kilt$renderType.remove();
+        // The first values, and no remove(): that one is slow, and this runs seven times for a block.
+        kilt$modelData.set(ModelData.EMPTY);
+        kilt$renderType.set(null);
 
         return result;
+    }
+
+    @Forwarder(first = true)
+    private List<BakedQuad> kilt$forwardGetQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return this.getQuads(state, side, rand, kilt$modelData.get(), kilt$renderType.get());
     }
 
     @WrapOperation(method = "method_33461", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;getQuads(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
@@ -87,6 +97,16 @@ public abstract class WeightedBakedModelInject implements IDynamicBakedModel {
         return WeightedRandom.getWeightedItem(this.list, Math.abs((int) rand.nextLong()) % this.totalWeight)
             .map(modelWrapper -> modelWrapper.data().getRenderTypes(state, rand, data))
             .orElse(ChunkRenderTypeSet.none());
+    }
+
+    @Override
+    public boolean kilt$areAllParts(BlockState state, Predicate<BakedModel> question) {
+        for (var wrapper : this.list) {
+            if (!question.test(wrapper.data()))
+                return false;
+        }
+
+        return true;
     }
 
     @Override

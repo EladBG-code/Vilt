@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.world.item.crafting;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public interface IngredientInjection extends FabricIngredient {
     }
 
     default boolean isSimple() {
-        return this.requiresTesting();
+        return !this.requiresTesting();
     }
 
     @Override
@@ -57,9 +58,9 @@ public interface IngredientInjection extends FabricIngredient {
         throw KiltHelper.createMixinException(IngredientInjection.class, "isCustom");
     }
 
-    /*default void kilt$setCustomIngredient(ICustomIngredient customIngredient) {
+    default void kilt$setCustomIngredient(ICustomIngredient customIngredient) {
         throw KiltHelper.createMixinException(IngredientInjection.class, "kilt$setCustomIngredient");
-    }*/
+    }
 
     interface ValueInjection {
         // Kilt: Assuming and hoping mods aren't changing this out of being a map for some weird reason.

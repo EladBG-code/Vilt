@@ -1,4 +1,5 @@
 // TRACKED HASH: 7ec032f8735b23aa563858eb4a3555caa9c5d7ff
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.level;
 
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.helpers.mixin.Extends;
 import xyz.bluspring.kilt.injections.world.level.LevelInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
@@ -43,6 +45,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -81,7 +84,7 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
         posRef.set(pos.immutable());
 
         if (this.captureBlockSnapshots && !this.isClientSide) {
-            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get()));
+            blockSnapshot.set(BlockSnapshot.create(this.dimension, (Level) (Object) this, posRef.get(), flags));
             this.capturedBlockSnapshots.add(blockSnapshot.get());
         }
 
@@ -169,7 +172,7 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
     @Expression("this.getGameRules().getBoolean(RULE_MOBGRIEFING)")
     @ModifyExpressionValue(method = "explode(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/level/ExplosionDamageCalculator;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;ZLnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/Holder;)Lnet/minecraft/world/level/Explosion;", at = @At("MIXINEXTRAS:EXPRESSION"))
     private boolean kilt$checkCanEntityGrief(boolean original, @Local(argsOnly = true) Entity entity) {
-        return original || EventHooks.canEntityGrief((Level) (Object) this, entity);
+        return MobGriefing.decide(original, EventHooks.canEntityGrief((Level) (Object) this, entity), (Level) (Object) this);
     }
 
     /*@Inject(method = "explode(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/level/ExplosionDamageCalculator;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;ZLnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/Holder;)Lnet/minecraft/world/level/Explosion;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Explosion;explode()V"), cancellable = true) // Kilt: handled by Porting Lib
@@ -181,6 +184,14 @@ public abstract class LevelInject implements LevelAccessor, ILevelExtension, Lev
     @Inject(method = "removeBlockEntity", at = @At("TAIL"))
     public void kilt$updateNeighbourOutputSignalsForRemoval(BlockPos pos, CallbackInfo ci) {
         this.updateNeighbourForOutputSignal(pos, this.getBlockState(pos).getBlock());
+    }
+
+    // The dragon's parts are among the part entities added below, so vanilla must not add them as well.
+    @Definition(id = "EnderDragon", type = EnderDragon.class)
+    @Expression("? instanceof EnderDragon")
+    @ModifyExpressionValue(method = {"method_31593", "method_47576"}, at = @At("MIXINEXTRAS:EXPRESSION"))
+    private static boolean kilt$leaveOutDragonParts(boolean original) {
+        return false;
     }
 
     @Inject(method = "getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", at = @At("TAIL"))

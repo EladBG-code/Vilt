@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.loader.mod
 
 import cpw.mods.jarhandling.SecureJar
@@ -10,9 +11,11 @@ import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModLoadingContext
 import net.neoforged.fml.event.IModBusEvent
+import net.neoforged.fml.loading.StringUtils
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo
 import net.neoforged.neoforgespi.language.*
 import net.neoforged.neoforgespi.locating.ForgeFeature
+import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes
 import org.apache.logging.log4j.LogManager
 import org.apache.maven.artifact.versioning.ArtifactVersion
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion
@@ -33,6 +36,7 @@ import java.util.*
 import java.util.function.Supplier
 import java.util.jar.JarFile
 import java.util.jar.Manifest
+import kotlin.io.path.isDirectory
 import kotlin.io.path.toPath
 
 class NeoForgeMod(
@@ -48,13 +52,29 @@ class NeoForgeMod(
 ) : KnitMod(definition), IModInfo {
     private val forgeDependencies = this.definition.dependencies.map { ForgeModDependency(it) }.toMutableList()
 
+    // What mods.toml says of this mod alone, its entry in [[mods]]. The rest is about all of the mods in the file.
+    private val ownConfig: IConfigurable? = this.modConfig.getConfigList("mods")
+        .firstOrNull { it.getConfigElement<String>("modId").orElse(null) == this.definition.id }
+
+    // NeoForge answers from the mod's own entry. FML makes its ModFileInfo from this one too, and asks for what the file
+    // says, so that comes second.
+    private val ownConfigThenFile = object : IConfigurable {
+        override fun <T : Any> getConfigElement(vararg key: String): Optional<T> {
+            return ownConfig?.getConfigElement<T>(*key)?.takeIf { it.isPresent } ?: modConfig.getConfigElement(*key)
+        }
+
+        override fun getConfigList(vararg key: String): List<IConfigurable> {
+            return modConfig.getConfigList(*key)
+        }
+    }
+
     var container: ModContainer by fallback {
         val activeContainer = ModLoadingContext.get().activeContainer
         if (activeContainer.modId == this.modId) {
             return@fallback activeContainer
         }
 
-        throw IllegalStateException("Could not get mod container for ${this.displayName} (${this.modId})")
+        EarlyModContainer(this)
     }
 
     val scanData = ModFileScanData()
@@ -66,13 +86,13 @@ class NeoForgeMod(
 
     private lateinit var secureJar: SecureJar
 
-    val jar: JarFile
-        get() {
-            return JarFile(modFile)
-        }
+    // Opened once, as it is asked for again for each file that is read from it.
+    val jar: JarFile by lazy { JarFile(modFile) }
 
     val coreMods = mutableListOf<CoreMod>()
 
+    // The directories that FML looks in for this mod's files before it asks the mod's jar. The jar itself must not be
+    // one of them: its root would then be the jar file, on another file system than everything else in the mod.
     val paths: MutableList<Path>
         get() = mutableListOf<Path>().apply {
             this.add(this@NeoForgeMod.modFile?.toPath() ?: Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath())
@@ -81,6 +101,8 @@ class NeoForgeMod(
                 this.add(Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath().resolve("../../java/test"))
                 this.add(Kilt::class.java.protectionDomain.codeSource.location.toURI().toPath().resolve("../../../resources/test"))
             }
+
+            this.removeIf { !it.isDirectory() }
         }
 
     fun getSecureJar(): Supplier<SecureJar> {
@@ -91,6 +113,16 @@ class NeoForgeMod(
 
             return@Supplier secureJar
         }
+    }
+
+    // How FML would have found this mod's file: inside the file of another mod, or by itself.
+    val discoveryAttributes: ModFileDiscoveryAttributes by lazy {
+        val packedIn = this.definition.parentId?.let { Kilt.loader.getMod(it) }
+
+        if (packedIn == null || packedIn == this)
+            ModFileDiscoveryAttributes.DEFAULT
+        else
+            ModFileDiscoveryAttributes.DEFAULT.withParent(packedIn.owningFile.file)
     }
 
     fun getFile(name: String): InputStream? {
@@ -152,16 +184,18 @@ class NeoForgeMod(
         return forgeDependencies
     }
 
-    override fun getForgeFeatures(): MutableList<ForgeFeature.Bound> {
-        return mutableListOf()
+    override fun getForgeFeatures(): List<ForgeFeature.Bound> {
+        return this.modConfig.getConfigElement<Map<String, Any>>("features", this.modId).orElse(emptyMap())
+            .map { (name, bound) -> ForgeFeature.Bound(name, bound.toString(), this) }
     }
 
     override fun getNamespace(): String {
-        return this.modConfig.getConfigElement<String>("namespace").orElse(this.modId)
+        return this.ownConfig?.getConfigElement<String>("namespace")?.orElse(null) ?: this.modId
     }
 
-    override fun getModProperties(): MutableMap<String, Any> {
-        return mutableMapOf()
+    // What the mod tells other mods, such as the features of a library that it needs switched on.
+    override fun getModProperties(): Map<String, Any> {
+        return this.modConfig.getConfigElement<Map<String, Any>>("modproperties", this.modId).orElse(emptyMap())
     }
 
     override fun getUpdateURL(): Optional<URL> {
@@ -169,19 +203,19 @@ class NeoForgeMod(
     }
 
     override fun getModURL(): Optional<URL> {
-        return Optional.empty()
+        return Optional.ofNullable(this.ownConfig?.getConfigElement<String>("modUrl")?.orElse(null)).map(StringUtils::toURL)
     }
 
     override fun getLogoFile(): Optional<String> {
-        return Optional.ofNullable(definition.icon)
+        return Optional.of(definition.icon).filter { it.isNotEmpty() }
     }
 
     override fun getLogoBlur(): Boolean {
-        return false
+        return this.ownConfigThenFile.getConfigElement<Boolean>("logoBlur").orElse(true)
     }
 
     override fun getConfig(): IConfigurable {
-        return modConfig
+        return ownConfigThenFile
     }
 
     // Event Bus
@@ -189,10 +223,14 @@ class NeoForgeMod(
 
     val eventBus: IEventBus
         get() {
+            val container = this.container
+
+            // Whoever listens before the mod has its own bus would never hear anything.
+            if (container is EarlyModContainer)
+                throw IllegalStateException("Could not get mod container for ${this.displayName} (${this.modId})")
+
             // Try to focus the container event bus
-            if (this.container.eventBus != null) {
-                return this.container.eventBus!!
-            }
+            container.eventBus?.let { return it }
 
             if (!::lateEventBus.isInitialized) {
                 lateEventBus = BusBuilder.builder().apply {
@@ -271,6 +309,14 @@ class NeoForgeMod(
 
         override fun getReferralURL(): Optional<URL> {
             return Optional.ofNullable(referralUrl)
+        }
+    }
+
+    // Stands in for a mod's container until the mod is loaded. The mixin plugins of mods run that early, and may already
+    // ask for the version of a mod.
+    private class EarlyModContainer(mod: NeoForgeMod) : ModContainer(mod) {
+        override fun getEventBus(): IEventBus? {
+            return null
         }
     }
 

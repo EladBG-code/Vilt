@@ -50,6 +50,15 @@ The game's mods list shows these three as libraries under Vilt, because they don
 | Manningham Mills - Kilt Edition ([Fabric-ASM](https://github.com/KiltMC/Fabric-ASM), as changed by the Kilt project) | Chocohead | [MPL-2.0](LICENSES/MPL-2.0.txt) |
 | [Energy](https://github.com/TechReborn/Energy) | Team Reborn, modmuss50 | MIT |
 
+Three more are there because NeoForge has them, in these versions, and mods use them. The files of the last two hold no
+licence text, so it is here:
+
+| Library | Who made it | Licence |
+| :-- | :-- | :-- |
+| [Night Config](https://github.com/TheElectronWill/night-config) 3.8.3 (`core` and `toml`) | TheElectronWill | [LGPL-3.0](LICENSES/LGPL-3.0-only.txt) |
+| [ANTLR 4 runtime](https://github.com/antlr/antlr4) 4.13.1 | The ANTLR Project | [BSD-3-Clause](LICENSES/BSD-3-Clause-ANTLR.txt) |
+| [JLine](https://github.com/jline/jline3) 3.20.0 (reader and terminal) | The JLine authors | [BSD-3-Clause](LICENSES/BSD-3-Clause-JLine.txt) |
+
 ## Not official
 
 Vilt is not affiliated with Kilt, NeoForged or Fabric. It is not an official Minecraft product, and it is not approved by

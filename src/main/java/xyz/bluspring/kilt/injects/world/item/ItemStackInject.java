@@ -1,4 +1,5 @@
 // TRACKED HASH: debf6874a4415fcbb527c106a281c5bd27a0b454
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import java.util.List;
@@ -15,11 +16,15 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
+import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.MutableDataComponentHolder;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IItemStackExtension;
+import net.neoforged.neoforge.common.util.AttributeTooltipContext;
+import net.neoforged.neoforge.common.util.AttributeUtil;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import org.jetbrains.annotations.Nullable;
@@ -29,15 +34,17 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.helpers.mixin.GameMethod;
 import xyz.bluspring.kilt.injections.world.item.ItemStackInjection;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -109,24 +116,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
 
     @Override
     public InteractionResult onItemUseFirst(UseOnContext context) {
-        this.kilt$callback = c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, c);
         var e = NeoForge.EVENT_BUS.post(new UseItemOnBlockEvent(context, UseItemOnBlockEvent.UsePhase.ITEM_BEFORE_BLOCK));
         if (e.isCanceled()) return e.getCancellationResult().result();
-        var result = this.useOn(context);
-        this.kilt$callback = null;
-        return result;
+        return this.onItemUse(context, c -> this.getItem().onItemUseFirst((ItemStack) (Object) this, context));
+    }
+
+    // Kilt: Minecraft's useOn is what NeoForge has in here, so everything that mods change in it counts for this too.
+    private InteractionResult onItemUse(UseOnContext context, Function<UseOnContext, InteractionResult> callback) {
+        var previous = this.kilt$callback;
+        this.kilt$callback = callback;
+
+        try {
+            return this.useOn(context);
+        } finally {
+            this.kilt$callback = previous;
+        }
     }
 
     @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;useOn(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult kilt$tryUseOnCallback(Item instance, UseOnContext context, Operation<InteractionResult> original) {
-        if (kilt$callback != null) {
-            var value = kilt$callback.apply(context);
-            kilt$callback = null;
+        var callback = this.kilt$callback;
+        if (callback == null)
+            return original.call(instance, context);
 
-            return value;
-        }
-
-        return original.call(instance, context);
+        // Kilt: If the item uses its stack by itself, that is a use of its own.
+        this.kilt$callback = null;
+        return callback.apply(context);
     }
 
     // Kilt: Ignore wrapEncodingExceptions
@@ -182,36 +197,32 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     public void hurtAndBreak(int damage, ServerLevel level, @Nullable LivingEntity entity, Consumer<Item> onBreak) {
         try {
             this.kilt$currentEntity = entity;
-            this.hurtAndBreak(damage, level, null, onBreak);
+            this.hurtAndBreak(damage, level, kilt$asPlayer(entity), onBreak);
         } finally {
             this.kilt$currentEntity = null;
         }
+    }
+
+    @Forwarder
+    private void kilt$forwardHurtAndBreak(int damage, ServerLevel level, @Nullable ServerPlayer player, Consumer<Item> onBreak) {
+        this.hurtAndBreak(damage, level, this.kilt$getOwner(player), onBreak);
+    }
+
+    @Unique
+    private static @Nullable ServerPlayer kilt$asPlayer(@Nullable LivingEntity entity) {
+        return entity instanceof ServerPlayer player ? player : null;
+    }
+
+    @Unique
+    private @Nullable LivingEntity kilt$getOwner(@Nullable ServerPlayer player) {
+        return player == null ? this.kilt$currentEntity : player;
     }
 
     @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
     @Expression("player == null")
     @ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0), argsOnly = true)
     private int kilt$tryHandleDamageItem(int damage, @Local(argsOnly = true) Consumer<Item> onBroken, @Local(argsOnly = true) ServerPlayer player) {
-        var entity = this.kilt$currentEntity != null ? this.kilt$currentEntity : player;
-        return this.getItem().damageItem((ItemStack) (Object) this, damage, entity, onBroken);
-    }
-
-    @Definition(id = "player", local = @Local(type = ServerPlayer.class, argsOnly = true))
-    @Expression("player != null")
-    @ModifyExpressionValue(
-        method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
-        at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1)
-    )
-    private boolean kilt$tryHandleCurrentEntityAsServerPlayer(boolean original) {
-        return original || this.kilt$currentEntity instanceof ServerPlayer;
-    }
-
-    @ModifyArg(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancements/critereon/ItemDurabilityTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/ItemStack;I)V"))
-    private ServerPlayer kilt$tryUseCurrentEntityServerPlayer(ServerPlayer player) {
-        if (this.kilt$currentEntity instanceof ServerPlayer p)
-            return p;
-
-        return player;
+        return this.getItem().damageItem((ItemStack) (Object) this, damage, this.kilt$getOwner(player), onBroken);
     }
 
     @WrapOperation(method = "hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V"))
@@ -249,6 +260,53 @@ public abstract class ItemStackInject implements MutableDataComponentHolder, IIt
     private List<Component> onItemTooltip(List<Component> original, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
         EventHooks.onItemTooltip((ItemStack) (Object) this, player, original, tooltipFlag, tooltipContext);
         return original;
+    }
+
+    @Shadow
+    protected abstract void addAttributeTooltips(Consumer<Component> tooltipAdder, @Nullable Player player);
+
+    @Shadow
+    protected abstract void addModifierTooltip(Consumer<Component> tooltipAdder, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier);
+
+    @Unique private static final ThreadLocal<GatherSkippedAttributeTooltipsEvent> kilt$skippedAttributes = new ThreadLocal<>();
+
+    // Neo: mods can leave out or add lines, and the attributes of mods say themselves how they are written.
+    @WrapOperation(method = "getTooltipLines", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;addAttributeTooltips(Ljava/util/function/Consumer;Lnet/minecraft/world/entity/player/Player;)V"))
+    private void kilt$askModsForAttributeTooltips(ItemStack stack, Consumer<Component> tooltipAdder, @Nullable Player player, Operation<Void> original, @Local(argsOnly = true) Item.TooltipContext context, @Local(argsOnly = true) TooltipFlag flag) {
+        AttributeTooltipContext attributeContext = AttributeTooltipContext.of(player, context, flag);
+
+        // What Fabric mods do to the game's lines would be lost in NeoForge's.
+        if (GameMethod.isChangedByFabricMod(this::addAttributeTooltips) || GameMethod.isChangedByFabricMod(() -> this.addModifierTooltip(null, null, null, null))) {
+            GatherSkippedAttributeTooltipsEvent skipped = new GatherSkippedAttributeTooltipsEvent(stack, attributeContext);
+            if (stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).showInTooltip())
+                NeoForge.EVENT_BUS.post(skipped);
+
+            if (!skipped.isSkippingAll()) {
+                kilt$skippedAttributes.set(skipped);
+                try {
+                    original.call(stack, tooltipAdder, player);
+                } finally {
+                    kilt$skippedAttributes.remove();
+                }
+            }
+
+            NeoForge.EVENT_BUS.post(new AddAttributeTooltipsEvent(stack, tooltipAdder, attributeContext));
+        } else {
+            AttributeUtil.addAttributeTooltips(stack, tooltipAdder, attributeContext);
+        }
+    }
+
+    @WrapOperation(method = "addAttributeTooltips", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V"))
+    private void kilt$leaveOutSkippedAttributes(ItemStack stack, EquipmentSlotGroup group, BiConsumer<Holder<Attribute>, AttributeModifier> adder, Operation<Void> original) {
+        GatherSkippedAttributeTooltipsEvent skipped = kilt$skippedAttributes.get();
+
+        if (skipped == null)
+            original.call(stack, group, adder);
+        else if (!skipped.isSkipped(group))
+            original.call(stack, group, (BiConsumer<Holder<Attribute>, AttributeModifier>) (attribute, modifier) -> {
+                if (!skipped.isSkipped(modifier.id()))
+                    adder.accept(attribute, modifier);
+            });
     }
 
     // Kilt: okay seriously what's the point of this?

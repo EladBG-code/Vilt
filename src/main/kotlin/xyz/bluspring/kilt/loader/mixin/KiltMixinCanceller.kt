@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.loader.mixin
 
 import com.bawnorton.mixinsquared.api.MixinCanceller
@@ -17,7 +18,11 @@ class KiltMixinCanceller : MixinCanceller {
         "io.github.fabricators_of_create.porting_lib.attributes.mixin.common.DataFixersMixin", // we handle this ourselves too, for the most part.
     )
 
+    /** NeoForge's own loading screen. Vilt has no code in it and shows Minecraft's, which the same mods change too. */
+    private val loadingScreen = "net.neoforged.neoforge.client.loading.NeoForgeLoadingOverlay"
+
     override fun shouldCancel(targetClassNames: List<String>, mixinClassName: String): Boolean {
         return cancelledMixins.contains(mixinClassName)
+            || targetClassNames.singleOrNull()?.replace('/', '.') == loadingScreen && !mixinClassName.startsWith("xyz.bluspring.")
     }
 }

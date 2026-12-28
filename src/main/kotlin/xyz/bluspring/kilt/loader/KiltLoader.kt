@@ -8,11 +8,11 @@ import cpw.mods.modlauncher.Launcher
 import cpw.mods.modlauncher.api.IEnvironment
 import cpw.mods.niofs.union.KiltUnionFileSystemHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.stream.consumeAsFlow
-import kotlinx.coroutines.withContext
 import net.fabricmc.api.EnvType
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.impl.FabricLoaderImpl
@@ -27,7 +27,6 @@ import net.neoforged.fml.loading.FMLPaths
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo
 import net.neoforged.fml.loading.moddiscovery.NightConfigWrapper
 import net.neoforged.fml.loading.modscan.ModClassVisitor
-import net.neoforged.fml.loading.toposort.TopologicalSort
 import net.neoforged.neoforgespi.Environment
 import net.neoforged.neoforgespi.language.IModInfo
 import net.neoforged.neoforgespi.language.IModLanguageLoader
@@ -49,18 +48,19 @@ import xyz.bluspring.kilt.loader.asm.AccessTransformerLoader
 import xyz.bluspring.kilt.loader.asm.EnumExtensionLoader
 import xyz.bluspring.kilt.loader.asm.KiltStaticInjectionFixer
 import xyz.bluspring.kilt.loader.asm.coremod.CoreModLoader
+import xyz.bluspring.kilt.loader.mod.FoundModFile
 import xyz.bluspring.kilt.loader.mod.KiltEnvironment
 import xyz.bluspring.kilt.loader.mod.NeoForgeMod
+import xyz.bluspring.kilt.loader.mod.NeoForgeModOrder
 import xyz.bluspring.kilt.loader.mod.NeoForgeModVersion
 import xyz.bluspring.kilt.loader.mod.NeoForgeVersionConstraint
+import xyz.bluspring.kilt.loader.mod.PackedArtifact
 import xyz.bluspring.kilt.loader.mod.fabric.WrappedFabricModContainer
 import xyz.bluspring.kilt.loader.provider.NoopLanguageLoader
 import xyz.bluspring.kilt.loader.remap.KiltRemapper
 import xyz.bluspring.kilt.shaded.cichlidmc.tinyjson.TinyJson
 import xyz.bluspring.kilt.util.DistUtil
 import xyz.bluspring.kilt.util.KiltHelper
-import xyz.bluspring.kilt.util.buildGraph
-import xyz.bluspring.kilt.workarounds.ModifiedCloneWorkaroundLoader
 import xyz.bluspring.knit.loader.KnitLoader
 import xyz.bluspring.knit.loader.KnitModLoader
 import xyz.bluspring.knit.loader.mod.ModDefinition
@@ -72,7 +72,7 @@ import java.lang.annotation.ElementType
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.util.*
-import java.util.concurrent.ConcurrentHashMap
+import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.Manifest
 import kotlin.io.path.*
@@ -82,6 +82,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     private val loadedModIds = mutableSetOf<String>()
 
     private val bridgedModDefinitions = mutableListOf<ModDefinition>()
+
+    // What each file of a mods folder loads, or why it could not be read.
+    private val scannedFolders = mutableMapOf<Path, Map<Path, Result<List<ModDefinition>>>>()
 
     private val environment = KiltEnvironment()
     var config = KiltLoaderConfig()
@@ -98,12 +101,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
     )
 
     // This over here is a wall of shame for mods that use different mod IDs between their Forge and Fabric variants.
+    // Vilt: Once the mods are known, this holds only those that are not there in their NeoForge variant. A mod that is has its own ID, like any other.
     @get:JvmName("getNeoForgeToFabricMods")
-    val NEOFORGE_TO_FABRIC_MODS = mapOf(
+    var NEOFORGE_TO_FABRIC_MODS = mapOf(
         // Forge ID -> Fabric ID
         "cloth_config" to "cloth-config",
         "playeranimator" to "player-animator",
     )
+        private set
 
     // Otherwise, Neo mods trying to target local names end up failing miserably,
     // due to NeoForge's mixin version being on 0.16.4, which notably misses this commit in 0.17.0
@@ -165,8 +170,24 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         if (path.extension != "jar")
             return emptyList()
 
-        // Load all mod definitions. This is recursive, and since we also need to handle JiJ, it's separated into another method.
-        return loadModDefinitions(path)
+        // The same mod or library may be in several files, so the whole folder has to be known before a file can say what it loads.
+        val folder = scannedFolders.getOrPut(path.parent) { scanFolder(path.parent) }
+
+        return folder[path]?.getOrThrow() ?: emptyList()
+    }
+
+    private fun scanFolder(folder: Path): Map<Path, Result<List<ModDefinition>>> {
+        // Load all mod files. This is recursive, and since we also need to handle JiJ, it's separated into another method.
+        val foundFiles = folder.listDirectoryEntries("*.jar")
+            .filter { !it.isDirectory() }
+            .sortedBy { it.fileName.toString() }
+            .associateWith { path -> runCatching { loadModFiles(path) } }
+
+        val chosen = FoundModFile.chooseCopies(foundFiles.values.flatMap { it.getOrDefault(emptyList()) })
+
+        return foundFiles.mapValues { (_, result) ->
+            result.map { files -> files.filter { it in chosen }.flatMap { it.definitions } }
+        }
     }
 
     override fun modExistsNatively(id: String): Boolean {
@@ -194,7 +215,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         return super.getNativeModId(dependencyId, nativeLoaderName)
     }
 
-    private fun loadModDefinitions(path: Path, parents: List<ModDefinition>? = null): List<ModDefinition> {
+    private fun loadModFiles(path: Path, packedIn: FoundModFile? = null, artifact: PackedArtifact? = null): List<FoundModFile> {
         val jarFile = JarFile(path.toFile())
 
         // Prevent users from having both Kilt and Connector at the same time.
@@ -207,6 +228,12 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             return emptyList()
         }
 
+        // NeoForge mods that use Fabric's API may bring a copy of Fabric's loader. The real one is running already, and the game
+        // stops when the same classes come from two places.
+        if (packedIn != null && jarFile.getEntry("net/fabricmc/loader/api/FabricLoader.class") != null) {
+            return emptyList()
+        }
+
         // Try to load manifest from JAR file, because it's required for some stuff in Forge mods.
         val manifest = try {
             jarFile.getInputStream(jarFile.getEntry("META-INF/MANIFEST.MF")).use { Manifest(it) }
@@ -215,26 +242,29 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
 
         val definitions = mutableListOf<ModDefinition>()
+        val parentId = packedIn?.definitions?.firstOrNull()?.id
         val modsTomlEntry = jarFile.getEntry("META-INF/neoforge.mods.toml")
 
-        // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
-        if (manifest != null && parents == null && manifest.mainAttributes.getValue("FMLModType") != null)
-            definitions.add(createCustomMod(path, manifest))
-        else if (modsTomlEntry == null && parents == null)
-        // If no mods.toml even exists, just skip it, unless it's JiJ'd.
-            return emptyList()
-        else if (modsTomlEntry != null) {
+        val modType = manifest?.mainAttributes?.getValue("FMLModType")
+
+        // A mod may name its type in the manifest too, and even call itself a game library. As in NeoForge, the mods it declares still count.
+        if (modsTomlEntry != null && (packedIn != null || modType != "LIBRARY")) {
             // Load all mod definitions from the TOML.
             jarFile.getInputStream(modsTomlEntry)
                 .use {
-                    definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest))
+                    definitions.addAll(parseModsToml(path, tomlParser.parse(it, Charsets.UTF_8), manifest, parentId))
                 }
-        } else {
+        } else if (packedIn != null || modType != null) {
             // Load JiJ'd libraries
-            definitions.add(createCustomMod(path, manifest))
+            // News flash! Apparently, Forge supports loading mods like this. I was not aware of that fact.
+            definitions.add(createCustomMod(path, manifest, artifact, parentId))
+        } else {
+            // If no mods.toml even exists, just skip it, unless it's JiJ'd.
+            return emptyList()
         }
 
-        val rootDefinitions = parents ?: definitions
+        val modFile = FoundModFile(path, definitions, packedIn, artifact)
+        val modFiles = mutableListOf(modFile)
 
         // Then, we also want to load all JiJ'd mods.
         val jarJarMetadata = jarFile.getEntry("META-INF/jarjar/metadata.json")
@@ -267,7 +297,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
                 // Load through the definitions recursively until all JiJ'd mods have been loaded.
                 try {
-                    definitions.addAll(loadModDefinitions(file, rootDefinitions))
+                    modFiles.addAll(loadModFiles(file, modFile, PackedArtifact.read(data)))
                 } catch (e: Throwable) {
                     Kilt.logger.error("Failed to load JiJ'd file: $fileName", e)
                     exception.addSuppressed(e)
@@ -279,18 +309,20 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 throw exception
         }
 
-        return definitions
+        return modFiles
     }
 
     // This is used specifically for JiJ'd mods that don't store mods.toml files.
-    private fun createCustomMod(modFile: Path, manifest: Manifest?): ModDefinition {
+    private fun createCustomMod(modFile: Path, manifest: Manifest?, artifact: PackedArtifact? = null, parentId: String? = null): ModDefinition {
         return ModDefinition(
             modFile,
-            "jij_${modFile.nameWithoutExtension.lowercase().replace(Regex("[^a-zA-Z0-9_-]"), "")}",
+            // Two versions of one library have to share an ID, or both of them would load.
+            "jij_${(artifact?.name?.replace(Regex("[.:]"), "_") ?: modFile.nameWithoutExtension).lowercase().replace(Regex("[^a-zA-Z0-9_-]"), "")}",
             "(Vilt JiJ) ${modFile.nameWithoutExtension}",
             description = "This is a JIJ'd (Jar-in-Jar) mod that doesn't contain a mods.toml file, but has been loaded anyway.",
-            version = NeoForgeModVersion(DefaultArtifactVersion("0.0.0")),
+            version = NeoForgeModVersion(artifact?.version ?: DefaultArtifactVersion("0.0.0")),
             license = "All Rights Reserved",
+            parentId = parentId,
 
             additionalData = mapOf(
                 "manifest" to manifest,
@@ -403,10 +435,14 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 ?.map { ModDefinition.MixinConfig(it) }
                 ?: emptyList()).toMutableSet()
 
+            // The mods that a mixin config is made for, if there are any.
+            val mixinRequiredMods = mutableMapOf<String, List<String>>()
+
             for (mixinConfig in mainConfig.getConfigList("mixins")) {
-                mixinConfigs.add(ModDefinition.MixinConfig(
-                    mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
-                ))
+                val name = mixinConfig.getConfigElement<String>("config").orElse(null) ?: continue
+
+                mixinConfigs.add(ModDefinition.MixinConfig(name))
+                mixinRequiredMods[name] = mixinConfig.getConfigElement<List<String>>("requiredMods").orElse(emptyList())
             }
 
             val dependencyOverrides = config.dependencyOverrides[modId]
@@ -453,7 +489,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                 license = toml.get("license"),
 
                 dependencies = dependencies,
-                mixinConfigs = mixinConfigs.toList(),
+                mixinConfigs = mixinConfigs.toMutableList(), // See removeUnneededMixins
                 path = path,
 
                 // Sets the parent ID of the mod definition
@@ -472,6 +508,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
                     "config" to mainConfig,
                     "loader" to modLoader,
                     "accessTransformers" to accessTransformerFiles.toList(),
+                    "mixinRequiredMods" to mixinRequiredMods,
                 ),
 
                 loaderCustomData = mapOf(
@@ -529,22 +566,6 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
     }
 
-    // Copied from HashMap::hash
-    fun hash(key: Any?): Int {
-        val h: Int
-        return if (key == null) 0 else (key.hashCode().also { h = it }) xor (h ushr 16)
-    }
-
-    /**
-     * NeoForge mods are sorted based on the order of keys in a hash map.
-     * See: https://github.com/neoforged/FancyModLoader/blob/1.21.1/loader/src/main/java/net/neoforged/fml/loading/UniqueModListBuilder.java#L43
-     * This won't sort the mods in exactly the same order, but it will be close enough to hopefully resolve most issues caused by mods not explicitly denoting their dependencies.
-     * Users can always explicitly override this order with dependency overrides.
-     */
-    fun getNeoForgeNaturalOrder(): Comparator<NeoForgeMod> {
-        return Comparator.comparing { hash(it.modId) }
-    }
-
     override fun finishModScanning() {
         // Validate the compatibility bridges
         val failedException = RuntimeException("Failed to load mod compatibility bridges between Fabric and NeoForge mods!")
@@ -571,18 +592,31 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             KnitLoader.instance.displayError("Vilt: Failed to load mod compatibility bridges!", failedException)
         }
 
-        val graph = this.mods.buildGraph()
-        val sorted = TopologicalSort.topologicalSort(graph, getNeoForgeNaturalOrder())
-
         // Sort the mods, otherwise stuff breaks.
+        // Users can always explicitly override this order with dependency overrides.
+        val sorted = NeoForgeModOrder.sort(this.mods)
         val modsRef = this.mods as MutableList<NeoForgeMod>
         modsRef.clear()
         modsRef.addAll(sorted)
+
+        removeUnneededMixins()
 
         if (this.hasMod("embeddium")) {
             KnitLoader.instance.displayError("Vilt: You are using Embeddium, which is not supported under Vilt!", IllegalStateException())
         } else if (this.hasMod("rubidium")) {
             KnitLoader.instance.displayError("Vilt: You are using Rubidium, which is not supported under Vilt!", IllegalStateException())
+        } else if (FabricLoader.getInstance().environmentType == EnvType.CLIENT) {
+            // Iris for NeoForge starts with Sodium for Fabric, but the game would stop as soon as a shader pack meets water. With both versions of
+            // a mod installed, the one for Fabric is loaded, and Vilt gives it what NeoForge mods need.
+            val names = listOf("sodium" to "Sodium", "iris" to "Iris").filter { (id) -> this.hasMod(id) }.map { (_, name) -> name }
+
+            if (names.isNotEmpty()) {
+                val mods = names.joinToString(" and ")
+                val are = if (names.size == 1) "is" else "are"
+                KnitLoader.instance.displayError("Vilt: $mods for NeoForge $are not supported!", IllegalStateException("Please install the Fabric version of $mods instead. It works with NeoForge mods.").apply {
+                    stackTrace = arrayOf() // It would only hide the message.
+                })
+            }
         }
 
         // Scan all mod classes. This needs to be run early, because some Forge mods rely on scan data as early as mixin containers.
@@ -597,6 +631,19 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         }
 
         EnumExtensionLoader.applyEnumExtensions()
+    }
+
+    /**
+     * A mod may have mixins that are only for the case that some other mod is there. Without that mod they have nothing to change.
+     */
+    private fun removeUnneededMixins() {
+        for (mod in this.mods) {
+            val requiredMods = mod.definition.additionalData["mixinRequiredMods"] as? Map<String, List<String>> ?: continue
+
+            (mod.definition.mixinConfigs as MutableList<ModDefinition.MixinConfig>).removeIf { mixinConfig ->
+                requiredMods[mixinConfig.config]?.any { !hasMod(it) && !modExistsNatively(getNativeModId(it, KnitLoader.instance.nativeModLoaderName)) } == true
+            }
+        }
     }
 
     override suspend fun createModContainers(definitions: Collection<ModDefinition>): Collection<NeoForgeMod> {
@@ -649,6 +696,8 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
             ))
         }
 
+        NEOFORGE_TO_FABRIC_MODS = NEOFORGE_TO_FABRIC_MODS.filterKeys { !this.hasMod(it) }
+
         return mods
     }
 
@@ -670,7 +719,6 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         // Load Java coremods, this should be handled before access transformers so we don't mess with access modifier stuff.
         // Although, people probably shouldn't be relying on that.
         CoreModLoader.loadJavaCoreMods()
-        ModifiedCloneWorkaroundLoader.load() // Init this after coremods so the post transforms always run after.
 
         // Load all of the Forge access transformers
         AccessTransformerLoader.runTransformers()
@@ -713,63 +761,72 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
         val exception = RuntimeException("Failed to scan NeoForge mod classes in Vilt!")
 
-        runBlocking {
-            launch(Dispatchers.Default) {
-                // Load Forge scan data immediately, then we can assign it when we need to.
-                val forgeScanData = ModFileScanData()
+        runBlocking(Dispatchers.Default) {
+            // Load Forge scan data immediately, then we can assign it when we need to.
+            val forgeScanData = async {
+                ModFileScanData().also { scanData ->
+                    for (classNode in KiltHelper.getForgeClassNodes()) {
+                        val visitor = ModClassVisitor()
+                        classNode.accept(visitor)
 
-                KiltHelper.getForgeClassNodes().asFlow().collect {
-                    val visitor = ModClassVisitor()
-                    it.accept(visitor)
-
-                    visitor.buildData(forgeScanData.classes, forgeScanData.annotations)
-                }
-
-                // TODO: Need to make sure to group mods together so they load in the correct order from each other
-                mods.asFlow().concurrent()
-                    .collect { mod ->
-                        if (!mod.shouldScan) {
-                            return@collect
-                        }
-
-                        if (mod.modFile == null) { // This is usually a Forge built-in, we don't have to worry about scanning this.
-                            // If it is in fact a built-in, let's assign the scan data.
-                            if (mod.definition.isBuiltin) {
-                                forgeScanData.addModFileInfo(ModFileInfo(mod))
-                                mod.scanData.`kilt$copyFrom`(forgeScanData)
-                            }
-
-                            return@collect
-                        }
-
-                        mod.scanData.addModFileInfo(ModFileInfo(mod))
-
-                        val classes = ConcurrentHashMap.newKeySet<ModFileScanData.ClassData>()
-                        val annotations = ConcurrentHashMap.newKeySet<ModFileScanData.AnnotationData>()
-
-                        // basically emulate how Forge loads stuff
-                        mod.jar.stream().consumeAsFlow().concurrent()
-                            .filter { it.name.endsWith(".class") }
-                            .collect { entry ->
-                                val visitor = ModClassVisitor()
-                                val classReader = withContext(Dispatchers.IO) { mod.jar.getInputStream(entry) }.use { ClassReader(it) }
-
-                                classReader.accept(visitor, 0)
-                                visitor.buildData(classes, annotations)
-                            }
-
-                        // This needs to be sorted, otherwise there is a very high possibility of packet desync between client-server,
-                        // because for whatever reason Forge uses int packet IDs and MCreator mods don't register packets in one place.
-                        mod.scanData.classes.addAll(classes.sortedWith { a, b -> a.clazz.className.compareTo(b.clazz.className) })
-                        mod.scanData.annotations.addAll(annotations.sortedWith { a, b -> a.clazz.className.compareTo(b.clazz.className) })
+                        visitor.buildData(scanData.classes, scanData.annotations)
                     }
-            }.join()
+                }
+            }
+
+            // TODO: Need to make sure to group mods together so they load in the correct order from each other
+            for (mod in mods) {
+                if (!mod.shouldScan)
+                    continue
+
+                launch {
+                    if (mod.modFile == null) { // This is usually a Forge built-in, we don't have to worry about scanning this.
+                        // If it is in fact a built-in, let's assign the scan data.
+                        if (mod.definition.isBuiltin) {
+                            forgeScanData.await().addModFileInfo(ModFileInfo(mod))
+                            mod.scanData.`kilt$copyFrom`(forgeScanData.await())
+                        }
+
+                        return@launch
+                    }
+
+                    mod.scanData.addModFileInfo(ModFileInfo(mod))
+
+                    // basically emulate how Forge loads stuff
+                    val classes = mod.jar.stream().filter { it.name.endsWith(".class") }.toList()
+                    val scanned = classes.chunked(CLASSES_SCANNED_TOGETHER).map { entries ->
+                        async { scanClasses(mod.jar, entries) }
+                    }.awaitAll()
+
+                    // This needs to be sorted, otherwise there is a very high possibility of packet desync between client-server,
+                    // because for whatever reason Forge uses int packet IDs and MCreator mods don't register packets in one place.
+                    mod.scanData.classes.addAll(scanned.flatMap { it.classes }.sortedBy { it.clazz.className })
+                    mod.scanData.annotations.addAll(scanned.flatMap { it.annotations }.sortedBy { it.clazz.className })
+                }
+            }
         }
 
         if (exception.suppressed.isNotEmpty()) {
             exception.printStackTrace()
             KnitLoader.instance.displayError("Errors occurred while scanning NeoForge mod classes!", exception)
         }
+    }
+
+    /**
+     * Only the names and the annotations of classes, fields and methods are looked at. The code inside the methods, which is most of a class, is skipped.
+     */
+    private fun scanClasses(jar: JarFile, entries: List<JarEntry>): ModFileScanData {
+        val scanData = ModFileScanData()
+
+        for (entry in entries) {
+            val visitor = ModClassVisitor()
+
+            jar.getInputStream(entry).use { ClassReader(it) }
+                .accept(visitor, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+            visitor.buildData(scanData.classes, scanData.annotations)
+        }
+
+        return scanData
     }
 
     fun loadMods() {
@@ -874,6 +931,7 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
 
                 if (major > glMajor) {
                     glMajor = major
+                    glMinor = minor
                 } else if (major == glMajor && minor > glMinor) {
                     glMinor = minor
                 }
@@ -922,6 +980,9 @@ class KiltLoader : KnitModLoader<NeoForgeMod>(Kilt.MOD_ID, "NeoForge") {
         val MC_VERSION = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().metadata.version
 
         private val MOD_ANNOTATION = Type.getType(Mod::class.java)
+
+        // Small enough that the processor's cores share the classes of one large mod, too.
+        private const val CLASSES_SCANNED_TOGETHER = 128
 
         val kiltCacheDir = (FabricLoader.getInstance().gameDir / ".kilt").apply {
             runCatching { this.createDirectories() }

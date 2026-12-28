@@ -37,6 +37,19 @@ For a NeoForge patch that replaces a call, wrap the call and ask `KiltHelper.INS
 class overrides NeoForge's method. If it does, call that one; if not, run the original.
 [`CameraInject`](src/main/java/xyz/bluspring/kilt/injects/client/CameraInject.java) is an example.
 
+### When a mod changes NeoForge's own lines
+
+Many mods aim at a line that NeoForge put into Minecraft. In Vilt that line stands in one of its own mixins, and the mod's
+change is tried there a second time, after all other mixins. Two things keep that working:
+
+- When Vilt goes Minecraft's way and leaves NeoForge's line out, the condition also asks `OpenHandler.isOpen()`. It is
+  true only while mods look for that line.
+- When NeoForge gives a method another parameter, a method marked `@Forwarder` says how Minecraft's version leads to
+  NeoForge's. [`ItemTransformInject`](src/main/java/xyz/bluspring/kilt/injects/client/renderer/block/model/ItemTransformInject.java)
+  does it for a constructor.
+
+A change that finds no place is left out, and the log says which one: look for `is left out`.
+
 ## Taking Kilt's changes
 
 Nothing comes from Kilt by itself, and nothing is sent there. When EladBG wants an update, this puts everything Kilt changed
@@ -51,9 +64,10 @@ git cherry-pick $(git commit-tree FETCH_HEAD^{tree} -p $LAST -m "Kilt's changes 
 git submodule update --init
 ```
 
-If that brings another version of NeoForge, run `./gradlew updateLocalVars`: it writes `recompiled_locals.txt` again,
-which only Vilt has. Then write the new commit in NOTICE.md, and build. Where Kilt and Vilt changed the same lines git
-stops and asks, and these stay Vilt's: this page, the README, the issue forms, the name and the logo.
+If that brings another version of NeoForge, run `./gradlew updateLocalVars`. It writes three files again that say how
+NeoForge's own build of Minecraft differs: `recompiled_locals.txt`, `local_variable_mappings.txt` and
+`recompiled_lambdas.txt`. Then write the new commit in NOTICE.md, and build. Where Kilt and Vilt changed the same lines
+git stops and asks, and these stay Vilt's: this page, the README, the issue forms, the name and the logo.
 
 ## Licence
 

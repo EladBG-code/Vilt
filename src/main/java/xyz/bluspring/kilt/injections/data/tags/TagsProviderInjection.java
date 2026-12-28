@@ -1,3 +1,4 @@
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injections.data.tags;
 
 import net.minecraft.data.tags.TagsProvider;
@@ -10,6 +11,10 @@ import xyz.bluspring.kilt.util.KiltHelper;
 public interface TagsProviderInjection {
     default void kilt$setModId(String modId) {
         throw new IllegalStateException();
+    }
+
+    default String kilt$getModId() {
+        throw KiltHelper.createMixinException(TagsProviderInjection.class, "kilt$getModId");
     }
 
     default void kilt$setExistingFileHelper(ExistingFileHelper fileHelper) {
@@ -28,6 +33,10 @@ public interface TagsProviderInjection {
 
         default String getModID() {
             throw KiltHelper.createMixinException(TagAppenderInjection.class, "getModID");
+        }
+
+        default void kilt$setModId(String modId) {
+            throw KiltHelper.createMixinException(TagAppenderInjection.class, "kilt$setModId");
         }
     }
 }

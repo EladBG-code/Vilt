@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.monster;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -36,10 +37,15 @@ public abstract class AbstractSkeletonInject extends Monster {
 
     @ModifyExpressionValue(method = "performRangedAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/AbstractSkeleton;getArrow(Lnet/minecraft/world/item/ItemStack;FLnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/projectile/AbstractArrow;"))
     private AbstractArrow kilt$tryUseCustomArrow(AbstractArrow original, @Local(ordinal = 1) ItemStack projectile, @Local(ordinal = 0) ItemStack weapon) {
-        if (this.getMainHandItem().getItem() instanceof ProjectileWeaponItem bow) {
+        if (weapon.getItem() instanceof ProjectileWeaponItem bow) {
             return bow.customArrow(original, projectile, weapon);
         }
 
         return original;
+    }
+
+    @WrapOperation(method = "reassessWeaponGoal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
+    private boolean kilt$shootWithBowsOfMods(ItemStack instance, Item bow, Operation<Boolean> original) {
+        return original.call(instance, bow) || instance.getItem() instanceof BowItem;
     }
 }

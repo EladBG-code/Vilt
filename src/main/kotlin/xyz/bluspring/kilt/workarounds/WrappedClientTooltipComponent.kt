@@ -1,100 +1,82 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.workarounds
 
 import com.mojang.datafixers.util.Either
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
-import net.minecraft.locale.Language
+import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.world.inventory.tooltip.BundleTooltip
+import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.inventory.tooltip.TooltipComponent
-import xyz.bluspring.kilt.Kilt
-import xyz.bluspring.kilt.mixin.ClientBundleTooltipAccessor
 import xyz.bluspring.kilt.mixin.ClientTextTooltipAccessor
-import java.lang.reflect.Field
-import java.lang.reflect.Modifier
+import java.util.*
 
+/**
+ * A part of a tooltip that a Fabric mod has put in ready to draw. NeoForge's event passes it on like the picture of an item.
+ */
 @JvmRecord
 data class WrappedClientTooltipComponent(
     val wrapped: ClientTooltipComponent
 ) : TooltipComponent {
     companion object {
-        private val tooltipComponentFinder = object : ClassValue<Field>() {
-            override fun computeValue(type: Class<*>): Field? {
-                var candidate: Field? = null
-                val duplicates = mutableListOf<String>()
+        /**
+         * A tooltip that Minecraft and the Fabric mods have put together, as NeoForge's event wants it: the lines as they were written, since mods
+         * look for the ones they know, and the picture of the item.
+         */
+        @JvmStatic
+        fun toElements(components: List<ClientTooltipComponent>, lines: List<Component>, image: TooltipComponent?): MutableList<Either<FormattedText, TooltipComponent>> {
+            // A line keeps the text that it was asked for, so the same one is in the tooltip.
+            val written = IdentityHashMap<FormattedCharSequence, FormattedText>()
+            for (line in lines) {
+                written[line.visualOrderText] = line
+            }
 
-                var currentType: Class<*>? = type
-                while (currentType != null && currentType != Any::class.java) {
-                    for (field in type.declaredFields) {
-                        if (!Modifier.isStatic(field.modifiers) && TooltipComponent::class.java.isAssignableFrom(field.type)) {
-                            if (candidate != null) {
-                                duplicates.add(field.name)
-                            } else candidate = field
-                        }
-                    }
+            val imageType = image?.let { ClientTooltipComponent.create(it).javaClass }
+            var hasImage = false
 
-                    currentType = type.superclass
+            return components.mapTo(ArrayList(components.size)) { component ->
+                if (component.javaClass == ClientTextTooltip::class.java) {
+                    val text = (component as ClientTextTooltipAccessor).text
+                    Either.left(written[text] ?: rebuildText(text))
+                } else if (!hasImage && component.javaClass == imageType) {
+                    hasImage = true
+                    Either.right(image)
+                } else {
+                    Either.right(WrappedClientTooltipComponent(component))
                 }
-
-                if (duplicates.isNotEmpty()) {
-                    Kilt.logger.warn("Multiple TooltipComponents found in ${type.name}, using first: ${candidate?.name} (others: ${duplicates.joinToString(", ")})")
-                }
-
-                candidate?.isAccessible = true
-                return candidate
             }
         }
 
+        /**
+         * Whether a tooltip shows these lines and nothing else.
+         */
         @JvmStatic
-        fun extractOrWrap(component: ClientTooltipComponent, originalList: List<FormattedText>): Either<FormattedText, TooltipComponent> {
-            if (component is ClientBundleTooltip) // why...?
-                return Either.right(BundleTooltip((component as ClientBundleTooltipAccessor).contents))
+        fun isOnly(components: List<ClientTooltipComponent>, lines: List<Component>): Boolean {
+            return components.size == lines.size && components.indices.all { i ->
+                val component = components[i]
+                component.javaClass == ClientTextTooltip::class.java && (component as ClientTextTooltipAccessor).text === lines[i].visualOrderText
+            }
+        }
 
-            if (component is ClientTextTooltip) {
-                val text = (component as ClientTextTooltipAccessor).text
+        private fun rebuildText(text: FormattedCharSequence): FormattedText {
+            val parts = mutableListOf<FormattedText>()
+            val currentText = StringBuilder()
+            var currentStyle = Style.EMPTY
 
-                // there is no caching this. good luck.
-                return Either.left(run {
-                    for (component in originalList) {
-                        // little hack to bypass stuff
-                        if (Language.getInstance().getVisualOrder(component) == text)
-                            return@run component
-                    }
+            text.accept { _, style, codepoint ->
+                if (currentStyle != style) {
+                    parts.add(FormattedText.of(currentText.toString(), currentStyle))
+                    currentStyle = style
+                    currentText.clear()
+                }
 
-                    // otherwise, reconstruct the string, somehow.
-                    var current = FormattedText.EMPTY
-                    val currentText = StringBuilder()
-                    var currentStyle = Style.EMPTY
-
-                    text.accept { _, style, codepoint ->
-                        if (currentStyle != style) {
-                            current = FormattedText.composite(current, FormattedText.of(currentText.toString(), currentStyle))
-                            currentStyle = style
-                            currentText.clear()
-                        }
-
-                        currentText.append(Character.toString(codepoint))
-                        true
-                    }
-
-                    if (currentText.isNotEmpty()) {
-                        current = FormattedText.composite(current, FormattedText.of(currentText.toString(), currentStyle))
-                    }
-
-                    current
-                })
+                currentText.appendCodePoint(codepoint)
+                true
             }
 
-            val field = this.tooltipComponentFinder.get(component::class.java)
-
-            if (field != null) {
-                val value = field.get(component) as TooltipComponent
-                return Either.right(value)
-            }
-
-            return Either.right(WrappedClientTooltipComponent(component))
+            parts.add(FormattedText.of(currentText.toString(), currentStyle))
+            return FormattedText.composite(parts)
         }
     }
 }
