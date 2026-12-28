@@ -112,7 +112,6 @@
     "world.level.storage.loot.LootContextAccessor"
   ],
   "client": [
-    "ClientBundleTooltipAccessor",
     "AbstractSelectionListAccessor",
     "ArmPoseAccessor",
     "ClientPacketListenerAccessor",

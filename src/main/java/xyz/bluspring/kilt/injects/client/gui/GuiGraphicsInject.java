@@ -12,7 +12,6 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Either;
-import kotlin.collections.CollectionsKt;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.ItemDecoratorHandler;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
@@ -115,9 +114,20 @@ public abstract class GuiGraphicsInject implements GuiGraphicsInjection, IGuiGra
     }
 
     @ModifyArg(method = "renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"))
-    private List<ClientTooltipComponent> kilt$gatherForgeTooltips(List<ClientTooltipComponent> original, @Local(argsOnly = true) List<Component> lines, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true) Font font) {
-        // Kilt: Y'know what, let's pull some bullshit.
-        return ClientHooks.kilt$gatherTooltipComponentsFromElements(this.tooltipStack, CollectionsKt.map(original, c -> WrappedClientTooltipComponent.extractOrWrap(c, lines)), guiWidth(), guiHeight());
+    private List<ClientTooltipComponent> kilt$gatherForgeTooltips(List<ClientTooltipComponent> original, @Local(argsOnly = true) List<Component> lines, @Local(argsOnly = true) Optional<TooltipComponent> image, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true) Font font) {
+        // Fabric mods have made their changes to the list by now, so it goes through the event as it is.
+        return ClientHooks.gatherTooltipComponentsFromElements(this.tooltipStack, WrappedClientTooltipComponent.toElements(original, lines, image.orElse(null)), mouseX, guiWidth(), guiHeight(), font);
+    }
+
+    @WrapOperation(method = "renderComponentTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"))
+    private void kilt$gatherForgeTooltipsOfScreens(GuiGraphics instance, Font font, List<? extends FormattedCharSequence> texts, int mouseX, int mouseY, Operation<Void> original, @Local(argsOnly = true) List<Component> lines) {
+        List<ClientTooltipComponent> components = ClientHooks.gatherTooltipComponents(this.tooltipStack, lines, mouseX, guiWidth(), guiHeight(), font);
+
+        // Fabric mods may wait for the tooltip on Minecraft's own way.
+        if (WrappedClientTooltipComponent.isOnly(components, lines))
+            original.call(instance, font, texts, mouseX, mouseY);
+        else
+            this.renderTooltipInternal(font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
     }
 
     @Override

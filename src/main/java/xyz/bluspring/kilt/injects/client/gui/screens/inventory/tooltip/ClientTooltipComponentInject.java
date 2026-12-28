@@ -1,4 +1,5 @@
 // TRACKED HASH: 8b7635b1c3fd59ad1be627c6c000e2bc4dbd3311
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.client.gui.screens.inventory.tooltip;
 
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -8,11 +9,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.workarounds.WrappedClientTooltipComponent;
 
 @Mixin(ClientTooltipComponent.class)
 public interface ClientTooltipComponentInject {
     @Inject(at = @At(value = "INVOKE", target = "Ljava/lang/IllegalArgumentException;<init>(Ljava/lang/String;)V", shift = At.Shift.BEFORE), method = "create(Lnet/minecraft/world/inventory/tooltip/TooltipComponent;)Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;", cancellable = true)
     private static void kilt$getForgeClientTooltip(TooltipComponent tooltipComponent, CallbackInfoReturnable<ClientTooltipComponent> cir) {
+        // A Fabric mod made it, and it went through NeoForge's event.
+        if (tooltipComponent instanceof WrappedClientTooltipComponent component) {
+            cir.setReturnValue(component.wrapped());
+            return;
+        }
+
         var result = ClientTooltipComponentManager.createClientTooltipComponent(tooltipComponent);
         if (result != null)
             cir.setReturnValue(result);
