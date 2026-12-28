@@ -1,4 +1,5 @@
 // TRACKED HASH: 4a532f665aabef3c36a9818c82e846213791c292
+// Changed for Vilt, 27 December 2026.
 package xyz.bluspring.kilt.injects.client.player;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -107,7 +108,7 @@ public abstract class LocalPlayerInject extends AbstractClientPlayer implements 
 
     @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;goDownInWater()V"))
     private void kilt$trySinkInFluid(LocalPlayer instance, Operation<Void> original, @Share("fluidType") LocalRef<FluidType> fluidType) {
-        if (fluidType.get() == null /*|| fluidType.get().kilt$isWrapped*/ || fluidType.get().isVanilla()) {
+        if (this.isInWater() || fluidType.get() == null /*|| fluidType.get().kilt$isWrapped*/ || fluidType.get().isVanilla()) {
             original.call(instance);
         } else {
             this.sinkInFluid(fluidType.get());

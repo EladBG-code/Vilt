@@ -51,7 +51,9 @@
     "natures_compass.NaturesCompassMixin",
     "pehkui.ScaleTypeMixin",
     "rei.PluginDetectorImplMixin",
+    "resourcefullib.FabricResourcefulFluidRegistryMixin",
     "resourcefullib.FabricResourcefulRegistryMixin",
+    "resourcefullib.ResourcefulFlowingFluidMixin",
     "sable.BlockEntityPropellerMixin",
     "sable.BlockEntitySubLevelReactionWheelMixin",
     "sable.SableSubLevelRenderPlatformImplMixin",
@@ -77,7 +79,9 @@
     "architectury.KeyMappingRegistryImplMixin",
     "architectury.MenuRegistryImplMixin",
     "cctweaked.ExtraModelsMixin",
-    "mkb.KeyMappingMixin"
+    "mkb.KeyMappingMixin",
+    "resourcefullib.FogRendererMixin",
+    "resourcefullib.ScreenEffectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

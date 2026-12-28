@@ -10,10 +10,12 @@ import com.llamalad7.mixinextras.utils.CompatibilityHelper;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import com.llamalad7.mixinextras.wrapper.WrapperInjectionInfo;
 import org.jetbrains.annotations.Nullable;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.FabricUtil;
 import org.spongepowered.asm.mixin.injection.Group;
+import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes.InjectionNode;
 import org.spongepowered.asm.mixin.injection.struct.InjectorGroupInfo;
@@ -93,6 +95,9 @@ final class LateInjector {
     private static AnnotationNode copy(AnnotationNode annotation) {
         AnnotationNode copy = new AnnotationNode(annotation.desc);
         annotation.accept(copy);
+        // Mixin would only stop the game once the method runs, and here it has to know right away that the local variables don't fit.
+        if (Annotations.getValue(copy, "locals", LocalCapture.class, LocalCapture.NO_CAPTURE) == LocalCapture.CAPTURE_FAILEXCEPTION)
+            Annotations.setValue(copy, "locals", new String[] {Type.getDescriptor(LocalCapture.class), LocalCapture.CAPTURE_FAILHARD.name()});
         return copy;
     }
 
