@@ -72,6 +72,7 @@
     "compat.porting_lib.LivingEntityMixin",
     "compat.porting_lib.LootModifierManagerMixin",
     "compat.porting_lib.PlayerMixin",
+    "compat.porting_lib.PotionBrewingMixin",
     "compat.porting_lib.extensions.PortingLibBlockEntityExtensionsMixin",
     "compat.porting_lib.extensions.PortingLibBlockExtensionsMixin",
     "compat.porting_lib.extensions.PortingLibItemExtensionsMixin",
