@@ -4,9 +4,12 @@ package xyz.bluspring.kilt.injects.world.item;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,6 +21,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -27,6 +31,7 @@ import xyz.bluspring.kilt.injections.client.renderer.RenderPropertiesInjection;
 import xyz.bluspring.kilt.injections.world.item.ItemInjection;
 import xyz.bluspring.kilt.injections.world.item.ItemPropertiesInjection;
 import xyz.bluspring.kilt.mixin.ItemPropertiesAccessor;
+import xyz.bluspring.kilt.util.KiltHelper;
 
 import java.util.Map;
 import java.util.function.Consumer;
@@ -70,6 +75,27 @@ public abstract class ItemInject implements IItemExtension, ItemInjection, Rende
         return OpenHandler.isOpen() ? this.getMaxDamage(stack) : original.call(stack);
     }
 
+    // Neo: the food may differ by who eats it.
+    @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+    private Object kilt$askFoodForPlayer(ItemStack stack, DataComponentType<?> type, Operation<Object> original, @Local(argsOnly = true) Player player) {
+        return kilt$hasOwnFood(stack) ? stack.getFoodProperties(player) : original.call(stack, type);
+    }
+
+    @WrapOperation(method = "finishUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+    private Object kilt$askFoodForEntity(ItemStack stack, DataComponentType<?> type, Operation<Object> original, @Local(argsOnly = true) LivingEntity entity) {
+        return kilt$hasOwnFood(stack) ? stack.getFoodProperties(entity) : original.call(stack, type);
+    }
+
+    @WrapOperation(method = "getUseDuration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+    private Object kilt$askFoodForNobody(ItemStack stack, DataComponentType<?> type, Operation<Object> original) {
+        return kilt$hasOwnFood(stack) ? stack.getFoodProperties(null) : original.call(stack, type);
+    }
+
+    @Unique
+    private static boolean kilt$hasOwnFood(ItemStack stack) {
+        return KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "getFoodProperties", ItemStack.class, LivingEntity.class);
+    }
+
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
     }
@@ -104,9 +130,11 @@ public abstract class ItemInject implements IItemExtension, ItemInjection, Rende
 
         @Mixin(targets = "net.minecraft.world.item.Item$TooltipContext$2")
         public abstract static class AnonymousOfLevelInject implements Item.TooltipContext {
+            @Shadow @Final Level field_51354;
+
             @Override
             public Level level() {
-                return null; // Kilt TODO: why is this not auto-targeting.
+                return this.field_51354;
             }
         }
     }

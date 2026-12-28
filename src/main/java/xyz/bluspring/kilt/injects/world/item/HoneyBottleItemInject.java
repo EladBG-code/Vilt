@@ -1,9 +1,11 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.item;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.HoneyBottleItem;
 import net.neoforged.neoforge.common.EffectCures;
@@ -15,6 +17,7 @@ public abstract class HoneyBottleItemInject {
     @WrapOperation(method = "finishUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;removeEffect(Lnet/minecraft/core/Holder;)Z"))
     private boolean kilt$removeHoneyCureEffects(LivingEntity instance, Holder<MobEffect> effect, Operation<Boolean> original) {
         instance.removeEffectsCuredBy(EffectCures.HONEY);
-        return original.call(instance, effect);
+        // What is still there is no longer cured by honey, or a mod keeps it.
+        return !(effect.is(MobEffects.POISON) && instance.hasEffect(effect)) && original.call(instance, effect);
     }
 }
