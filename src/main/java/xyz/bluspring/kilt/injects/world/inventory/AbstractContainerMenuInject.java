@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.inventory;
 
 import net.minecraft.world.entity.SlotAccess;
@@ -19,7 +20,7 @@ public abstract class AbstractContainerMenuInject {
 
     @Inject(method = "tryItemClickBehaviourOverride", at = @At("HEAD"), cancellable = true)
     private void kilt$checkNeoItemStackedOn(Player player, ClickAction action, Slot slot, ItemStack clickedItem, ItemStack carriedItem, CallbackInfoReturnable<Boolean> cir) {
-        if (CommonHooks.onItemStackedOn(clickedItem, carriedItem, slot, action, player, createCarriedSlotAccess())) {
+        if (CommonHooks.onItemStackedOn(carriedItem, clickedItem, slot, action, player, createCarriedSlotAccess())) {
             cir.setReturnValue(true);
         }
     }
