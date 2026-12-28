@@ -35,13 +35,14 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import xyz.bluspring.kilt.helpers.mixin.Forwarder;
+import xyz.bluspring.kilt.injections.client.resources.model.ModelOfPartsInjection;
 import xyz.bluspring.kilt.injections.client.resources.model.MultiPartBakedModelInjection;
 
 import java.util.*;
 import java.util.function.Predicate;
 
 @Mixin(value = MultiPartBakedModel.class, priority = 1050)
-public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, MultiPartBakedModelInjection {
+public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, MultiPartBakedModelInjection, ModelOfPartsInjection {
     @Shadow @Final private Map<BlockState, BitSet> selectorCache;
     @Shadow @Final private List<Pair<Predicate<BlockState>, BakedModel>> selectors;
 
@@ -178,14 +179,32 @@ public abstract class MultiPartBakedModelInject implements IDynamicBakedModel, M
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(@NotNull BlockState state, @NotNull RandomSource rand, @NotNull ModelData data) {
-        var renderTypeSets = new LinkedList<ChunkRenderTypeSet>();
         var selectors = this.getSelectors(state);
+        ChunkRenderTypeSet renderTypes = null;
 
-        for (int i = 0; i < selectors.length(); i++) {
-            if (selectors.get(i))
-                renderTypeSets.add(this.selectors.get(i).getRight().getRenderTypes(state, rand, data));
+        for (int i = selectors.nextSetBit(0); i >= 0; i = selectors.nextSetBit(i + 1)) {
+            var partTypes = this.selectors.get(i).getRight().getRenderTypes(state, rand, data);
+
+            // Kilt: the parts of a fence or a wall all answer with the set of their block, and then that same set is the answer.
+            //       By that it's seen that the block has nothing of its own, and is drawn as in Minecraft.
+            if (renderTypes == null || renderTypes == partTypes)
+                renderTypes = partTypes;
+            else
+                renderTypes = ChunkRenderTypeSet.union(renderTypes, partTypes);
         }
 
-        return ChunkRenderTypeSet.union(renderTypeSets);
+        return renderTypes == null ? ChunkRenderTypeSet.none() : renderTypes;
+    }
+
+    @Override
+    public boolean kilt$areAllParts(BlockState state, Predicate<BakedModel> question) {
+        var selectors = this.getSelectors(state);
+
+        for (int i = selectors.nextSetBit(0); i >= 0; i = selectors.nextSetBit(i + 1)) {
+            if (!question.test(this.selectors.get(i).getRight()))
+                return false;
+        }
+
+        return true;
     }
 }
