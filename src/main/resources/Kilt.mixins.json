@@ -152,6 +152,7 @@
     "compat.iris.HumanoidArmorLayerMixin",
     "compat.modmenu.FabricModMixin",
     "compat.modmenu.ModListEntryMixin",
+    "compat.porting_lib.GuiGraphicsMixin",
     "compat.sodium.AuxiliaryLightManagerMixin",
     "compat.sodium.FabricBlockAccessMixin",
     "compat.sodium.FabricLevelAccessMixin",
