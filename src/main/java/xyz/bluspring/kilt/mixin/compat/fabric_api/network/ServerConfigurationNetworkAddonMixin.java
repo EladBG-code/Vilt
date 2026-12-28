@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.mixin.compat.fabric_api.network;
 
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
@@ -29,10 +30,16 @@ public abstract class ServerConfigurationNetworkAddonMixin extends AbstractChann
     @Shadow public abstract void sendPacket(Packet<?> packet, PacketSendListener callback);
     @Shadow @Final private ServerConfigurationPacketListenerImpl handler;
 
+    // Fabric goes on as soon as the player's side has answered its list, and then mods ask which channels that side has (Pixelmon). They only know
+    // it from the answer to this question, so the question goes first.
+    @Inject(method = "startConfiguration", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/impl/networking/server/ServerConfigurationNetworkAddon;sendInitialChannelRegistrationPacket()V"))
+    private void kilt$askForNeoChannels(CallbackInfoReturnable<Boolean> cir) {
+        this.sendPacket(new ModdedNetworkQueryPayload(Map.of()));
+    }
+
     @Inject(method = "startConfiguration", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/impl/networking/server/ServerConfigurationNetworkAddon;sendInitialChannelRegistrationPacket()V", shift = At.Shift.AFTER))
     private void kilt$setupNeoConnection(CallbackInfoReturnable<Boolean> cir) {
         this.sendPacket(this.createRegistrationPayload(RegistrationPayload.UNREGISTER, NetworkRegistry.getInitialServerUnregisterChannels()));
         this.sendPacket(this.createRegistrationPayload(RegistrationPayload.REGISTER, NetworkRegistry.getInitialListeningChannels(this.handler.flow())));
-        this.sendPacket(new ModdedNetworkQueryPayload(Map.of()));
     }
 }
