@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.npc;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -8,13 +9,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.SpecialPlantable;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -53,5 +58,15 @@ public abstract class VillagerInject extends AbstractVillager {
     @Inject(method = "thunderHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
     private void kilt$callLivingConvertEvent(ServerLevel level, LightningBolt lightning, CallbackInfo ci, @Local Witch witch) {
         EventHooks.onLivingConvert(this, witch);
+    }
+
+    @Definition(id = "requestedItems", method = "Lnet/minecraft/world/entity/npc/VillagerProfession;requestedItems()Lcom/google/common/collect/ImmutableSet;")
+    @Definition(id = "contains", method = "Lcom/google/common/collect/ImmutableSet;contains(Ljava/lang/Object;)Z")
+    @Expression("?.requestedItems().contains(?)")
+    @ModifyExpressionValue(method = "wantsToPickUp", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private boolean kilt$wantSeedsOfMods(boolean original, @Local(argsOnly = true) ItemStack stack) {
+        return original
+            || (stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS) || stack.getItem() instanceof SpecialPlantable plantable && plantable.villagerCanPlantItem((Villager) (Object) this))
+            && ((Villager) (Object) this).getVillagerData().getProfession().secondaryPoi().stream().anyMatch(block -> block.defaultBlockState().is(Tags.Blocks.VILLAGER_FARMLANDS));
     }
 }
