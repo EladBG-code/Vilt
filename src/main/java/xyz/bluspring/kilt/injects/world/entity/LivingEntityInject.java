@@ -290,9 +290,9 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         return !isAirRef.get() && !vehicle.canBeRiddenUnderFluidType(this.getEyeInFluidType(), (LivingEntity) (Object) this);
     }
 
-    @WrapOperation(method = "baseTick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;isInPowderSnow:Z"))
-    private boolean kilt$checkIfCanExtinguish(LivingEntity instance, Operation<Boolean> original) {
-        return original.call(instance) || instance.isInFluidType((fluidType, height) -> instance.canFluidExtinguish(fluidType));
+    @ModifyExpressionValue(method = "baseTick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity;isInPowderSnow:Z"))
+    private boolean kilt$checkIfCanExtinguish(boolean original) {
+        return original || this.isInFluidType() && this.isInFluidType((fluidType, height) -> this.canFluidExtinguish(fluidType));
     }
 
     @ModifyExpressionValue(method = "tickEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/Level;isClientSide:Z", ordinal = 0))
@@ -797,10 +797,9 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
 
     @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
     private float kilt$tryUseNeoFriction(Block instance, Operation<Float> original) {
-        var pos = this.getBlockPosBelowThatAffectsMyMovement();
-        var state = this.level().getBlockState(pos);
-        if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(state.getBlock().getClass(), IBlockExtension.class, "getFriction", float.class, BlockState.class, LevelReader.class, BlockPos.class, Entity.class)) {
-            return state.getFriction(this.level(), pos, this);
+        if (KiltHelper.INSTANCE.hasMethodOverrideWithReturnType(instance.getClass(), IBlockExtension.class, "getFriction", float.class, BlockState.class, LevelReader.class, BlockPos.class, Entity.class)) {
+            var pos = this.getBlockPosBelowThatAffectsMyMovement();
+            return this.level().getBlockState(pos).getFriction(this.level(), pos, this);
         }
 
         return original.call(instance);
@@ -815,48 +814,31 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
         return original.call(instance, block) || instance.isScaffolding((LivingEntity) (Object) this);
     }
 
-    @WrapOperation(method = "collectEquipmentChanges", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;equipmentHasChanged(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
-    private boolean kilt$callEquipmentChangeEvent(LivingEntity instance, ItemStack oldItem, ItemStack newItem, Operation<Boolean> original, @Local EquipmentSlot slot) {
-        var result = original.call(instance, oldItem, newItem);
-        if (result) {
+    // Kilt: This is asked for each slot of every creature in every tick.
+    @ModifyExpressionValue(method = "collectEquipmentChanges", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;equipmentHasChanged(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean kilt$callEquipmentChangeEvent(boolean hasChanged, @Local EquipmentSlot slot, @Local(ordinal = 0) ItemStack oldItem, @Local(ordinal = 1) ItemStack newItem) {
+        if (hasChanged) {
             NeoForge.EVENT_BUS.post(new LivingEquipmentChangeEvent((LivingEntity) (Object) this, slot, oldItem, newItem));
         }
 
-        return result;
+        return hasChanged;
     }
 
-    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInLava()Z", ordinal = 0))
-    private void kilt$storeFluidType(CallbackInfo ci, @Share("fluidType") LocalRef<FluidType> fluidTypeRef) {
-        fluidTypeRef.set(this.getMaxHeightFluidType());
-    }
+    // Kilt: Nothing here is kept in shared locals. Those are made at the start of the method, for every creature in every tick, and
+    //       few of them jump. Until the creature moves, the fluids around it stay the same.
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidHeight(Lnet/minecraft/tags/TagKey;)D", ordinal = 1))
+    private double kilt$tryUseFluidTypeHeight(double original) {
+        var fluidType = this.getMaxHeightFluidType();
 
-    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidHeight(Lnet/minecraft/tags/TagKey;)D", ordinal = 1))
-    private double kilt$tryUseFluidTypeHeight(LivingEntity instance, TagKey tagKey, Operation<Double> original, @Share("fluidType") LocalRef<FluidType> fluidTypeRef) {
-        var fluidType = fluidTypeRef.get();
-
-        if (!fluidType.isAir()) {
-            return instance.getFluidTypeHeight(fluidType);
-        }
-
-        return original.call(instance, tagKey);
-    }
-
-    @Definition(id = "getFluidJumpThreshold", method = "Lnet/minecraft/world/entity/LivingEntity;getFluidJumpThreshold()D")
-    @Expression("? = this.getFluidJumpThreshold()")
-    @Inject(method = "aiStep", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
-    private void kilt$storeFluidHeightAndJumpThresholds(CallbackInfo ci, @Local(ordinal = 3) double d3, @Local(ordinal = 4) double d4, @Share("fluidHeight") LocalDoubleRef fluidHeightRef, @Share("fluidJumpThreshold") LocalDoubleRef fluidJumpThresholdRef) {
-        fluidHeightRef.set(d3);
-        fluidJumpThresholdRef.set(d4);
+        return fluidType.isAir() ? original : this.getFluidTypeHeight(fluidType);
     }
 
     // like this
     @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onGround()Z", ordinal = 2))
-    private void kilt$handleFluidTypeJump(CallbackInfo ci, @Share("fluidType") LocalRef<FluidType> fluidTypeRef, @Share("fluidHeight") LocalDoubleRef fluidHeightRef, @Share("fluidJumpThreshold") LocalDoubleRef fluidJumpThresholdRef) {
-        var fluidType = fluidTypeRef.get();
-        if (fluidType == null)
-            fluidType = this.getMaxHeightFluidType();
+    private void kilt$handleFluidTypeJump(CallbackInfo ci) {
+        var fluidType = this.getMaxHeightFluidType();
 
-        if (!(fluidType.isAir() || this.onGround() && !(fluidHeightRef.get() > fluidJumpThresholdRef.get()))) {
+        if (this.kilt$swimsUpIn(fluidType)) {
             this.jumpInFluid(fluidType);
         }
     }
@@ -864,20 +846,25 @@ public abstract class LivingEntityInject extends Entity implements ILivingEntity
     @Definition(id = "noJumpDelay", field = "Lnet/minecraft/world/entity/LivingEntity;noJumpDelay:I")
     @Expression("this.noJumpDelay == 0")
     @ModifyExpressionValue(method = "aiStep", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean kilt$preventJumpGroundIfInFluid(boolean original, @Share("fluidType") LocalRef<FluidType> fluidTypeRef, @Share("fluidHeight") LocalDoubleRef fluidHeightRef, @Share("fluidJumpThreshold") LocalDoubleRef fluidJumpThresholdRef) {
-        var fluidType = fluidTypeRef.get();
-        if (fluidType == null)
-            fluidType = this.getMaxHeightFluidType();
+    private boolean kilt$preventJumpGroundIfInFluid(boolean original) {
+        return original && !this.kilt$swimsUpIn(this.getMaxHeightFluidType());
+    }
 
-        if (fluidType.isAir() || this.onGround() && !(fluidHeightRef.get() > fluidJumpThresholdRef.get())) {
-            return original;
-        }
+    /** Whether a jump swims up here. On the ground, below a shallow fluid, it is a jump like any other. */
+    @Unique
+    private boolean kilt$swimsUpIn(FluidType fluidType) {
+        if (fluidType.isAir())
+            return false;
+        if (!this.onGround())
+            return true;
 
-        return false;
+        double fluidHeight = this.isInLava() ? this.getFluidHeight(FluidTags.LAVA) : this.getFluidTypeHeight(fluidType);
+
+        return fluidHeight > this.getFluidJumpThreshold();
     }
 
     @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;jumpInLiquid(Lnet/minecraft/tags/TagKey;)V"))
-    private void kilt$checkIfFluidTypeIsActuallyType(LivingEntity instance, TagKey<Fluid> fluidTag, Operation<Void> original, @Share("fluidType") LocalRef<FluidType> fluidTypeRef) {
+    private void kilt$checkIfFluidTypeIsActuallyType(LivingEntity instance, TagKey<Fluid> fluidTag, Operation<Void> original) {
         FluidType type = fluidTag == FluidTags.WATER ? NeoForgeMod.WATER_TYPE.value() : fluidTag == FluidTags.LAVA ? NeoForgeMod.LAVA_TYPE.value() : null;
 
         // An entity of a mod may jump in its own way in every fluid. Mob has NeoForge's method only for mods, so there it is no answer.

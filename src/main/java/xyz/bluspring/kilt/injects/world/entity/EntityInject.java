@@ -70,6 +70,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -122,14 +123,16 @@ public abstract class EntityInject implements IEntityExtension, EntityInjection,
         return this.getFluidFallDistanceModifier(NeoForgeMod.LAVA_TYPE.value());
     }
 
-    @WrapOperation(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWaterRainOrBubble()Z"), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tryCheckInsideBlocks()V")))
-    private boolean kilt$checkCanFluidTypeExtinguish(Entity instance, Operation<Boolean> original) {
-        return original.call(instance) || instance.isInFluidType((fluidType, height) -> instance.canFluidExtinguish(fluidType));
+    @ModifyExpressionValue(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWaterRainOrBubble()Z"), slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tryCheckInsideBlocks()V")))
+    private boolean kilt$checkCanFluidTypeExtinguish(boolean original) {
+        return original || this.isInFluidType() && this.isInFluidType((fluidType, height) -> this.canFluidExtinguish(fluidType));
     }
 
-    @WrapOperation(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))
-    private boolean kilt$checkVerticalCollision(BlockState instance, TagKey<Block> tagKey, Operation<Boolean> original, @Local BlockPos pos) {
-        return original.call(instance, tagKey) || instance.collisionExtendsVertically(this.level(), pos, (Entity) (Object) this);
+    // Kilt: Without a word from a mod, NeoForge names fences, walls and fence gates here, and the game asks about all three anyway.
+    @ModifyExpressionValue(method = "getOnPos(F)Lnet/minecraft/core/BlockPos;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))
+    private boolean kilt$checkVerticalCollision(boolean original, @Local BlockState state, @Local BlockPos pos) {
+        return original || KiltHelper.INSTANCE.hasMethodOverride(state.getBlock().getClass(), IBlockExtension.class, "collisionExtendsVertically", BlockState.class, BlockGetter.class, BlockPos.class, Entity.class)
+            && state.collisionExtendsVertically(this.level(), pos, (Entity) (Object) this);
     }
 
     @Unique private final AtomicReference<BlockPos> kilt$primaryPos = new AtomicReference<>(null);
