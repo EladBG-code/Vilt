@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity;
 
 import com.llamalad7.mixinextras.expression.Definition;
@@ -17,14 +18,17 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.entity.XpOrbTargetingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import xyz.bluspring.kilt.mixin.workarounds.XpOrbTargetingEventAccessor;
 import xyz.bluspring.kilt.util.KiltHelper;
 
 @Mixin(ExperienceOrb.class)
@@ -59,5 +63,16 @@ public abstract class ExperienceOrbInject extends Entity {
             ci.cancel();
     }
 
-    // Kilt TODO: missing stuff
+    @WrapOperation(method = "scanForEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getNearestPlayer(Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/entity/player/Player;"))
+    private Player kilt$askModsForPlayer(Level instance, Entity orb, double distance, Operation<Player> original) {
+        XpOrbTargetingEvent event = NeoForge.EVENT_BUS.post(new XpOrbTargetingEvent((ExperienceOrb) (Object) this, distance));
+
+        // The event looks for the nearest player itself when no mod has chosen one.
+        return ((XpOrbTargetingEventAccessor) event).kilt$isPlayerChosen() == null ? original.call(instance, orb, distance) : event.getFollowingPlayer();
+    }
+
+    @ModifyArg(method = "repairPlayerItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;modifyDurabilityToRepairFromXp(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I"), index = 2)
+    private int kilt$useRepairRatioOfItem(int value, @Local ItemStack stack) {
+        return (int) (value * stack.getXpRepairRatio());
+    }
 }

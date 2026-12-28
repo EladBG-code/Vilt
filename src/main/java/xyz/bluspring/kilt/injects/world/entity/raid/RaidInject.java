@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.raid;
 
 import java.util.function.Supplier;
@@ -26,7 +27,9 @@ public abstract class RaidInject {
     private EntityType<? extends Raider> kilt$tryUseSupplier(Raid.RaiderType instance, Operation<EntityType<? extends Raider>> original) {
 
 
-        return original.call(instance);
+        EntityType<? extends Raider> entityType = original.call(instance);
+        // The raiders of mods only have a supplier, because they are made before anything is registered.
+        return entityType == null ? ((RaidRaiderTypeInjection) (Object) instance).kilt$getEntityTypeSupplier().get() : entityType;
     }
 
     @Mixin(Raid.RaiderType.class)

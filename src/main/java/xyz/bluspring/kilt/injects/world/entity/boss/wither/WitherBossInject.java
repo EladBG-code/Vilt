@@ -15,6 +15,8 @@ import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xyz.bluspring.kilt.helpers.MobGriefing;
 import xyz.bluspring.kilt.util.KiltHelper;
 
@@ -37,5 +39,11 @@ public abstract class WitherBossInject extends Monster {
         }
 
         return canDestroy && EventHooks.onEntityDestroyBlock(this, pos, state);
+    }
+
+    @Inject(method = "checkDespawn", at = @At("HEAD"), cancellable = true)
+    private void kilt$askModsBeforeDespawn(CallbackInfo ci) {
+        if (EventHooks.checkMobDespawn(this))
+            ci.cancel();
     }
 }
