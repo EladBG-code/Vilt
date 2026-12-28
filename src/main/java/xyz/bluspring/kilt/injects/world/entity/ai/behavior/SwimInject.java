@@ -1,3 +1,4 @@
+// Changed for Vilt, 28 December 2026.
 package xyz.bluspring.kilt.injects.world.entity.ai.behavior;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -9,8 +10,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Swim.class)
 public abstract class SwimInject {
-    @ModifyReturnValue(method = "checkExtraStartConditions(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Mob;)Z", at = @At("RETURN"))
-    private boolean kilt$tryCheckFluidType(boolean original, @Local(argsOnly = true) Mob mob) {
+    // Breezes ask this too, before they jump.
+    @ModifyReturnValue(method = "shouldSwim", at = @At("RETURN"))
+    private static boolean kilt$tryCheckFluidType(boolean original, @Local(argsOnly = true) Mob mob) {
         return original || mob.isInFluidType((fluidType, height) -> mob.canSwimInFluidType(fluidType) && height > mob.getFluidJumpThreshold());
     }
 }
