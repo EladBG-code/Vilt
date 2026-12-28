@@ -3,6 +3,7 @@ package xyz.bluspring.kilt.injects.world.item.enchantment;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -41,6 +42,12 @@ public abstract class EnchantmentHelperInject implements EnchantmentHelperInject
         if (!EnchantmentHelperInjection.kilt$shouldUseTagEnchantment.get() && KiltHelper.INSTANCE.hasMethodOverride(stack.getItem().getClass(), IItemExtension.class, "getEnchantmentLevel", ItemStack.class, Holder.class)) {
             cir.setReturnValue(stack.getEnchantmentLevel(enchantment));
         }
+    }
+
+    // The levels of the other items may be changed by mods too.
+    @ModifyReturnValue(method = "getItemEnchantmentLevel", at = @At("RETURN"))
+    private static int kilt$askModsForLevel(int level, Holder<Enchantment> enchantment, ItemStack stack) {
+        return EnchantmentHelperInjection.kilt$shouldUseTagEnchantment.get() ? level : EventHooks.getEnchantmentLevelSpecific(level, stack, enchantment);
     }
 
     @CreateStatic

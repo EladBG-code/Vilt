@@ -4,6 +4,8 @@ package xyz.bluspring.kilt.injects.world.effect;
 
 import com.google.common.collect.Sets;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,6 +17,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.common.EffectCure;
+import net.neoforged.neoforge.common.extensions.IMobEffectExtension;
 import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.spongepowered.asm.mixin.*;
@@ -70,7 +73,20 @@ public abstract class MobEffectInstanceInject implements MobEffectInstanceInject
         this.cures.addAll(effectInstance.neoforge$getCures());
     }
 
-    // TODO: impl sort order
+    @WrapOperation(method = "compareTo(Lnet/minecraft/world/effect/MobEffectInstance;)I", at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 0), @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 2)})
+    private int kilt$useOwnSortOrder(MobEffect effect, Operation<Integer> original) {
+        return kilt$getSortOrder(effect, (MobEffectInstance) (Object) this, original);
+    }
+
+    @WrapOperation(method = "compareTo(Lnet/minecraft/world/effect/MobEffectInstance;)I", at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 1), @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;getColor()I", ordinal = 3)})
+    private int kilt$useOtherSortOrder(MobEffect effect, Operation<Integer> original, @Local(argsOnly = true) MobEffectInstance other) {
+        return kilt$getSortOrder(effect, other, original);
+    }
+
+    @Unique
+    private static int kilt$getSortOrder(MobEffect effect, MobEffectInstance instance, Operation<Integer> color) {
+        return KiltHelper.INSTANCE.hasMethodOverride(effect.getClass(), IMobEffectExtension.class, "getSortOrder", MobEffectInstance.class) ? effect.getSortOrder(instance) : color.call(effect);
+    }
 
     @Unique private final Set<EffectCure> cures = Sets.newIdentityHashSet();
     @Unique private boolean kilt$hasCures;
