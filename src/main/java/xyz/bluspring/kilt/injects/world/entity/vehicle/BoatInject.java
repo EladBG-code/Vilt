@@ -68,11 +68,11 @@ public abstract class BoatInject extends Entity implements IBoatExtension {
 
     @WrapOperation(method = {"getWaterLevelAbove", "checkInWater", "isUnderwater"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfBoatingInFluid(FluidState instance, TagKey<Fluid> tag, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return this.canBoatInFluid(instance);
-        }
+        // What a fluid of a Fabric mod does is told by its tags.
+        if (!instance.isEmpty() && instance.neo$getFluidType().kilt$isWrapped)
+            return original.call(instance, tag);
 
-        return original.call(instance, tag);
+        return this.canBoatInFluid(instance);
     }
 
     @WrapOperation(method = "getGroundFriction", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
@@ -86,20 +86,16 @@ public abstract class BoatInject extends Entity implements IBoatExtension {
 
     @WrapOperation(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfBoatIsInFluidBeforeState(FluidState instance, TagKey<Fluid> tag, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return this.canBoatInFluid(instance);
-        }
+        // What a fluid of a Fabric mod does is told by its tags.
+        if (!instance.isEmpty() && instance.neo$getFluidType().kilt$isWrapped)
+            return original.call(instance, tag);
 
-        return original.call(instance, tag);
+        return this.canBoatInFluid(instance);
     }
 
     @WrapOperation(method = "canAddPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/Boat;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
     public boolean kilt$checkIfCanBoatBeforePassenger(Boat instance, TagKey tagKey, Operation<Boolean> original) {
-        if (KiltHelper.INSTANCE.hasMethodOverride(this.getClass(), Boat.class, "canBoatInFluid", FluidState.class)) {
-            return this.canBoatInFluid(this.getEyeInFluidType());
-        }
-
-        return original.call(instance, tagKey);
+        return this.canBoatInFluid(this.getEyeInFluidType());
     }
 
     @Definition(id = "BAMBOO", field = "Lnet/minecraft/world/entity/vehicle/Boat$Type;BAMBOO:Lnet/minecraft/world/entity/vehicle/Boat$Type;")
