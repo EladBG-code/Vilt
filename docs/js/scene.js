@@ -256,7 +256,7 @@ export function startScene(canvas, options = {}) {
   let state = 0, goal = 0, time = 0, last = 0, moving = true, running = true, frame = 0, slow = 0, scroll = 0, intro = options.intro === false ? 1 : 0, burst = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, here: false };
   // show() goes straight to a state: "was" is how things looked when it was called, "swap" how far they are from there.
-  // glass 1 turns the whole cube to glass, apart 1 throws its pieces further out
+  // glass 1 turns the whole cube to glass and .5 half of its cells, apart 1 throws its pieces further out
   let swap = 1, was = null, is = null, glass = 0, apart = 0, want = { glass: 0, apart: 0 }, flash = false;
 
   // Place, turn and size of piece p in state k
@@ -395,7 +395,7 @@ export function startScene(canvas, options = {}) {
     // Straight to a state, without passing the ones between. A flash says that something came together
     show(s, more = {}) {
       if (s !== goal && moving && is) { was = is; pieces.forEach(p => { p.was = p.is; }); swap = 0; }
-      state = goal = s; want = { glass: more.glass ? 1 : 0, apart: more.apart ? 1 : 0 }; flash = !!more.flash;
+      state = goal = s; want = { glass: +(more.glass ?? 0), apart: +(more.apart ?? 0) }; flash = !!more.flash;
       wake();
     },
     scroll(y) { scroll = y; wake(); },

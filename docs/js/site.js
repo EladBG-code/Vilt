@@ -1,5 +1,5 @@
-import { TOP } from './scene.js?v=4';
-import { $, all, root, scene, moving, start, tall } from './page.js?v=4';
+import { TOP } from './scene.js?v=5';
+import { $, all, root, scene, moving, start, tall } from './page.js?v=5';
 
 start();
 
